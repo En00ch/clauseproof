@@ -1,0 +1,81 @@
+docType: TRADE_NOTICE
+version: 1
+
+# ---------------------------------------------------------------
+# 公告类：与合同互斥。
+# mustHave —— 公告必有「证券代码」，合同正文没有。
+# groups   —— 同义词组，组内任一命中即计该组权重一次。
+# ---------------------------------------------------------------
+detect:
+  # 公告必有披露编号：A 股是「证券代码」，港股是「股份代号」
+  mustHave: ["证券代码", "股份代号"]
+
+  groups:
+    - weight: 3
+      words: ["证券代码", "证券简称", "股份代号", "股份简称"]
+
+    - weight: 3
+      words: ["公告编号"]
+
+    - weight: 2
+      words: ["本公司董事会", "董事会及全体董事"]
+
+    - weight: 1
+      words: ["关于"]
+
+fields:
+  - name: stockCode
+    semantics: 证券代码（6 位数字）
+    type: string
+    pattern: '(\d{6})'
+    keywords: ["证券代码"]
+
+  - name: announcementNo
+    semantics: 公告编号
+    type: string
+    pattern: '(\d{4}-\d{3})'
+    keywords: ["公告编号"]
+
+  - name: counterparty
+    semantics: 交易对方名称
+    type: string
+    pattern: null
+    keywords: ["交易对方", "受让方", "转让方", "交易对手"]
+
+  - name: amount
+    semantics: 交易金额（万元）
+    type: decimal
+    pattern: '([\d,]+(?:\.\d+)?)\s*万元'
+    keywords: ["交易金额", "成交金额", "万元"]
+
+  - name: subject
+    semantics: 交易标的
+    type: string
+    pattern: null
+    keywords: ["标的", "交易标的", "标的资产"]
+
+missingCheck:
+  - item: counterparty
+    label: 交易对方
+    field: counterparty
+    keywords: ["交易对方", "受让方", "转让方"]
+
+  - item: amount
+    label: 交易金额
+    field: amount
+    keywords: ["交易金额", "成交金额", "万元"]
+
+  - item: subject
+    label: 交易标的
+    field: subject
+    keywords: ["标的", "标的资产"]
+
+  - item: approval
+    label: 审议程序
+    field: null
+    keywords: ["董事会", "股东大会", "审议通过", "表决"]
+
+  - item: effective
+    label: 生效条件
+    field: null
+    keywords: ["生效", "自双方签署", "经批准后生效"]
