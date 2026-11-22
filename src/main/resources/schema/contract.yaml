@@ -1,0 +1,116 @@
+docType: CONTRACT
+version: 1
+
+# ---------------------------------------------------------------
+# 判类型：先过「互斥闸门」，再算加权分。
+#
+# mustNotHave —— 合同正文不会出现「证券代码 / 公告编号」；
+#               公告一律有，所以这条比词频权重可靠得多。
+# groups     —— 同义词组：组内任意一个词命中，该组权重只计一次。
+#               这样往组里加同义词（甲方/采购人/委托方…）不会拉低分母。
+# confidence = Σ(命中组权重) / fullScore，fullScore = 各组权重之和
+# ---------------------------------------------------------------
+detect:
+  mustNotHave: ["证券代码", "公告编号"]
+
+  groups:
+    - weight: 3
+      words: ["采购合同", "供货合同", "买卖合同", "服务合同", "合同书"]
+
+    - weight: 2
+      words: ["甲方", "采购人", "委托方", "发包方", "买方"]
+
+    - weight: 2
+      words: ["乙方", "供应商", "中标人", "承包人", "卖方", "受托方"]
+
+    - weight: 2
+      words: ["标的", "合同标的", "采购内容", "服务内容"]
+
+# ---------------------------------------------------------------
+# 要抽值的字段。W1 只落地 schema，抽取在 W2。
+# pattern 有值 → 走正则（RULE）；为 null → 走模型（MODEL）
+# ---------------------------------------------------------------
+fields:
+  - name: contractName
+    semantics: 合同标题，通常是第一行
+    type: string
+    pattern: null
+    keywords: ["合同", "协议", "协议书"]
+
+  - name: partyA
+    semantics: 甲方 / 委托方 / 采购方的完整名称
+    type: string
+    pattern: null
+    keywords: ["甲方", "委托方", "采购方", "买方", "发包方"]
+
+  - name: partyB
+    semantics: 乙方 / 受托方 / 供货方的完整名称
+    type: string
+    pattern: null
+    keywords: ["乙方", "受托方", "供货方", "卖方", "承包方"]
+
+  - name: amount
+    semantics: 合同总金额；若同时出现含税与不含税，取含税并标 taxIncluded
+    type: decimal
+    pattern: '(?:¥|人民币)\s*([\d,]+(?:\.\d+)?)'
+    keywords: ["合同金额", "合同总价", "总金额", "价款", "¥", "人民币"]
+
+  - name: payment
+    semantics: 付款分期与各期比例，按出现顺序
+    type: list<percent>
+    pattern: '(\d{1,3})\s*%'
+    # 实测补充：合同常写「支付与交付」「合同款打至…」，不写「支付方式」
+    keywords: ["付款方式", "支付方式", "分期", "结算方式", "付款", "支付", "合同款"]
+    # 付款条款通常是编号列表（1.支付时间 2.支付方式 3.支付比例），只截一行会漏掉前提
+    expand: list
+
+  - name: penalty
+    semantics: 违约金比例上限（百分数）；只写日万分之几、不写上限的，不抽
+    type: percent
+    pattern: '(\d{1,3})\s*%'
+    keywords: ["违约金", "逾期", "违约赔偿"]
+
+  - name: term
+    semantics: 履行期限（起止日期）
+    type: dateRange
+    pattern: '(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日'
+    # 实测补充：政府采购合同常用「起始日期 / 完成日期 / 工期」，不写「履行期限」
+    keywords: ["期限", "有效期", "履行期限", "合同期限", "起始日期", "完成日期", "工期", "服务期", "履行期间"]
+
+  - name: signDate
+    semantics: 签署日期（区别于生效日期）
+    type: date
+    pattern: '(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日'
+    # 实测补充：常见写法是「本合同自 签订之日 生效」，中间有空格，整词匹配不到
+    keywords: ["签订日期", "签署日期", "签约日期", "签订之日", "订立日期", "签署时间", "合同签订", "签约时间"]
+
+# ---------------------------------------------------------------
+# 只要确认"有没有"的清单项（不抽值）
+# field 非空 → 缺失判定直接看该字段的 status
+# field 为空 → 靠 keywords 检索
+# ---------------------------------------------------------------
+missingCheck:
+  - item: payment
+    label: 付款条件
+    field: payment
+    keywords: ["付款", "支付", "结算"]
+
+  - item: warranty
+    label: 质保
+    field: null
+    keywords: ["质保", "保修", "质量保证", "保质期"]
+
+  - item: penalty
+    label: 违约金
+    field: penalty
+    keywords: ["违约金", "违约赔偿"]
+
+  - item: acceptance
+    label: 验收
+    field: null
+    keywords: ["验收", "检验", "交付标准"]
+
+  - item: dispute
+    label: 争议解决
+    field: null
+    keywords: ["仲裁", "法院", "诉讼", "争议解决", "管辖", "纠纷"]

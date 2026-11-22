@@ -1,0 +1,8 @@
+# 本地配置模板 —— 这个文件会入库，里面不能有真实密钥
+# 用法：
+#   cp src/main/resources/application-local.yml.example \
+#      src/main/resources/application-local.yml
+#   然后把 api-key 换成自己的
+llm:
+  # 到 https://platform.deepseek.com 申请
+  api-key: sk-your-key-here
