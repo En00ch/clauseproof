@@ -69,6 +69,8 @@ fields:
     type: percent
     pattern: '(\d{1,3})\s*%'
     keywords: ["违约金", "逾期", "违约赔偿"]
+    # 实测：16 份里 2 份的违约金上限写在上一行的编号条款里，句子窗够不到
+    expand: list
 
   - name: term
     semantics: 履行期限（起止日期）
