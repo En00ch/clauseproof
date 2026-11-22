@@ -78,11 +78,16 @@ public final class TextNormalizer {
 
     /**
      * 全角 ASCII 区（U+FF01–U+FF5E）→ 半角（−0xFEE0）；全角空格 U+3000 → 半角空格。
+     * <p>另外单独处理 <b>U+FFE5 全角￥ → U+00A5 ¥</b>：它不在 ASCII 全角区里，
+     * 漏掉的话金额正则 {@code (?:¥|人民币)} 在所有写"￥1,000"的合同上都会失效。
      * <p>只做一对一替换，保证长度不变。
      */
     static char toHalfWidth(char c) {
         if (c == '\u3000') {
             return ' ';
+        }
+        if (c == '\uFFE5') {
+            return '\u00A5';
         }
         if (c >= '\uFF01' && c <= '\uFF5E') {
             return (char) (c - 0xFEE0);
