@@ -31,8 +31,7 @@ import java.util.stream.Stream;
 
 /**
  * 字段抽取（规则 + 可选模型）+ 越界检测。
- * <p>用法：{@code ExtractMain <样本目录> [输出前缀] [--llm]}
- * <p>加 {@code --llm} 才会创建模型客户端——不加就是纯规则，方便对比。
+ * <p>用法：{@code ExtractMain <样本目录> [输出前缀]}
  * <p><b>模型只在歧义时出场</b>：某字段规则抽到 ≥2 个值、且类型是百分比类，
  * 才把"命中最多"的那个窗口交给模型判断，每个字段最多 1 次调用。
  */
@@ -41,30 +40,15 @@ public final class ExtractMain {
     private static final String[] SCHEMAS = {"contract.yaml", "trade-notice.yaml"};
 
     public static void main(String[] args) throws IOException {
-        boolean useLlm = false;
-        List<String> pos = new ArrayList<>();
-        for (String a : args) {
-            if ("--llm".equals(a)) {
-                useLlm = true;
-            } else {
-                pos.add(a);
-            }
-        }
-        Path dir = Path.of(pos.size() > 0 ? pos.get(0) : "samples");
-        String prefix = pos.size() > 1 ? pos.get(1) : "extract";
+        Path dir = Path.of(args.length > 0 ? args[0] : "samples");
+        String prefix = args.length > 1 ? args[1] : "extract";
 
         List<DocSchema> schemas = new ArrayList<>();
         for (String name : SCHEMAS) {
             schemas.add(SchemaLoader.loadResource(name));
         }
 
-        AmbiguityResolver resolver = null;
-        if (useLlm) {
-            resolver = new AmbiguityResolver(LlmClient.fromConfig());
-            System.out.println("模型：已启用（仅在歧义时调用）");
-        } else {
-            System.out.println("模型：未启用（纯规则）");
-        }
+        AmbiguityResolver resolver = new AmbiguityResolver(LlmClient.fromConfig());
 
         List<Path> pdfs;
         try (Stream<Path> s = Files.walk(dir, 4)) {
@@ -123,7 +107,7 @@ public final class ExtractMain {
                     String status = "OK";
 
                     // ★ 只在歧义时找模型：百分比类且规则抽到多个值
-                    if (resolver != null && needEscalate(def, values)) {
+                    if (needEscalate(def, values)) {
                         Segment best = pickBest(def, segs);
                         if (best != null) {
                             List<String> hint = values.stream()
@@ -180,9 +164,7 @@ public final class ExtractMain {
         System.out.println("=== 字段抽取 + 越界检测 ===");
         System.out.printf("扫描文档        : %d（可判类型 %d）%n", pdfs.size(), typedDocs);
         System.out.printf("抽出字段次数    : %d 个值%n", fieldRows.size());
-        if (useLlm) {
-            System.out.printf("模型调用        : %d 次 / %d tokens%n", llmCalls, llmTokens);
-        }
+        System.out.printf("模型调用        : %d 次 / %d tokens%n", llmCalls, llmTokens);
         System.out.println("各字段命中文档数:");
         fieldHit.entrySet().stream()
                 .sorted((a, b) -> b.getValue() - a.getValue())

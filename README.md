@@ -77,14 +77,14 @@ java -cp "$CP" com.enoch.docproof.tools.CheckMain <样本目录> check-report.cs
 ### 3. 字段抽取 + 越界检测
 
 ```bash
-# 纯规则
 java -cp "$CP" com.enoch.docproof.tools.ExtractMain <样本目录> out
-
-# 规则 + 模型（歧义时调用）
-java -cp "$CP" com.enoch.docproof.tools.ExtractMain <样本目录> out --llm
 ```
 
 输出 `out-fields.csv`（字段值 + 原文引文 + 页面 + 偏移）和 `out-violations.csv`。
+
+模型不是开关，而是规则之外的**兜底档**：某个字段规则抽到 ≥2 个值、
+且类型是百分比类时，才把窗口交给模型判断（每个字段最多 1 次调用）。
+其余情况完全走确定性规则。
 
 ### 4. 关键词覆盖摸底
 
