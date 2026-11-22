@@ -9,6 +9,14 @@ gov-08.pdf,amount,1250000,WRITTEN,¥1,250,000.00
 gov-10.pdf,amount,1158000,WRITTEN,¥1,158,000.00
 gov-07.pdf,amount,100000,WRITTEN,合同金额 ¥100,000.00
 money-04.pdf,amount,150000,WRITTEN,人民币150000；大写"壹拾伍万元整"
+frame-01.pdf,amount,10000,WRITTEN,合同金额(元)10000.00；大写"壹万元整"
+gov-01.pdf,amount,36000,WRITTEN,合同总价(元) 36000.00；大写"叁万陆仟元整"
+gov-02.pdf,amount,3720000,WRITTEN,合同款项(含税)共计【3720000】元
+minimal-01.pdf,amount,19600,WRITTEN,合同总价(元) 19600元；大写"壹万玖仟陆佰元整"
+minimal-02.pdf,amount,3889,WRITTEN,总价（大写）叁仟捌佰捌拾玖元整
+minimal-03.pdf,amount,8570,WRITTEN,合同总价(元) 8570.00；大写"捌仟伍佰柒拾元整"
+money-03.pdf,amount,44408.91,WRITTEN,单价1680 × 数量26.433875 = 总金额44408.91元
+table-03.pdf,amount,1928700,WRITTEN,人民币合计金额 壹佰玖拾贰万捌仟柒佰元整（1928700.00元）
 minimal-01.pdf,payment,ABSENT,ABSENT,只有履约保证金 0.1%，没有付款分期比例
 minimal-02.pdf,payment,ABSENT,ABSENT,同上，只有保证金
 money-04.pdf,payment,ABSENT,ABSENT,付款关键词 0 命中（补充协议未写付款条款）
@@ -34,3 +42,17 @@ gov-06.pdf,penalty,0.20,WRITTEN,有"累计不得超过 5%"与"超 20 天按 20% 
 minimal-01.pdf,penalty,0.01,WRITTEN,甲方逾期支付货款应向乙方偿付合同总价 1% 的违约金
 minimal-02.pdf,penalty,0.01,WRITTEN,乙方逾期供货赔偿合同总价款的 1 % 作为违约金
 money-03.pdf,penalty,0.10,WRITTEN,乙方应当支付甲方合同总价的百分之十的违约金
+minimal-03.pdf,penalty,ABSENT,ABSENT,模板里"%的违约金"处为空白，原文未填具体比例
+frame-01.pdf,payment,PENDING,PENDING,付款条款只写"对公转账""按检测机构标准"，无分期比例，但样本为框架协议，不敢断言
+frame-01.pdf,penalty,PENDING,PENDING,只写"应承担违约责任"，未出现百分比
+gov-02.pdf,payment,PENDING,PENDING,付款方式为分期，但 30/40/5/20/10/1/2 多个百分比混在验收与违约条款里，无法确定期次
+gov-03.pdf,payment,PENDING,PENDING,付款方式是勾选模板（全额/预付款/…），PDF 里勾选状态不明
+gov-05.pdf,payment,PENDING,PENDING,写"按季度平均支付"，未见具体比例
+gov-09.pdf,payment,PENDING,PENDING,未见明确分期比例
+gov-10.pdf,payment,PENDING,PENDING,"勾选'分期付款'，但进度安排段落未给百分比"
+minimal-03.pdf,payment,PENDING,PENDING,只有"合同款打至指定账户"，5% 疑为保证金
+gov-09.pdf,amount,PENDING,PENDING,"写'不得超过预算金额902,170.00元'，是预算上限而非合同总额"
+gov-05.pdf,penalty,PENDING,PENDING,"有'最高限额'字样，但比例处为'/_??'，原文残缺"
+gov-07.pdf,penalty,PENDING,PENDING,"有 0.3‰/天 的按期比率，另有 30/10 等百分比，无法确定哪个是上限"
+gov-08.pdf,penalty,PENDING,PENDING,"违约按'500元/天'固定金额计，非百分比；30/90 等百分比属于其他条款"
+money-04.pdf,penalty,PENDING,PENDING,补充协议仅提及违约金条款沿用，未复述比例
