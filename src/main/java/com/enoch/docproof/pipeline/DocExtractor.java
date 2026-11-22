@@ -5,6 +5,7 @@ import com.enoch.docproof.classify.DocTypeClassifier.Classification;
 import com.enoch.docproof.detect.ThresholdDetector;
 import com.enoch.docproof.detect.ThresholdDetector.Violation;
 import com.enoch.docproof.extract.FieldExtractor;
+import com.enoch.docproof.extract.ValueSplitter;
 import com.enoch.docproof.llm.AmbiguityResolver;
 import com.enoch.docproof.locate.SegmentLocator;
 import com.enoch.docproof.parse.NormalizedText;
@@ -42,7 +43,11 @@ public final class DocExtractor {
 
     /** 一个字段的一个值（具体到某页某段） */
     public record FieldValue(String doc, String field, String value, String quote, int page,
-                             int startIncl, int endIncl, String source, String status) {
+                             int startIncl, int endIncl, String source, String status, String kind) {
+
+        public boolean written() {
+            return "WRITTEN".equals(kind);
+        }
     }
 
     /** 一份文档的处理结果 */
@@ -53,11 +58,12 @@ public final class DocExtractor {
                          List<Violation> violations,
                          Set<String> fieldsSeen,
                          int llmCalls,
-                         long llmTokens) {
+                         long llmTokens,
+                         long llmMs) {
 
         /** 未识别类型（两类闸门都没过）时返回的空结果 */
         static Result unknown(String doc, int pages) {
-            return new Result(doc, "UNKNOWN", pages, List.of(), List.of(), Set.of(), 0, 0);
+            return new Result(doc, "UNKNOWN", pages, List.of(), List.of(), Set.of(), 0, 0, 0);
         }
     }
 
@@ -90,15 +96,16 @@ public final class DocExtractor {
         }
 
         // ③ 逐字段抽取
-        List<FieldValue> values = new ArrayList<>();
+        List<FieldValue> rows = new ArrayList<>();
         Map<String, FieldExtractor.Extracted> accepted = new LinkedHashMap<>();
         Set<String> seen = new LinkedHashSet<>();
-        int[] usage = new int[1];      // [0] = llmCalls
-        long[] tokens = new long[1];   // [0] = llmTokens
+        int[] usage = new int[1];
+        long[] tokens = new long[1];
+        long[] elapsed = new long[1];
 
         for (DocSchema.FieldDef def : schema.fields()) {
             if (!def.ruleBased()) {
-                continue;   // 没有正则的字段（甲方/乙方这类）留给模型档，W1 不处理
+                continue;   // 没有正则的字段（甲方/乙方这类）留给模型档
             }
             List<Segment> segs = locate(pages, def);
             FieldExtractor.Extracted raw = FieldExtractor.extract(def, segs);
@@ -106,27 +113,41 @@ public final class DocExtractor {
                 continue;
             }
 
-            FieldOutcome out = resolveField(docId, def, segs, raw, usage, tokens);
-            if (out.status().equals("OK")) {
-                // 只有验证通过的字段才进入判定表
-                accepted.put(def.name(),
-                        new FieldExtractor.Extracted(def.name(), out.source(), out.values()));
-            }
+            FieldOutcome out = resolveField(docId, def, segs, raw, usage, tokens, elapsed);
+            List<Item> items = keepSingleIfScalar(def, collapseAdjacent(out.items()));
+            out = new FieldOutcome(out.source(), out.status(), items);
             seen.add(def.name());
-            for (FieldExtractor.Value v : out.values()) {
-                values.add(new FieldValue(docId, def.name(), v.value(), v.quote(), v.page(),
-                        v.startIncl(), v.endIncl(), out.source(), out.status()));
+
+            for (Item it : out.items()) {
+                rows.add(new FieldValue(docId, def.name(), it.value(), it.quote(), it.page(),
+                        it.startIncl(), it.endIncl(), out.source(), out.status(), it.kind()));
+            }
+
+            // 只有"验证通过 + 原文写出"的值才进入判定表：
+            // 推断出来的数没有引文可以核对，不该拿它下"越界"这种结论。
+            List<FieldExtractor.Value> written = out.items().stream()
+                    .filter(i -> "WRITTEN".equals(i.kind()))
+                    .map(i -> new FieldExtractor.Value(i.value(), i.quote(), i.page(),
+                            i.startIncl(), i.endIncl()))
+                    .toList();
+            if ("OK".equals(out.status()) && !written.isEmpty()) {
+                accepted.put(def.name(),
+                        new FieldExtractor.Extracted(def.name(), out.source(), written));
             }
         }
 
         // ④ 越界
         List<Violation> violations = ThresholdDetector.detect(accepted);
         return new Result(docId, type.docType(), parsed.pageCount(),
-                values, violations, seen, usage[0], tokens[0]);
+                rows, violations, seen, usage[0], tokens[0], elapsed[0]);
     }
 
-    /** 字段处理结果：来源（RULE/MODEL）、状态（OK/UNVERIFIED/NOT_FOUND）、最终值 */
-    private record FieldOutcome(String source, String status, List<FieldExtractor.Value> values) {
+    /** 一个值（带"是不是原文写出来的"标记） */
+    private record Item(String value, String quote, int page, int startIncl, int endIncl, String kind) {
+    }
+
+    /** 字段处理结果：来源（RULE/MODEL）、状态（OK/UNVERIFIED/NOT_FOUND）、值列表 */
+    private record FieldOutcome(String source, String status, List<Item> items) {
     }
 
     /**
@@ -134,38 +155,119 @@ public final class DocExtractor {
      * <p>顺序：规则先给一版 → 有歧义才升级 → 模型的结论按可信度分三种处理。
      */
     private FieldOutcome resolveField(String docId, DocSchema.FieldDef def, List<Segment> segs,
-                                      FieldExtractor.Extracted raw, int[] usage, long[] tokens) {
+                                      FieldExtractor.Extracted raw, int[] usage, long[] tokens,
+                                      long[] elapsed) {
         List<FieldExtractor.Value> ruleValues = new ArrayList<>(raw.values());
         if (!needEscalate(def, ruleValues)) {
-            return new FieldOutcome("RULE", "OK", ruleValues);
+            // 规则是从原文里直接抓的，天然是 written
+            return new FieldOutcome("RULE", "OK", toItems(ruleValues, "WRITTEN"));
         }
         Segment best = pickBest(def, segs);
         if (best == null) {
-            return new FieldOutcome("RULE", "OK", ruleValues);
+            return new FieldOutcome("RULE", "OK", toItems(ruleValues, "WRITTEN"));
         }
 
         List<String> hint = ruleValues.stream().map(FieldExtractor.Value::value).toList();
+        long t0 = System.nanoTime();
         AmbiguityResolver.Resolved r = resolver.resolve(def, best, hint);
+        elapsed[0] += (System.nanoTime() - t0) / 1_000_000L;
         usage[0]++;
         tokens[0] += r.tokens();
 
         if (r.found() && "OK".equals(r.status())) {
-            return new FieldOutcome("MODEL", "OK",
-                    List.of(new FieldExtractor.Value(r.value(), r.quote(),
-                            r.page(), r.startIncl(), r.endIncl())));
+            List<String> modelTokens = splitTokens(r.value());
+            ValueSplitter.Split sp = ValueSplitter.split(def.type(), modelTokens, best.original());
+            List<Item> items = new ArrayList<>();
+            for (String w : sp.written()) {
+                items.add(new Item(w, r.quote(), r.page(), r.startIncl(), r.endIncl(), "WRITTEN"));
+            }
+            for (String d : sp.derived()) {
+                items.add(new Item(d, r.quote(), r.page(), r.startIncl(), r.endIncl(), "DERIVED"));
+            }
+            return new FieldOutcome("MODEL", "OK", items);
         }
         if ("UNVERIFIED".equals(r.status())) {
-            // 引文对不上：保留规则值，但标记为"不采信"，不参与越界判定
             System.err.printf("  [UNVERIFIED] %s/%s: %s%n", docId, def.name(), r.reason());
-            return new FieldOutcome("RULE", "UNVERIFIED", ruleValues);
+            return new FieldOutcome("RULE", "UNVERIFIED", toItems(ruleValues, "WRITTEN"));
         }
         if ("NOT_FOUND".equals(r.status())) {
-            // 模型明确说"没有这个字段"：丢掉规则瞎猜的值
             System.err.printf("  [NOT_FOUND] %s/%s%n", docId, def.name());
             return new FieldOutcome("MODEL", "NOT_FOUND", List.of());
         }
         System.err.printf("  [%s] %s/%s: %s%n", r.status(), docId, def.name(), r.reason());
-        return new FieldOutcome("RULE", "OK", ruleValues);
+        return new FieldOutcome("RULE", "OK", toItems(ruleValues, "WRITTEN"));
+    }
+
+    /**
+     * 折叠"连续重复"的值。
+     * <p>同一个数在文档里出现多次（封面、正文、落款各一次），是同一件事，不是一个多值字段。
+     * <p><b>只折叠相邻的</b>：{@code 0.30,0.40,0.30} 里两个 0.30 是真的一头一尾两期，不能合并。
+     */
+    /**
+     * 单值字段只留一个值。
+     * <p>{@code penalty} 的语义是"违约金<b>上限</b>"，一份合同只有一个上限；
+     * 但如果窗口里混进了保证金、滞纳金、税率，规则会抽出好几个百分比。
+     * <p>处理：数值型单值字段取<b>最大值</b>（"上限"就是最大的那个约束）。
+     * {@code list<percent>} 这类多值字段不处理。
+     */
+    private static List<Item> keepSingleIfScalar(DocSchema.FieldDef def, List<Item> items) {
+        if (items.size() <= 1) {
+            return items;
+        }
+        String type = def.type() == null ? "" : def.type().trim().toLowerCase();
+        if (type.startsWith("list")) {
+            return items;
+        }
+        if (!type.contains("percent") && !type.contains("decimal")) {
+            return items;
+        }
+        Item best = null;
+        java.math.BigDecimal bestVal = null;
+        for (Item it : items) {
+            try {
+                java.math.BigDecimal v = new java.math.BigDecimal(it.value().replace(",", ""));
+                if (bestVal == null || v.compareTo(bestVal) > 0) {
+                    bestVal = v;
+                    best = it;
+                }
+            } catch (NumberFormatException ignored) {
+                // 不是数值就跳过
+            }
+        }
+        return best == null ? items : List.of(best);
+    }
+
+    private static List<Item> collapseAdjacent(List<Item> items) {
+        List<Item> out = new ArrayList<>(items.size());
+        for (Item it : items) {
+            if (!out.isEmpty() && out.get(out.size() - 1).value().equals(it.value())) {
+                continue;
+            }
+            out.add(it);
+        }
+        return out;
+    }
+
+    private static List<Item> toItems(List<FieldExtractor.Value> values, String kind) {
+        List<Item> out = new ArrayList<>(values.size());
+        for (FieldExtractor.Value v : values) {
+            out.add(new Item(v.value(), v.quote(), v.page(), v.startIncl(), v.endIncl(), kind));
+        }
+        return out;
+    }
+
+    private static List<String> splitTokens(String value) {
+        List<String> out = new ArrayList<>();
+        if (value == null) {
+            return out;
+        }
+        for (String part : value.replace("，", ",").split(",")) {
+            String t = part.trim();
+            if (!t.isEmpty()) {
+                out.add(t);
+            }
+        }
+        return out;
     }
 
     /** 逐页定位，汇总成文档级窗口列表（按页码升序） */
@@ -187,7 +289,6 @@ public final class DocExtractor {
      * 挑最可能包含目标条款的窗口。
      * <p>评分 = 关键词命中长度之和（长词更具体：'付款方式' 4 字 &gt; '支付' 2 字），
      * 同分再看正则命中数。
-     * <p>不能只看正则命中数：违约金那段也可能有好几个百分比，会和真正的付款条款打平甚至更高。
      */
     private static Segment pickBest(DocSchema.FieldDef def, List<Segment> segs) {
         Segment best = null;

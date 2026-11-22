@@ -50,6 +50,7 @@ public final class ExtractMain {
         int typedDocs = 0;
         int llmCalls = 0;
         long llmTokens = 0;
+        long llmMs = 0;
 
         for (Path pdf : pdfs) {
             String docId = dir.relativize(pdf).toString().replace('\\', '/');
@@ -71,6 +72,7 @@ public final class ExtractMain {
             }
             llmCalls += r.llmCalls();
             llmTokens += r.llmTokens();
+            llmMs += r.llmMs();
         }
 
         writeFields(Path.of(prefix + "-fields.csv"), allValues);
@@ -79,7 +81,7 @@ public final class ExtractMain {
         System.out.println("=== 字段抽取 + 越界检测 ===");
         System.out.printf("扫描文档        : %d（可判类型 %d）%n", pdfs.size(), typedDocs);
         System.out.printf("抽出字段次数    : %d 个值%n", allValues.size());
-        System.out.printf("模型调用        : %d 次 / %d tokens%n", llmCalls, llmTokens);
+        System.out.printf("模型调用        : %d 次 / %d tokens / %.1f 秒%n", llmCalls, llmTokens, llmMs / 1000.0);
         System.out.println("各字段命中文档数:");
         fieldHits.entrySet().stream()
                 .sorted((a, b) -> b.getValue() - a.getValue())
@@ -105,12 +107,12 @@ public final class ExtractMain {
     private static void writeFields(Path out, List<DocExtractor.FieldValue> rows) throws IOException {
         try (BufferedWriter w = Files.newBufferedWriter(out, StandardCharsets.UTF_8)) {
             w.write('\uFEFF');
-            w.write("doc,field,value,quote,page,start_incl,end_incl,source,status");
+            w.write("doc,field,value,quote,page,start_incl,end_incl,source,status,kind");
             w.newLine();
             for (DocExtractor.FieldValue r : rows) {
                 w.write(String.join(",", esc(r.doc()), esc(r.field()), esc(r.value()), esc(r.quote()),
                         String.valueOf(r.page()), String.valueOf(r.startIncl()),
-                        String.valueOf(r.endIncl()), r.source(), r.status()));
+                        String.valueOf(r.endIncl()), r.source(), r.status(), r.kind()));
                 w.newLine();
             }
         }
