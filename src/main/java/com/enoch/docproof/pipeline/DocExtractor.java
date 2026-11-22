@@ -182,21 +182,26 @@ public final class DocExtractor {
             // 规则是从原文里直接抓的，天然是 written
             return new FieldOutcome("RULE", "OK", toItems(ruleValues, "WRITTEN"));
         }
-        Segment best = pickBest(def, segs);
-        if (best == null) {
+        List<Segment> top = pickTop(def, segs, AmbiguityResolver.MAX_WINDOWS);
+        if (top.isEmpty()) {
             return new FieldOutcome("RULE", "OK", toItems(ruleValues, "WRITTEN"));
         }
 
         List<String> hint = ruleValues.stream().map(FieldExtractor.Value::value).toList();
         long t0 = System.nanoTime();
-        AmbiguityResolver.Resolved r = resolver.resolve(docId, def, best, hint);
+        AmbiguityResolver.Resolved r = resolver.resolve(docId, def, top, hint);
         elapsed[0] += (System.nanoTime() - t0) / 1_000_000L;
         usage[0]++;
         tokens[0] += r.tokens();
 
         if (r.found() && "OK".equals(r.status())) {
             List<String> modelTokens = splitTokens(r.value());
-            ValueSplitter.Split sp = ValueSplitter.split(def.type(), modelTokens, best.original());
+            // 判断"这个数是否原文写出"时，把所有候选窗口拼起来看——值可能来自任何一个
+            StringBuilder allWindows = new StringBuilder();
+            for (Segment s : top) {
+                allWindows.append(s.original()).append('\n');
+            }
+            ValueSplitter.Split sp = ValueSplitter.split(def.type(), modelTokens, allWindows.toString());
             List<Item> items = new ArrayList<>();
             for (String w : sp.written()) {
                 items.add(new Item(w, r.quote(), r.page(), r.startIncl(), r.endIncl(), "WRITTEN"));
@@ -348,21 +353,31 @@ public final class DocExtractor {
         return sawExclude;
     }
 
-    /** 歧义判据：百分比类 + 规则抽到 ≥2 个值 */
+    /**
+     * 要不要把规则结果交给模型复核。
+     * <p>判据只有一个：<b>百分比类字段一律问模型</b>。
+     * <p>早期版本要求"规则抽到 ≥2 个值"才升级，结果两个真实错误都被这条规则放过去了：
+     * 只抽到 1 个值时模型没被调用，规则把"履约保证金 10%"当成了违约金上限
+     * （实测 gov-01、gov-04）。这条规则在替模型做判断，删掉。
+     */
     private static boolean needEscalate(DocSchema.FieldDef def, List<FieldExtractor.Value> values) {
         String t = def.type() == null ? "" : def.type().toLowerCase();
-        return t.contains("percent") && values.size() >= 2;
+        return t.contains("percent");
     }
 
     /**
-     * 挑最可能包含目标条款的窗口。
+     * 挑出最可能包含目标条款的若干个窗口。
      * <p>评分 = 关键词命中长度之和（长词更具体：'付款方式' 4 字 &gt; '支付' 2 字），
      * 同分再看正则命中数。
+     * <p><b>返回多个而不是一个</b>：早期只给模型一个窗口，挑错就全错
+     * （实测 table-01：挑到"2、付款方式："那半句，真正的比例在另一个窗口里）。
+     * 给两个，让模型自己判断哪段才是。
      */
-    private static Segment pickBest(DocSchema.FieldDef def, List<Segment> segs) {
-        Segment best = null;
-        int bestScore = -1;
+    private static List<Segment> pickTop(DocSchema.FieldDef def, List<Segment> segs, int limit) {
         Pattern p = Pattern.compile(def.pattern());
+        record Scored(Segment seg, int score) {
+        }
+        List<Scored> scored = new ArrayList<>(segs.size());
         for (Segment s : segs) {
             String text = s.normalized();
             int kwScore = 0;
@@ -376,12 +391,16 @@ public final class DocExtractor {
             while (m.find()) {
                 hits++;
             }
-            int score = kwScore * 10 + hits;
-            if (score > bestScore) {
-                bestScore = score;
-                best = s;
-            }
+            scored.add(new Scored(s, kwScore * 10 + hits));
         }
-        return best;
+        scored.sort((a, b) -> Integer.compare(b.score(), a.score()));
+        List<Segment> out = new ArrayList<>(limit);
+        for (Scored s : scored) {
+            if (out.size() >= limit) {
+                break;
+            }
+            out.add(s.seg());
+        }
+        return out;
     }
 }

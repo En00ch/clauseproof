@@ -158,9 +158,29 @@ public final class MultiRunEvalMain {
         Map<String, String> out = new LinkedHashMap<>();
         for (String f : fields) {
             List<String> vals = written.get(f);
-            out.put(f, (vals == null || vals.isEmpty()) ? "ABSENT" : String.join(",", vals));
+            out.put(f, (vals == null || vals.isEmpty()) ? "ABSENT" : canon(String.join(",", vals)));
         }
         return out;
+    }
+
+    /**
+     * 数值规范化：{@code 0.30} 与 {@code 0.3}、{@code 1.0} 与 {@code 1.00} 是同一个值。
+     * <p>不做这一步，稳定性统计会把纯粹格式差异算成"模型不稳定"（实测 5 个字段被误报）。
+     */
+    private static String canon(String value) {
+        List<String> parts = split(value);
+        if (parts.isEmpty()) {
+            return "ABSENT";
+        }
+        List<String> out = new ArrayList<>(parts.size());
+        for (String p : parts) {
+            try {
+                out.add(new java.math.BigDecimal(p).stripTrailingZeros().toPlainString());
+            } catch (NumberFormatException e) {
+                out.add(p);
+            }
+        }
+        return String.join(",", out);
     }
 
     private static boolean sameValues(String exp, String got) {
