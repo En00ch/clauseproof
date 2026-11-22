@@ -102,10 +102,15 @@ public final class LlmClient {
         if (resp.statusCode() != 200) {
             throw new IOException("HTTP " + resp.statusCode() + " → " + truncate(raw, 400));
         }
+        // finish_reason=length 说明输出被截断：content 是残缺 JSON，绝不能当有效结果解析
+        String finish = Json.string(raw, "finish_reason");
+        if ("length".equals(finish)) {
+            throw new IOException("模型输出被截断（finish_reason=length，max_tokens 不足）："
+                    + truncate(raw, 160));
+        }
         String content = Json.string(raw, "content");
         if (content == null || content.isBlank()) {
             // 空 content 绝不能当成"模型没找到答案"——很可能是思维链把 token 吃光了。
-            String finish = Json.string(raw, "finish_reason");
             throw new IOException("模型返回空 content（finish_reason=" + finish
                     + "，可能是 max_tokens 不足）：" + truncate(raw, 200));
         }

@@ -58,9 +58,25 @@ public final class AmbiguityResolver {
         LlmClient.Reply reply;
         try {
             reply = llm.chat(SYSTEM, user, true);
-        } catch (Exception e) {
-            return new Resolved(false, null, null,
-                    "调用失败: " + e.getMessage(), "ERROR", segs.get(0).page(), 0, 0, 0);
+        } catch (Exception first) {
+            // 输出被截断时，减少候选窗口重试一次——输出变短，多半能过。
+            // 这不是"猜"，是同一个问题换更小的输入再问一遍。
+            reply = null;
+            if (segs.size() > 1) {
+                String retryUser = buildPrompt(def, segs.subList(0, 1), hint);
+                try {
+                    reply = llm.chat(SYSTEM, retryUser, true);
+                } catch (Exception ignored) {
+                    // 仍然失败，走下面的 ERROR 分支
+                }
+            }
+            if (reply == null) {
+                return new Resolved(false, null, null,
+                        "调用失败: " + first.getMessage(), "ERROR", segs.get(0).page(), 0, 0, 0);
+            }
+        }
+        if (reply == null) {
+            return new Resolved(false, null, null, "调用失败", "ERROR", segs.get(0).page(), 0, 0, 0);
         }
 
         String content = reply.content();
