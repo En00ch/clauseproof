@@ -30,7 +30,8 @@ public final class ValueSplitter {
         List<String> written = new ArrayList<>();
         List<String> derived = new ArrayList<>();
         boolean percent = type != null && type.toLowerCase().contains("percent");
-        String text = windowText == null ? "" : windowText;
+        // 传进来的是原文，可能带全角 ％（U+FF05），先统一成半角再匹配
+        String text = windowText == null ? "" : windowText.replace('％', '%').replace('　', ' ');
 
         for (String v : values) {
             if (v == null || v.isBlank()) {
@@ -54,6 +55,13 @@ public final class ValueSplitter {
                 continue;
             }
             if (percent) {
+                // "百分之十"这种中文写法本身不带 %，直接找子串
+                if (f.startsWith("百分之")) {
+                    if (text.contains(f)) {
+                        return true;
+                    }
+                    continue;
+                }
                 // 允许 "30 %"、"30.0%"
                 String regex = "(?<![\\d.])" + Pattern.quote(f) + "(?:\\.0+)?\\s*%";
                 if (Pattern.compile(regex).matcher(text).find()) {
@@ -66,15 +74,36 @@ public final class ValueSplitter {
         return false;
     }
 
+    /** 阿拉伯数字 → 中文数字（只处理 1–99，够覆盖"百分之十/百分之二十五"） */
+    private static String toChineseNumber(int n) {
+        String[] d = {"零", "一", "二", "三", "四", "五", "六", "七", "八", "九"};
+        if (n < 10) {
+            return d[n];
+        }
+        if (n == 10) {
+            return "十";
+        }
+        int tens = n / 10;
+        int ones = n % 10;
+        String head = (tens == 1 ? "" : d[tens]) + "十";
+        return ones == 0 ? head : head + d[ones];
+    }
+
     private static List<String> forms(String value, boolean percent) {
         List<String> out = new ArrayList<>();
         out.add(value);
         try {
             BigDecimal b = new BigDecimal(value.replace(",", "").trim());
             if (percent) {
-                // 0.30 → "30"
+                // 0.30 → "30"，另外补一个"百分之十"这种中文写法
                 BigDecimal p = b.multiply(new BigDecimal("100")).stripTrailingZeros();
                 out.add(p.toPlainString());
+                if (p.stripTrailingZeros().scale() <= 0) {
+                    int n = p.intValue();
+                    if (n >= 1 && n <= 99) {
+                        out.add("百分之" + toChineseNumber(n));
+                    }
+                }
             } else {
                 out.add(b.stripTrailingZeros().toPlainString());
                 // 千分位写法

@@ -67,6 +67,9 @@ public final class DocExtractor {
         }
     }
 
+    /** 跨页续接：窗口贴到页尾时，把下一页开头这么多字也纳入候选 */
+    private static final int CROSS_PAGE_CHARS = 250;
+
     private final List<DocSchema> schemas;
     private final AmbiguityResolver resolver;
 
@@ -109,7 +112,7 @@ public final class DocExtractor {
             }
             List<Segment> segs = locate(pages, def);
             FieldExtractor.Extracted raw = FieldExtractor.extract(def, segs);
-            if (raw == null || raw.isEmpty()) {
+            if (raw == null || raw.isEmpty() || suppressedByMarkers(def, segs)) {
                 continue;
             }
 
@@ -169,7 +172,7 @@ public final class DocExtractor {
 
         List<String> hint = ruleValues.stream().map(FieldExtractor.Value::value).toList();
         long t0 = System.nanoTime();
-        AmbiguityResolver.Resolved r = resolver.resolve(def, best, hint);
+        AmbiguityResolver.Resolved r = resolver.resolve(docId, def, best, hint);
         elapsed[0] += (System.nanoTime() - t0) / 1_000_000L;
         usage[0]++;
         tokens[0] += r.tokens();
@@ -270,13 +273,62 @@ public final class DocExtractor {
         return out;
     }
 
-    /** 逐页定位，汇总成文档级窗口列表（按页码升序） */
+    /**
+     * 逐页定位，汇总成文档级窗口列表（按页码升序）。
+     * <p><b>跨页续接</b>：条款跨页是常态（"2、付款方式："在页尾，比例在下一页开头）。
+     * 所以窗口贴到页尾时，额外把下一页开头一段也加进来当候选——
+     * 值仍然带自己的页码和偏移，引用不受影响。
+     */
     private static List<Segment> locate(List<NormalizedText> pages, DocSchema.FieldDef def) {
-        List<Segment> segs = new ArrayList<>();
+        List<Segment> out = new ArrayList<>();
+        Set<String> seen = new LinkedHashSet<>();
         for (int i = 0; i < pages.size(); i++) {
-            segs.addAll(SegmentLocator.locate(pages.get(i), i + 1, def.keywords(), def.expandList()));
+            List<Segment> segs = SegmentLocator.locate(pages.get(i), i + 1, def.keywords(), def.expandList());
+            for (Segment s : segs) {
+                addUnique(out, seen, s);
+                if (i + 1 < pages.size() && s.normEnd() >= pages.get(i).normText().length() - 1) {
+                    NormalizedText next = pages.get(i + 1);
+                    int end = Math.min(next.normText().length(), CROSS_PAGE_CHARS);
+                    if (end > 0) {
+                        addUnique(out, seen, new Segment(i + 2, next, 0, end));
+                    }
+                }
+            }
         }
-        return segs;
+        return out;
+    }
+
+    private static void addUnique(List<Segment> out, Set<String> seen, Segment s) {
+        String key = s.page() + ":" + s.normStart() + ":" + s.normEnd();
+        if (seen.add(key)) {
+            out.add(s);
+        }
+    }
+
+    /**
+     * 用"排除词 / 必需词"挡掉明显不是该字段的值。
+     * <p>典型场景：{@code penalty} 是"违约金上限"，但窗口里有"每逾期 7 天按 1%"这种
+     * <b>按期比率</b>。规则：只要所有候选窗口都含排除词、且都不含"不超过/上限"这类必需词，
+     * 就认为该字段在本合同里没有上限约定，整字段跳过。
+     * <p>这条规则故意写得很窄——只挡"全是按期比率、一个上限都没有"的情况。
+     */
+    private static boolean suppressedByMarkers(DocSchema.FieldDef def, List<Segment> segs) {
+        if (def.excludeIf() == null || def.excludeIf().isEmpty()) {
+            return false;
+        }
+        boolean sawExclude = false;
+        for (Segment s : segs) {
+            String t = s.normalized();
+            boolean hasRequire = def.requireIf() != null
+                    && def.requireIf().stream().anyMatch(t::contains);
+            if (hasRequire) {
+                return false;
+            }
+            if (def.excludeIf().stream().anyMatch(t::contains)) {
+                sawExclude = true;
+            }
+        }
+        return sawExclude;
     }
 
     /** 歧义判据：百分比类 + 规则抽到 ≥2 个值 */
