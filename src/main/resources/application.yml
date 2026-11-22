@@ -10,7 +10,12 @@ spring:
 llm:
   base-url: ${LLM_BASE_URL:https://api.deepseek.com}
   api-key: ${LLM_API_KEY:}
-  model: ${LLM_MODEL:deepseek-chat}
+  # 实测：deepseek-chat / deepseek-v4-flash 都是别名，实际都路由到 deepseek-flash。
+  # deepseek-v4-pro 是推理模型（带 reasoning_content），约 11s/次，慢 13 倍且准确率更低。
+  model: ${LLM_MODEL:deepseek-flash}
   timeout-seconds: ${LLM_TIMEOUT_SECONDS:120}
+  # 推理模型会先输出思维链（reasoning_content），预算给小了 content 会是空字符串。
+  # 实测 deepseek-v4-pro 在 1200 上会被思维链吃光，3000 才稳定。
+  max-tokens: ${LLM_MAX_TOKENS:1200}
   # 外网需要走代理时设 LLM_PROXY=127.0.0.1:7897
   proxy: ${LLM_PROXY:}

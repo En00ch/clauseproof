@@ -29,12 +29,14 @@ public final class LlmClient {
     private final String model;
     private final HttpClient http;
     private final Duration timeout;
+    private final int maxTokens;
 
-    public LlmClient(String baseUrl, String apiKey, String model, Duration timeout, String proxy) {
+    public LlmClient(String baseUrl, String apiKey, String model, Duration timeout, String proxy, int maxTokens) {
         this.baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
         this.apiKey = apiKey;
         this.model = model;
         this.timeout = timeout;
+        this.maxTokens = maxTokens;
         HttpClient.Builder b = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20));
         if (proxy != null && !proxy.isBlank()) {
             String[] hp = proxy.split(":");
@@ -55,9 +57,10 @@ public final class LlmClient {
         return new LlmClient(
                 cfg.get("llm.base-url", "https://api.deepseek.com"),
                 key,
-                cfg.get("llm.model", "deepseek-chat"),
+                cfg.get("llm.model", "deepseek-v4-pro"),
                 Duration.ofSeconds(cfg.getInt("llm.timeout-seconds", 120)),
-                cfg.get("llm.proxy", ""));
+                cfg.get("llm.proxy", ""),
+                cfg.getInt("llm.max-tokens", 3000));
     }
 
     public record Reply(String content, int totalTokens, long elapsedMs) {
@@ -70,7 +73,7 @@ public final class LlmClient {
      */
     public Reply chat(String system, String user, boolean jsonMode) throws IOException, InterruptedException {
         StringBuilder body = new StringBuilder(1024);
-        body.append("{\"model\":").append(q(model)).append(",\"temperature\":0,\"max_tokens\":1200,");
+        body.append("{\"model\":").append(q(model)).append(",\"temperature\":0,\"max_tokens\":").append(maxTokens).append(",");
         if (jsonMode) {
             body.append("\"response_format\":{\"type\":\"json_object\"},");
         }
@@ -93,12 +96,18 @@ public final class LlmClient {
         long ms = (System.nanoTime() - t0) / 1_000_000L;
 
         String raw = resp.body();
+        if (Boolean.getBoolean("llm.debug")) {
+            System.err.println("[llm-http] " + (raw.length() > 1200 ? raw.substring(0, 1200) + "..." : raw));
+        }
         if (resp.statusCode() != 200) {
             throw new IOException("HTTP " + resp.statusCode() + " → " + truncate(raw, 400));
         }
         String content = Json.string(raw, "content");
-        if (content == null) {
-            throw new IOException("响应里没有 content：" + truncate(raw, 400));
+        if (content == null || content.isBlank()) {
+            // 空 content 绝不能当成"模型没找到答案"——很可能是思维链把 token 吃光了。
+            String finish = Json.string(raw, "finish_reason");
+            throw new IOException("模型返回空 content（finish_reason=" + finish
+                    + "，可能是 max_tokens 不足）：" + truncate(raw, 200));
         }
         return new Reply(content, Json.integer(raw, "total_tokens", 0), ms);
     }

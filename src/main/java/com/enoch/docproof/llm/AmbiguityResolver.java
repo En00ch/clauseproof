@@ -52,6 +52,9 @@ public final class AmbiguityResolver {
         }
 
         String content = reply.content();
+        if (Boolean.getBoolean("llm.debug")) {
+            System.err.println("[llm-raw] " + content);
+        }
         boolean found = Json.bool(content, "found", false);
         String value = Json.string(content, "value");
         String quote = Json.string(content, "quote");
