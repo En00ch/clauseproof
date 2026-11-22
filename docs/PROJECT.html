@@ -337,7 +337,14 @@ font-size:18px;cursor:pointer;z-index:70}
 <li class="t2"><a href="#h160">B9 字段定义细化：单值字段遇到"两个上限"怎么办</a></li>
 <li class="t2"><a href="#h161">B10 模型输出长度治理（已做初版，需持续监控）</a></li>
 <li class="t2"><a href="#h162">B11 规则与模型的边界（本轮实证）</a></li>
-<li class="t2"><a href="#h163">候补清单速览</a></li>
+<li class="t2"><a href="#h163">B11-附 实验记录：10 次改动的前后数据</a>
+<ul>
+<li class="t3"><a href="#h164">总表</a></li>
+<li class="t3"><a href="#h165">三次"以为对了、其实错了"</a></li>
+<li class="t3"><a href="#h166">三条方法论</a></li>
+</ul>
+</li>
+<li class="t2"><a href="#h167">候补清单速览</a></li>
 </ul>
 </li>
 </ul>
@@ -2853,7 +2860,53 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 <blockquote><p><strong>规则负责"能不能确定"，模型负责"好不好判断"。</strong> 规则一旦开始做判断题（该不该问、挑哪段、要不要排除），就会变成逻辑黑洞—— 每加一条都要在标注集上重新验证，而新规则会和旧规则打架。</p></blockquote>
 <hr>
 </details>
-<details class="sec sec3" open><summary><h3 id="h163">候补清单速览</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h163">B11-附 实验记录：10 次改动的前后数据</h3></summary>
+<blockquote><p>这一节记录的是<strong>试错过程</strong>，不是成果。 留着它的理由：面试里"我改了什么"很容易说，"我凭什么判断这次改动对不对"才是分水岭。</p></blockquote>
+<h4 id="h164">总表</h4>
+<div class="tablewrap"><table>
+<thead><tr><th>#</th><th>假设</th><th>数据（改前 → 改后）</th><th>结论</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>文本被换行切碎，重排（reflow）能修</td><td>抽取退化：<code>gov-01</code> <code>0.25×4</code>→<code>0.25</code>；<code>gov-08</code> OK→NOT_FOUND</td><td>❌ 撤</td></tr>
+<tr><td>2</td><td>窗口开大能覆盖跨页条款</td><td>窗口 815→166 字，<code>table-01/payment</code> 仍 NOT_FOUND</td><td>❌ 治错了对象</td></tr>
+<tr><td>3</td><td>加排除词规则挡"按期比率"</td><td><code>table-01/penalty</code> <code>0.30</code>→ABSENT（被误杀）；三轮 29/29/30</td><td>❌ 规则互相打架</td></tr>
+<tr><td>4</td><td>一份文档一次调用更优</td><td>5 份试点 6/11→10/12；<strong>全量 25/30 vs 30/35</strong>；2 次截断 ERROR</td><td>❌ 未证明更优</td></tr>
+<tr><td>5</td><td>删掉"≥2 个值才问模型"</td><td><code>gov-01/penalty</code> <code>0.1</code>→ABSENT；<code>gov-04/penalty</code> <code>0.02</code>→ABSENT；89%→94%</td><td>✅</td></tr>
+<tr><td>6</td><td>规则没抽到也该问模型</td><td>8 条金额漏抽全修好；80%→93%；调用 25→70 次</td><td>✅</td></tr>
+<tr><td>7</td><td>给模型多个候选窗口</td><td><code>table-01/payment</code> ABSENT→<code>0.30</code></td><td>✅</td></tr>
+<tr><td>8</td><td>引文逐字校验 + 值域校验</td><td>挡住 <code>gov-07</code> 返回的 <code>0</code> 和编造的 quote</td><td>✅ 保留</td></tr>
+<tr><td>9</td><td>标注扩充会暴露虚高的准确率</td><td>23→35→44 条：91%→86%→<strong>80%</strong></td><td>✅ 尺子必须先准</td></tr>
+<tr><td>10</td><td>抖动有多大</td><td>同代码三次：86%/83%/86%；众数后稳定率 98%</td><td>✅ 得出噪声地板</td></tr>
+</tbody></table></div>
+<h4 id="h165">三次"以为对了、其实错了"</h4>
+<p><strong>① reflow：改对了文本，改坏了系统</strong></p>
+<p>跨页断句是真问题（<code>学校预付…合同金⏎额的 30%</code>）。我做文本重排，表格区保护也做了，<code>PageDumpMain</code> 能看到句子被接上。</p>
+<p>但抽取退化了——因为 <code>blockOf</code>（列表窗）是按"行"设计的，文本被合并后行结构变了，窗口跟着错位。</p>
+<blockquote><p><strong>教训：一个"看起来更好"的底层改动，会通过耦合把上层打坏。改底层前先看谁依赖它。</strong></p></blockquote>
+<p><strong>② excludeIf：新规则和旧规则互相看不见</strong></p>
+<p><code>gov-04</code> 把"每逾期 7 天按 2%"当成了违约金上限。我加规则：窗口里含"每逾期/每日"且不含"不超过/上限"→ 整字段跳过。</p>
+<p><code>gov-04</code> 修好了。但 <code>table-01</code> 的窗口里<strong>同时有</strong>"每延迟一天 3‰"和"按合同总金额 30% 支付违约金"——被同一条规则误杀，从对变错。</p>
+<blockquote><p><strong>教训：规则之间没有上下文，它们只看自己那一段文本。规则越多，交叉误杀越多。</strong></p></blockquote>
+<p><strong>③ 静默失败：最危险的一类 bug</strong></p>
+<p>模型输出被 <code>max_tokens</code> 截断时，<code>content</code> 是<strong>残缺 JSON，但非空</strong>。我们只检查"是否为空"，于是：</p>
+<div class="codewrap"><span class="lang">text</span><pre><code>残缺 JSON 被正常解析 → value 有、quote 没了
+  → 引文校验失败 → UNVERIFIED → 回退规则值
+  → ERROR 分支返回 RULE/OK → 规则值被当成正常结论</code></pre></div>
+<p><code>gov-07/payment</code> 就这样输出了 <code>0</code>——一个不可能是付款比例的值，还带着 <code>OK</code>。</p>
+<p><strong>6 / 21 次调用都在这条路上</strong>，但日志里只有 <code>[NOT_FOUND]</code>，看起来一切正常。</p>
+<blockquote><p><strong>教训：失败必须显式。宁可整份标 <code>UNVERIFIED</code>，也不能让"降级结果"冒充"正常结果"。</strong></p></blockquote>
+<h4 id="h166">三条方法论</h4>
+<p><strong>① 先量噪声，再谈改进</strong></p>
+<p>同代码同模型跑三次：86% / 83% / 86%。<strong>±1 条的差别是噪声，不是改进。</strong></p>
+<p>后来加了 <code>MultiRunEvalMain</code>（三次运行取众数），才有了能分辨改动的尺子。</p>
+<blockquote><p>在此之前，我有好几次"修好一条 +1"的判断，很可能一半是运气。</p></blockquote>
+<p><strong>② 标注不全，测出来的数是虚的</strong></p>
+<p>只标"有值"的 23 条时，准确率 91%。扩展到 44 条（含大量"原文没有"的），掉到 80%。</p>
+<p><strong>掉的不是能力，是那块遮羞布。</strong> 8 条金额漏抽一直存在，只是没标到。</p>
+<p><strong>③ 每次改动都要能说清"哪个数变了"</strong></p>
+<p>十次改动里，有 6 次是"看起来更合理但数据不认"。如果只凭直觉，这 6 次都会被当成改进留下——<strong>系统会越改越复杂，而且说不清为什么。</strong></p>
+<hr>
+</details>
+<details class="sec sec3" open><summary><h3 id="h167">候补清单速览</h3></summary>
 <div class="tablewrap"><table>
 <thead><tr><th>编号</th><th>问题</th><th>决策时点</th><th>决定因素</th></tr></thead>
 <tbody>
