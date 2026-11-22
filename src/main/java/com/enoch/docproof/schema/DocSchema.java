@@ -24,7 +24,8 @@ public record DocSchema(
 
     /** 要抽值的字段 */
     public record FieldDef(String name, String semantics, String type,
-                           String pattern, List<String> keywords, String expand) {
+                           String pattern, List<String> keywords, String expand,
+                           List<String> excludeIf, List<String> requireIf) {
         /** 有正则可以走规则，没有只能走模型 */
         public boolean ruleBased() {
             return pattern != null && !pattern.isBlank();

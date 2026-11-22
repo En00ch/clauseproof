@@ -38,7 +38,13 @@ public final class AmbiguityResolver {
      * @param seg      候选窗口（调用方应该挑"规则命中最多"的那个，控制成本）
      * @param ruleHint 规则抽到的原始值，给模型当参考
      */
-    public Resolved resolve(DocSchema.FieldDef def, Segment seg, List<String> ruleHint) {
+    public Resolved resolve(String docId, DocSchema.FieldDef def, Segment seg, List<String> ruleHint) {
+        Resolved r = resolveInner(docId, def, seg, ruleHint);
+        System.err.printf("[llm] %s|%s|%s%n", docId, def.name(), r.status());
+        return r;
+    }
+
+    private Resolved resolveInner(String docId, DocSchema.FieldDef def, Segment seg, List<String> ruleHint) {
         String original = seg.original();
         String user = buildPrompt(def, original, ruleHint);
 
@@ -52,6 +58,7 @@ public final class AmbiguityResolver {
         }
 
         String content = reply.content();
+        dump(docId, def, user, ruleHint, content, reply.totalTokens());
         if (Boolean.getBoolean("llm.debug")) {
             System.err.println("[llm-raw] " + content);
         }
@@ -76,6 +83,44 @@ public final class AmbiguityResolver {
         int ts = seg.textStartIncl() + idx;
         int te = ts + quote.length() - 1;
         return new Resolved(true, value, quote, reason, "OK", seg.page(), ts, te, reply.totalTokens());
+    }
+
+    /**
+     * 调试用：把每次模型调用的 prompt 和原始返回写进一个文件。
+     * <p>用 {@code -Dllm.dump=<path>} 打开。日常跑批不开，避免写盘。
+     */
+    private static void dump(String docId, DocSchema.FieldDef def, String prompt,
+                             List<String> hint, String raw, int tokens) {
+        String path = System.getProperty("llm.dump");
+        if (path == null || path.isBlank()) {
+            return;
+        }
+        String block = """
+
+                ============================================================
+                doc      : %s
+                field    : %s  (%s)
+                tokens   : %d
+                ruleHint : %s
+
+                ---------- prompt (user) ----------
+                %s
+
+                ---------- model raw ----------
+                %s
+
+                """.formatted(docId, def.name(), def.type(), tokens,
+                hint == null || hint.isEmpty() ? "(无)" : String.join(" / ", hint),
+                prompt, raw);
+        try {
+            java.nio.file.Files.writeString(
+                    java.nio.file.Path.of(path), block,
+                    java.nio.charset.StandardCharsets.UTF_8,
+                    java.nio.file.StandardOpenOption.CREATE,
+                    java.nio.file.StandardOpenOption.APPEND);
+        } catch (Exception e) {
+            System.err.println("[dump-fail] " + e.getMessage());
+        }
     }
 
     /**

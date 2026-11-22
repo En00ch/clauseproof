@@ -57,7 +57,9 @@ public final class SchemaLoader {
                     str(m.get("type")),
                     str(m.get("pattern")),
                     asStrList(m.get("keywords")),
-                    str(m.get("expand"))));
+                    str(m.get("expand")),
+                    asStrList(m.get("excludeIf")),
+                    asStrList(m.get("requireIf"))));
         }
 
         List<DocSchema.ChecklistItem> checklist = new ArrayList<>();
