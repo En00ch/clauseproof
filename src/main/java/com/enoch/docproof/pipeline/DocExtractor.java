@@ -78,8 +78,12 @@ public final class DocExtractor {
         this.resolver = resolver;
     }
 
-    public Result extract(Path pdf, String docId) throws IOException {
-        // ① 解析 + 归一化
+    /** 预解析结果：解析和判类型只做一次，抽取可以反复跑（评测/重试时用） */
+    public record Prepared(List<NormalizedText> pages, DocSchema schema, String docType, int pageCount) {
+    }
+
+    /** 解析 + 归一化 + 判类型。不调模型，可缓存。 */
+    public Prepared prepare(Path pdf) throws IOException {
         ParseResult parsed = PdfParser.parse(pdf);
         List<NormalizedText> pages = new ArrayList<>(parsed.pageCount());
         StringBuilder whole = new StringBuilder();
@@ -88,14 +92,27 @@ public final class DocExtractor {
             pages.add(nt);
             whole.append(nt.normText()).append('\n');
         }
-
-        // ② 判类型
         Classification type = DocTypeClassifier.classify(schemas, whole.toString());
         DocSchema schema = schemas.stream()
                 .filter(s -> s.docType().equals(type.docType()))
                 .findFirst().orElse(null);
+        return new Prepared(pages, schema, type.docType(), parsed.pageCount());
+    }
+
+    public Result extract(Path pdf, String docId) throws IOException {
+        Prepared p = prepare(pdf);
+        if (p.schema() == null) {
+            return Result.unknown(docId, p.pageCount());
+        }
+        return extractFrom(p, docId);
+    }
+
+    /** 在已解析的结果上跑抽取（会调模型） */
+    public Result extractFrom(Prepared p, String docId) {
+        List<NormalizedText> pages = p.pages();
+        DocSchema schema = p.schema();
         if (schema == null) {
-            return Result.unknown(docId, parsed.pageCount());
+            return Result.unknown(docId, p.pageCount());
         }
 
         // ③ 逐字段抽取
@@ -141,7 +158,7 @@ public final class DocExtractor {
 
         // ④ 越界
         List<Violation> violations = ThresholdDetector.detect(accepted);
-        return new Result(docId, type.docType(), parsed.pageCount(),
+        return new Result(docId, p.docType(), p.pageCount(),
                 rows, violations, seen, usage[0], tokens[0], elapsed[0]);
     }
 
