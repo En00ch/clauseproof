@@ -224,8 +224,10 @@ public final class DocExtractor {
             System.err.printf("  [NOT_FOUND] %s/%s%n", docId, def.name());
             return new FieldOutcome("MODEL", "NOT_FOUND", List.of());
         }
+        // 模型调用失败：不能把规则值当成"验证通过"。
+        // 之所以要问模型，正是因为规则值不可信（比如把保证金当成违约金）。
         System.err.printf("  [%s] %s/%s: %s%n", r.status(), docId, def.name(), r.reason());
-        return new FieldOutcome("RULE", "OK", toItems(hintValues, "WRITTEN"));
+        return new FieldOutcome("RULE", "UNVERIFIED", toItems(hintValues, "WRITTEN"));
     }
 
     /**

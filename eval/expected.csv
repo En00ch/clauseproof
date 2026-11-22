@@ -23,7 +23,7 @@ money-04.pdf,payment,ABSENT,ABSENT,付款关键词 0 命中（补充协议未写
 gov-01.pdf,payment,0.25,WRITTEN,原文只写"支付比例：25%"，"按季度支付"是正文；4 期属于推断
 gov-04.pdf,payment,0.30,WRITTEN,原文写"支付合同金额的 30%"，余款写"付清合同金额"无百分比
 gov-06.pdf,payment,"0.30,0.40,0.30",WRITTEN,预付 30% + 交货后 40% + 验收后 30% 尾款，三个都写明
-gov-07.pdf,payment,0.30,WRITTEN,预付合同总金额的 30.0%；余款未写百分比（该页为表格，文本较碎）
+gov-07.pdf,payment,"0.30,1.00",WRITTEN,表格两期：预付 30.0%；验收后"支付至合同结算价的 100.0%"
 gov-08.pdf,payment,1.0,WRITTEN,原文写"的100.0%"，一次性全额支付
 money-03.pdf,payment,1.0,WRITTEN,支付合同总金额的 100.0%
 table-02.pdf,payment,"0.30,0.70",WRITTEN,预付款 30% + 余下 70% 合同货款，两个都写明
