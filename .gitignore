@@ -55,3 +55,7 @@ samples-contracts/
 
 # 临时草稿
 .mail/
+
+# 命令行产物（无扩展名）
+timing-parse
+
