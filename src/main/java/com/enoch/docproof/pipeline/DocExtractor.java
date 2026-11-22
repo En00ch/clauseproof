@@ -128,12 +128,17 @@ public final class DocExtractor {
                 continue;   // 没有正则的字段（甲方/乙方这类）留给模型档
             }
             List<Segment> segs = locate(pages, def);
-            FieldExtractor.Extracted raw = FieldExtractor.extract(def, segs);
-            if (raw == null || raw.isEmpty() || suppressedByMarkers(def, segs)) {
+            if (segs.isEmpty() || suppressedByMarkers(def, segs)) {
                 continue;
             }
+            FieldExtractor.Extracted raw = FieldExtractor.extract(def, segs);
+            boolean ruleEmpty = raw == null || raw.isEmpty();
+            List<FieldExtractor.Value> ruleValues = ruleEmpty ? List.of() : raw.values();
 
-            FieldOutcome out = resolveField(docId, def, segs, raw, usage, tokens, elapsed);
+            // 规则没抽到不代表原文没有：很多合同写「合同总价(元) 36000.00」这种
+            // 不带 ¥ 前缀的金额，正则匹配不到。关键词命中了就交给模型看。
+            FieldOutcome out = resolveField(docId, def, segs, ruleValues, ruleEmpty,
+                    usage, tokens, elapsed);
             List<Item> items = keepSingleIfScalar(def, collapseAdjacent(out.items()));
             out = new FieldOutcome(out.source(), out.status(), items);
             seen.add(def.name());
@@ -175,19 +180,19 @@ public final class DocExtractor {
      * <p>顺序：规则先给一版 → 有歧义才升级 → 模型的结论按可信度分三种处理。
      */
     private FieldOutcome resolveField(String docId, DocSchema.FieldDef def, List<Segment> segs,
-                                      FieldExtractor.Extracted raw, int[] usage, long[] tokens,
-                                      long[] elapsed) {
-        List<FieldExtractor.Value> ruleValues = new ArrayList<>(raw.values());
-        if (!needEscalate(def, ruleValues)) {
+                                      List<FieldExtractor.Value> ruleValues, boolean force,
+                                      int[] usage, long[] tokens, long[] elapsed) {
+        List<FieldExtractor.Value> hintValues = new ArrayList<>(ruleValues);
+        if (!force && !needEscalate(def, hintValues)) {
             // 规则是从原文里直接抓的，天然是 written
-            return new FieldOutcome("RULE", "OK", toItems(ruleValues, "WRITTEN"));
+            return new FieldOutcome("RULE", "OK", toItems(hintValues, "WRITTEN"));
         }
         List<Segment> top = pickTop(def, segs, AmbiguityResolver.MAX_WINDOWS);
         if (top.isEmpty()) {
-            return new FieldOutcome("RULE", "OK", toItems(ruleValues, "WRITTEN"));
+            return new FieldOutcome("RULE", "OK", toItems(hintValues, "WRITTEN"));
         }
 
-        List<String> hint = ruleValues.stream().map(FieldExtractor.Value::value).toList();
+        List<String> hint = hintValues.stream().map(FieldExtractor.Value::value).toList();
         long t0 = System.nanoTime();
         AmbiguityResolver.Resolved r = resolver.resolve(docId, def, top, hint);
         elapsed[0] += (System.nanoTime() - t0) / 1_000_000L;
@@ -213,14 +218,14 @@ public final class DocExtractor {
         }
         if ("UNVERIFIED".equals(r.status())) {
             System.err.printf("  [UNVERIFIED] %s/%s: %s%n", docId, def.name(), r.reason());
-            return new FieldOutcome("RULE", "UNVERIFIED", toItems(ruleValues, "WRITTEN"));
+            return new FieldOutcome("RULE", "UNVERIFIED", toItems(hintValues, "WRITTEN"));
         }
         if ("NOT_FOUND".equals(r.status())) {
             System.err.printf("  [NOT_FOUND] %s/%s%n", docId, def.name());
             return new FieldOutcome("MODEL", "NOT_FOUND", List.of());
         }
         System.err.printf("  [%s] %s/%s: %s%n", r.status(), docId, def.name(), r.reason());
-        return new FieldOutcome("RULE", "OK", toItems(ruleValues, "WRITTEN"));
+        return new FieldOutcome("RULE", "OK", toItems(hintValues, "WRITTEN"));
     }
 
     /**
