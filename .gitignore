@@ -38,6 +38,9 @@ build/
 **/application-local.yml
 
 *.csv
+
+# 评测标注集要入库（上面 *.csv 会把它一起忽略）
+!eval/expected.csv
 extract-*
 audit-*
 

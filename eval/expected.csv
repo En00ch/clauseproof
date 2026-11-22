@@ -1,0 +1,36 @@
+doc,field,expected,basis,note
+table-01.pdf,amount,862600,WRITTEN,自筹资金 ¥862600.00；大写"捌拾陆万贰仟陆佰元"一致
+table-02.pdf,amount,7500000,WRITTEN,人民币合计金额 柒佰伍拾万元整（￥7500000.00）
+gov-03.pdf,amount,1496428,WRITTEN,￥1,496,428.00
+gov-04.pdf,amount,995910,WRITTEN,¥995910.00
+gov-05.pdf,amount,2180000,WRITTEN,￥2180000
+gov-06.pdf,amount,4450000,WRITTEN,¥4450000.00
+gov-08.pdf,amount,1250000,WRITTEN,¥1,250,000.00
+gov-10.pdf,amount,1158000,WRITTEN,¥1,158,000.00
+gov-07.pdf,amount,100000,WRITTEN,合同金额 ¥100,000.00
+money-04.pdf,amount,150000,WRITTEN,人民币150000；大写"壹拾伍万元整"
+minimal-01.pdf,payment,ABSENT,ABSENT,只有履约保证金 0.1%，没有付款分期比例
+minimal-02.pdf,payment,ABSENT,ABSENT,同上，只有保证金
+money-04.pdf,payment,ABSENT,ABSENT,付款关键词 0 命中（补充协议未写付款条款）
+gov-01.pdf,payment,0.25,WRITTEN,原文只写"支付比例：25%"，"按季度支付"是正文；4 期属于推断
+gov-04.pdf,payment,0.30,WRITTEN,原文写"支付合同金额的 30%"，余款写"付清合同金额"无百分比
+gov-06.pdf,payment,"0.30,0.40,0.30",WRITTEN,预付 30% + 交货后 40% + 验收后 30% 尾款，三个都写明
+gov-07.pdf,payment,0.30,WRITTEN,预付合同总金额的 30.0%；余款未写百分比（该页为表格，文本较碎）
+gov-08.pdf,payment,1.0,WRITTEN,原文写"的100.0%"，一次性全额支付
+money-03.pdf,payment,1.0,WRITTEN,支付合同总金额的 100.0%
+table-02.pdf,payment,"0.30,0.70",WRITTEN,预付款 30% + 余下 70% 合同货款，两个都写明
+table-03.pdf,payment,0.80,WRITTEN,拨付 80%；余款写"拨付项目合同总额余款"无百分比
+table-01.pdf,payment,0.30,WRITTEN,原文只写"预付 30%"，余款写"全部剩余货款"没有百分比
+gov-02.pdf,penalty,0.20,WRITTEN,赔偿总额（含违约金）不得超过合同总金额的 20%
+table-01.pdf,penalty,0.30,WRITTEN,合同总金额 30％支付违约金（另有一条每日 3‰，按上限取 30%）
+table-02.pdf,penalty,0.20,WRITTEN,上述违约金支付合计不应超过合同金额的 20%
+table-03.pdf,penalty,0.30,WRITTEN,违约金累计不得超过违约货款额 30%
+gov-01.pdf,penalty,ABSENT,ABSENT,全文无违约金比例；只有履约保证金 10% 的扣除约定
+gov-04.pdf,penalty,ABSENT,ABSENT,只写"每逾期 7 天按 1% / 2%"，是按期比率，不是违约金上限
+gov-03.pdf,penalty,ABSENT,ABSENT,违约金关键词 0 命中
+gov-09.pdf,penalty,ABSENT,ABSENT,违约金关键词 0 命中
+gov-10.pdf,penalty,ABSENT,ABSENT,违约金关键词 0 命中
+gov-06.pdf,penalty,0.20,WRITTEN,有"累计不得超过 5%"与"超 20 天按 20% 支付"两处，按取最高规则为 20%
+minimal-01.pdf,penalty,0.01,WRITTEN,甲方逾期支付货款应向乙方偿付合同总价 1% 的违约金
+minimal-02.pdf,penalty,0.01,WRITTEN,乙方逾期供货赔偿合同总价款的 1 % 作为违约金
+money-03.pdf,penalty,0.10,WRITTEN,乙方应当支付甲方合同总价的百分之十的违约金
