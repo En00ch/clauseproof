@@ -78,30 +78,41 @@ public final class AmbiguityResolver {
         return new Resolved(true, value, quote, reason, "OK", seg.page(), ts, te, reply.totalTokens());
     }
 
+    /**
+     * 拼 prompt。
+     * <p><b>用占位符替换，不用 {@code String.formatted}</b>：prompt 里会自然出现
+     * "预付 30%" 这种百分号，而 {@code formatted()} 会把裸 {@code %} 当格式符直接抛异常
+     * （实测因此让整批文档静默跳过，评测从 91% 掉到 17%）。
+     */
     private static String buildPrompt(DocSchema.FieldDef def, String window, List<String> hint) {
-        return """
+        String template = """
                 你在从合同片段里抽取一个字段。
 
                 【字段定义】
-                name: %s
-                type: %s
-                semantics: %s
+                name: __NAME__
+                type: __TYPE__
+                semantics: __SEMANTICS__
 
                 【原文片段】
-                %s
+                __WINDOW__
 
                 【规则预抽结果（仅供参考，可能是错的）】
-                %s
+                __HINT__
 
                 【要求】
                 1. 只输出 JSON，不要任何额外文字
-                2. value 必须是归一化后的值：百分比用小数（35%% → 0.35），多个值用英文逗号分隔（如 0.30,0.40,0.30）
+                2. value 必须是归一化后的值：百分比用小数（35% → 0.35），多个值用英文逗号分隔（如 0.30,0.40,0.30）
                 3. quote 必须是上面【原文片段】里逐字出现的一段话，不能改写、不能拼接、不能加省略号
                 4. 片段里确实没有该字段时，输出 found=false
 
                 【输出格式】
                 {"found":true,"value":"...","quote":"...","reason":"为什么是这个值"}
-                """.formatted(def.name(), def.type(), def.semantics(), window,
-                hint == null || hint.isEmpty() ? "（无）" : String.join(" / ", hint));
+                """;
+        return template
+                .replace("__NAME__", def.name() == null ? "" : def.name())
+                .replace("__TYPE__", def.type() == null ? "" : def.type())
+                .replace("__SEMANTICS__", def.semantics() == null ? "" : def.semantics())
+                .replace("__WINDOW__", window == null ? "" : window)
+                .replace("__HINT__", hint == null || hint.isEmpty() ? "（无）" : String.join(" / ", hint));
     }
 }
