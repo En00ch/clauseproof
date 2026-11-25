@@ -241,6 +241,9 @@ public final class DocExtractor {
      * 但如果窗口里混进了保证金、滞纳金、税率，规则会抽出好几个百分比。
      * <p>处理：数值型单值字段取<b>最大值</b>（"上限"就是最大的那个约束）。
      * {@code list<percent>} 这类多值字段不处理。
+     * <p><b>优先在 WRITTEN 里取</b>：推断值（DERIVED）没有可核对的引文，
+     * 如果它恰好比原文写出的值大，就会把"可验证的结论"换成"不可验证的"——
+     * 方向反了。只有在没有任何 WRITTEN 值时才退回 DERIVED。
      */
     private static List<Item> keepSingleIfScalar(DocSchema.FieldDef def, List<Item> items) {
         if (items.size() <= 1) {
@@ -253,9 +256,14 @@ public final class DocExtractor {
         if (!type.contains("percent") && !type.contains("decimal")) {
             return items;
         }
+        // 有原文写出的值，就只在其中挑；全是推断值才退而求其次
+        List<Item> pool = items.stream().anyMatch(i -> "WRITTEN".equals(i.kind()))
+                ? items.stream().filter(i -> "WRITTEN".equals(i.kind())).toList()
+                : items;
+
         Item best = null;
         java.math.BigDecimal bestVal = null;
-        for (Item it : items) {
+        for (Item it : pool) {
             try {
                 java.math.BigDecimal v = new java.math.BigDecimal(it.value().replace(",", ""));
                 if (bestVal == null || v.compareTo(bestVal) > 0) {
