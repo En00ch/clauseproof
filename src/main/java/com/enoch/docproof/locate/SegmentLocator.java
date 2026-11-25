@@ -34,9 +34,6 @@ public final class SegmentLocator {
     /** 列表窗的上限，防止把整章都吞进来 */
     private static final int MAX_LIST_WINDOW = 1200;
 
-    /** 句子终止符。冒号不在内——"付款方式："后面就是内容。 */
-    private static final String SENTENCE_END = "。；！？";
-
     /** 列表/章节编号：第X条、一、、（一）、(1)、1）、1)、1.、1、、① */
     private static final Pattern MARKER = Pattern.compile(
             "^\\s*(第[一二三四五六七八九十百零]+[条章节]"
@@ -175,20 +172,21 @@ public final class SegmentLocator {
      * 早期版本遇到 {@code \n} 就停，导致关键词和它修饰的数字落在两个窗口里
      * （实测 table-01："…合同金⏎额的 30%"，窗口只截到上一行，30% 取不到）。
      * <p><b>冒号不算终止符</b>："付款方式：" 后面紧跟的就是内容，以冒号为界会把值切掉。
+     * <p><b>半角句点按上下文判断</b>：见 {@link #isTerminator}。
      */
     private static int[] window(String norm, int hitStart, int hitEnd) {
         int start = hitStart;
         while (start > 0 && hitStart - start < HARD_BACK) {
-            if (SENTENCE_END.indexOf(norm.charAt(start - 1)) >= 0) {
+            if (isTerminator(norm, start - 1)) {
                 break;
             }
             start--;
         }
         int end = hitEnd;
         while (end < norm.length() && end - hitEnd < HARD_FWD) {
-            char c = norm.charAt(end);
+            boolean stop = isTerminator(norm, end);
             end++;
-            if (SENTENCE_END.indexOf(c) >= 0) {
+            if (stop) {
                 break;
             }
         }
@@ -197,5 +195,35 @@ public final class SegmentLocator {
             end = Math.min(norm.length(), hitEnd + MAX_WINDOW / 2);
         }
         return new int[]{start, end};
+    }
+
+    /**
+     * 句子终止符判断。
+     * <p>中文标点直接算；<b>半角句点 {@code .} 要看上下文</b>：
+     * <table border="1">
+     *   <tr><th>场景</th><th>例子</th><th>前一位</th><th>后一位</th><th>是否边界</th></tr>
+     *   <tr><td>小数</td><td>862600.00</td><td>数字</td><td>数字</td><td>否</td></tr>
+     *   <tr><td>列表编号</td><td>2.合同金额…</td><td>数字</td><td>中文</td><td>是</td></tr>
+     *   <tr><td>英文句号</td><td>…as follows. The</td><td>字母</td><td>空格</td><td>是</td></tr>
+     * </table>
+     * <p>规则：<b>前后都是数字 → 小数点，不算边界</b>。
+     * <p>为什么必须加这一条：实测 table-02 第 3 页，关键词「合同金额」向左一直退到
+     * 上一个中文句号（在表格行里），把前面 341 个字符全吞进窗口；而这句话本身是
+     * 以列表编号「2.」开头的，句点就在关键词左边一位。
+     */
+    private static boolean isTerminator(String norm, int idx) {
+        if (idx < 0 || idx >= norm.length()) {
+            return false;
+        }
+        char c = norm.charAt(idx);
+        if (c == '。' || c == '；' || c == '！' || c == '？') {
+            return true;
+        }
+        if (c == '.') {
+            boolean prevDigit = idx > 0 && Character.isDigit(norm.charAt(idx - 1));
+            boolean nextDigit = idx + 1 < norm.length() && Character.isDigit(norm.charAt(idx + 1));
+            return !(prevDigit && nextDigit);
+        }
+        return false;
     }
 }
