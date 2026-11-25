@@ -33,7 +33,6 @@ public final class ExtractMain {
     private static final String[] SCHEMAS = {"contract.yaml", "trade-notice.yaml"};
 
     public static void main(String[] args) throws IOException {
-        args = new String[]{"F:\\workspace-dsh\\docproof\\test\\contract"};
         Path dir = Path.of(args.length > 0 ? args[0] : "samples");
         String prefix = args.length > 1 ? args[1] : "extract";
 
