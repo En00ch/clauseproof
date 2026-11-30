@@ -2877,6 +2877,8 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 <tr><td>8</td><td>引文逐字校验 + 值域校验</td><td>挡住 <code>gov-07</code> 返回的 <code>0</code> 和编造的 quote</td><td>✅ 保留</td></tr>
 <tr><td>9</td><td>标注扩充会暴露虚高的准确率</td><td>23→35→44 条：91%→86%→<strong>80%</strong></td><td>✅ 尺子必须先准</td></tr>
 <tr><td>10</td><td>抖动有多大</td><td>同代码三次：86%/83%/86%；众数后稳定率 98%</td><td>✅ 得出噪声地板</td></tr>
+<tr><td>11</td><td>给模型 5 个窗口比 3 个好</td><td>三轮众数都是 42/43；耗时 298 → 312 秒/轮</td><td>❌ 无差异，回到 3</td></tr>
+<tr><td>12</td><td>标注照抄规则</td><td><code>gov-06/penalty</code> 标注写"按取最高规则为 20%"→ 规则和标注互相印证</td><td>✅ 改 PENDING</td></tr>
 </tbody></table></div>
 <h4 id="h165">三次"以为对了、其实错了"</h4>
 <p><strong>① reflow：改对了文本，改坏了系统</strong></p>

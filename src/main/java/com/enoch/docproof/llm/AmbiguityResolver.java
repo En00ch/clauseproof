@@ -29,6 +29,11 @@ public final class AmbiguityResolver {
             """;
 
     /** 最多给模型看几个候选窗口 */
+        /**
+     * 最多给模型看几个候选窗口。
+     * <p>实测 3 → 5 无差异（三轮众数都是 42/43），耗时 298 → 312 秒/轮，
+     * 说明正确窗口本来就在前 3 里，多给只烧 token。故回到 3。
+     */
     public static final int MAX_WINDOWS = 3;
 
     /** 判定结果 */
