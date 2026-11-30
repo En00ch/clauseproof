@@ -38,7 +38,7 @@ gov-04.pdf,penalty,ABSENT,ABSENT,只写"每逾期 7 天按 1% / 2%"，是按期�
 gov-03.pdf,penalty,ABSENT,ABSENT,违约金关键词 0 命中
 gov-09.pdf,penalty,ABSENT,ABSENT,违约金关键词 0 命中
 gov-10.pdf,penalty,ABSENT,ABSENT,违约金关键词 0 命中
-gov-06.pdf,penalty,0.20,WRITTEN,有"累计不得超过 5%"与"超 20 天按 20% 支付"两处，按取最高规则为 20%
+gov-06.pdf,penalty,,PENDING,"该合同有两个违约金数字：累计上限 5%、超 20 天罚则 20%。代码用'取最大'得 20%，若照此标注就是循环论证（规则和标注互相印证）。待字段槽位化后再标。"
 minimal-01.pdf,penalty,0.01,WRITTEN,甲方逾期支付货款应向乙方偿付合同总价 1% 的违约金
 minimal-02.pdf,penalty,0.01,WRITTEN,乙方逾期供货赔偿合同总价款的 1 % 作为违约金
 money-03.pdf,penalty,0.10,WRITTEN,乙方应当支付甲方合同总价的百分之十的违约金
