@@ -128,7 +128,7 @@ public final class DocExtractor {
                 continue;   // 没有正则的字段（甲方/乙方这类）留给模型档
             }
             List<Segment> segs = locate(pages, def);
-            if (segs.isEmpty() || suppressedByMarkers(def, segs)) {
+            if (segs.isEmpty()) {
                 continue;
             }
             FieldExtractor.Extracted raw = FieldExtractor.extract(def, segs);
@@ -342,39 +342,6 @@ public final class DocExtractor {
         }
     }
 
-    /**
-     * 用"排除词 / 必需词"挡掉明显不是该字段的值。
-     * <p>典型场景：{@code penalty} 是"违约金上限"，但窗口里有"每逾期 7 天按 1%"这种
-     * <b>按期比率</b>。规则：只要所有候选窗口都含排除词、且都不含"不超过/上限"这类必需词，
-     * 就认为该字段在本合同里没有上限约定，整字段跳过。
-     * <p>这条规则故意写得很窄——只挡"全是按期比率、一个上限都没有"的情况。
-     */
-    private static boolean suppressedByMarkers(DocSchema.FieldDef def, List<Segment> segs) {
-        if (def.excludeIf() == null || def.excludeIf().isEmpty()) {
-            return false;
-        }
-        boolean sawExclude = false;
-        for (Segment s : segs) {
-            String t = s.normalized();
-            boolean hasRequire = def.requireIf() != null
-                    && def.requireIf().stream().anyMatch(t::contains);
-            if (hasRequire) {
-                return false;
-            }
-            if (def.excludeIf().stream().anyMatch(t::contains)) {
-                sawExclude = true;
-            }
-        }
-        return sawExclude;
-    }
-
-    /**
-     * 要不要把规则结果交给模型复核。
-     * <p>判据只有一个：<b>百分比类字段一律问模型</b>。
-     * <p>早期版本要求"规则抽到 ≥2 个值"才升级，结果两个真实错误都被这条规则放过去了：
-     * 只抽到 1 个值时模型没被调用，规则把"履约保证金 10%"当成了违约金上限
-     * （实测 gov-01、gov-04）。这条规则在替模型做判断，删掉。
-     */
     private static boolean needEscalate(DocSchema.FieldDef def, List<FieldExtractor.Value> values) {
         String t = def.type() == null ? "" : def.type().toLowerCase();
         return t.contains("percent");
