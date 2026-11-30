@@ -3013,9 +3013,23 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 <p><strong>这不是 few-shot</strong></p>
 <p>改 <code>semantics</code> 是改<strong>提示词里的定义</strong>，没有给例子；改 <code>expected.csv</code> 根本<strong>不进 prompt</strong>，只影响我们对模型的判断。两件事都不是 few-shot。</p>
 <p><strong>当前成绩</strong></p>
-<div class="codewrap"><span class="lang">text</span><pre><code>dev      : 31 / 32 (97%)   三轮众数，稳定率 94/95 (99%)
-holdout  : 未启用（冻结中）
-唯一失败 : gov-07/payment（表格文本破碎，见 B8）</code></pre></div>
+<div class="codewrap"><span class="lang">text</span><pre><code>标注      : 55 / 57（另 2 条 PENDING：gov-02 与 gov-10 的 payment，需看懂表格/对齐编号）
+dev       : 43 条   37 / 43 = 86%（三轮众数）
+holdout   : 12 条，冻结中（只在阶段验收跑）
+调用      : 约 69 次 / 300 秒每轮</code></pre></div>
+<p><strong>四类已知失败（已归因，暂不修）</strong></p>
+<div class="tablewrap"><table>
+<thead><tr><th>文档</th><th>期望</th><th>实际</th><th>归因</th></tr></thead>
+<tbody>
+<tr><td><code>gov-07/payment</code></td><td><code>0.30,1.00</code></td><td>ABSENT</td><td>表格文本破碎（B8）</td></tr>
+<tr><td><code>gov-09/amount</code></td><td>ABSENT</td><td><code>902170</code></td><td>把"预算金额/算式分母"当成合同总额</td></tr>
+<tr><td><code>gov-03/payment</code></td><td>ABSENT</td><td><code>0.95,0.05</code></td><td>勾选模板里的候选比例被当成已填</td></tr>
+<tr><td><code>gov-08/penalty</code></td><td>ABSENT</td><td><code>0.1</code></td><td>取了非违约金条款里的 10%</td></tr>
+<tr><td><code>gov-07/penalty</code></td><td><code>0.30</code></td><td>ABSENT</td><td>模型对"一次性罚则"判断不稳</td></tr>
+</tbody></table></div>
+<p><strong>为什么停在这里</strong></p>
+<p>这四类都能靠"再加一条规则"压下去（比如金额必须带"合同/合计"语境、排除"预算"）。 但前文已验证：<strong>规则之间互相看不见，每加一条都要在标注集上重新验证，且会误杀</strong>。 86% 是一个<strong>诚实、可复现、可解释</strong>的基线，剩下四条都指向"文档结构"和"字段定义"，不是代码缺陷。</p>
+<blockquote><p><strong>不为了分数好看而加规则。</strong> 要突破 86%，该做的是 B8（表格）或 B9（槽位），不是第四条正则。</p></blockquote>
 <hr>
 </details>
 <details class="sec sec3" open><summary><h3 id="h169">候补清单速览</h3></summary>
