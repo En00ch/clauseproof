@@ -345,7 +345,8 @@ font-size:18px;cursor:pointer;z-index:70}
 </ul>
 </li>
 <li class="t2"><a href="#h167">B12 候选召回率：关键词没命中，连模型都不会问</a></li>
-<li class="t2"><a href="#h168">候补清单速览</a></li>
+<li class="t2"><a href="#h168">B13 评测口径与标注规则（已落地）</a></li>
+<li class="t2"><a href="#h169">候补清单速览</a></li>
 </ul>
 </li>
 </ul>
@@ -2959,7 +2960,53 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 <p><strong>决策时点</strong>：W2 标注补齐后（那时"真缺失 vs 漏"已经分清了）</p>
 <hr>
 </details>
-<details class="sec sec3" open><summary><h3 id="h168">候补清单速览</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h168">B13 评测口径与标注规则（已落地）</h3></summary>
+<p><strong>为什么要有这一条</strong></p>
+<p>43 条标注既用来改 prompt、又用来测准确率——<strong>同一批数据调参又考试</strong>，分数必然虚高。 更糟的是出现过一次"标注照抄代码输出"（<code>gov-06/penalty</code> 原文写"按取最高规则为 20%"）， 规则和标注互相印证，那条永远通过、实际没被验证。</p>
+<p><strong>规则（写死，之后照做）</strong></p>
+<div class="tablewrap"><table>
+<thead><tr><th>规则</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>标注改动必须写理由</td><td><strong>理由里只能引用原文与定义</strong>；出现"代码输出是…"即视为作弊</td></tr>
+<tr><td>定义先锁定，再标注</td><td>定义变更单独提交，与标注改动分开</td></tr>
+<tr><td>dev / holdout 分离</td><td><code>expected.csv</code> 的 <code>split</code> 列区分；默认只跑 dev，holdout 只在里程碑跑</td></tr>
+<tr><td>报数要报两个</td><td>每次同时报 dev 与 holdout；holdout 只增不减，测过就不再回头改</td></tr>
+</tbody></table></div>
+<p><strong>当前划分</strong></p>
+<div class="codewrap"><span class="lang">text</span><pre><code>57 行标注
+ ├─ dev     : 32 条（可以反复看，用来改 prompt）
+ ├─ holdout : 12 条（冻结，只在阶段验收时跑一次）
+ └─ PENDING : 13 条（上下文不足，暂不判）</code></pre></div>
+<p>工具：<code>MultiRunEvalMain &lt;dir&gt; &lt;expected.csv&gt; &lt;runs&gt; [dev|holdout|all]</code></p>
+<p><strong>字段定义锁定：<code>penalty</code> = 定义 C</strong></p>
+<p>这个字段踩了三种定义才定下来：</p>
+<div class="tablewrap"><table>
+<thead><tr><th>定义</th><th>内容</th><th>问题</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>"违约金比例上限"（含糊）</td><td>代码里偷偷用"取最大"，语义没定义</td></tr>
+<tr><td>B</td><td>只认"累计/合计不得超过"</td><td><code>minimal-01</code>（"偿付 1%"）、<code>money-03</code>（"百分之十"）被判成没有</td></tr>
+<tr><td><strong>C</strong></td><td><strong>① 有"累计不得超过 X%"取它；② 否则取一次性支付的 X%；③ 只有按日/按期计罚则不取</strong></td><td>无（与全部 8 份样本一致）</td></tr>
+</tbody></table></div>
+<p>实测（定义 C 下模型输出，与标注逐条独立核对）：</p>
+<div class="tablewrap"><table>
+<thead><tr><th>文档</th><th>原文</th><th>输出</th></tr></thead>
+<tbody>
+<tr><td><code>gov-06</code></td><td>"违约金累计不得超过合同货款的 5%"</td><td><code>0.05</code></td></tr>
+<tr><td><code>table-01</code></td><td>"按合同总金额 30% 支付违约金"</td><td><code>0.30</code></td></tr>
+<tr><td><code>minimal-01</code></td><td>"偿付合同总价 1% 的违约金"</td><td><code>0.01</code></td></tr>
+<tr><td><code>money-03</code></td><td>"合同总价的百分之十的违约金"</td><td><code>0.10</code></td></tr>
+<tr><td><code>gov-04</code></td><td>只有"每逾期 7 天按 1%/2%"</td><td>ABSENT</td></tr>
+</tbody></table></div>
+<p><strong>这说明 B9（槽位化）暂时不是必须的</strong>——把定义写清楚，模型就能区分"累计上限"和"一次性罚则"。 槽位化留到需要同时保留两类数值时再做。</p>
+<p><strong>这不是 few-shot</strong></p>
+<p>改 <code>semantics</code> 是改<strong>提示词里的定义</strong>，没有给例子；改 <code>expected.csv</code> 根本<strong>不进 prompt</strong>，只影响我们对模型的判断。两件事都不是 few-shot。</p>
+<p><strong>当前成绩</strong></p>
+<div class="codewrap"><span class="lang">text</span><pre><code>dev      : 31 / 32 (97%)   三轮众数，稳定率 94/95 (99%)
+holdout  : 未启用（冻结中）
+唯一失败 : gov-07/payment（表格文本破碎，见 B8）</code></pre></div>
+<hr>
+</details>
+<details class="sec sec3" open><summary><h3 id="h169">候补清单速览</h3></summary>
 <div class="tablewrap"><table>
 <thead><tr><th>编号</th><th>问题</th><th>决策时点</th><th>决定因素</th></tr></thead>
 <tbody>

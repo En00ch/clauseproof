@@ -121,11 +121,19 @@ public final class MultiRunEvalMain {
         }
 
         // 与标注对比
+        // dev / holdout 分开：holdout 只在里程碑跑，避免"用调参的数据考试"
+        List<String> header = readHeader(expected);
+        int iSplit = header.indexOf("split");
+        String mode = args.length > 3 ? args[3] : "dev";
         int total = 0;
         int hit = 0;
         for (String[] c : readCsv(expected)) {
             String basis = c.length > 3 ? c[3].trim() : "";
             if (basis.isEmpty() || basis.equalsIgnoreCase("PENDING")) {
+                continue;
+            }
+            String split = (iSplit >= 0 && iSplit < c.length) ? c[iSplit].trim() : "dev";
+            if (!matchesMode(mode, split)) {
                 continue;
             }
             String key = c[0].trim() + "|" + c[1].trim();
@@ -143,7 +151,7 @@ public final class MultiRunEvalMain {
                 System.out.printf("  ✗ %-34s 期望=%-20s 众数=%s%n", key, c[2].trim(), got);
             }
         }
-        System.out.printf("%n众数命中: %d / %d (%.0f%%)%n",
+        System.out.printf("%n众数命中[%s]: %d / %d (%.0f%%)%n", mode,
                 hit, total, total == 0 ? 0 : 100.0 * hit / total);
     }
 
@@ -212,6 +220,32 @@ public final class MultiRunEvalMain {
             }
         }
         return out;
+    }
+
+    /** 读表头（第一行） */
+    private static List<String> readHeader(Path p) throws IOException {
+        String content = Files.readString(p, StandardCharsets.UTF_8);
+        if (content.startsWith("\uFEFF")) {
+            content = content.substring(1);
+        }
+        String first = content.split("\r?\n", 2)[0];
+        List<String> out = new ArrayList<>();
+        for (String s : parseLine(first)) {
+            out.add(s.trim());
+        }
+        return out;
+    }
+
+    /** dev 模式跳过 holdout；holdout 模式只跑 holdout；all 全跑 */
+    private static boolean matchesMode(String mode, String split) {
+        boolean isHoldout = "holdout".equalsIgnoreCase(split);
+        if ("all".equalsIgnoreCase(mode)) {
+            return true;
+        }
+        if ("holdout".equalsIgnoreCase(mode)) {
+            return isHoldout;
+        }
+        return !isHoldout;
     }
 
     private static List<String[]> readCsv(Path p) throws IOException {
