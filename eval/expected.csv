@@ -17,6 +17,7 @@ minimal-02.pdf,amount,3889,WRITTEN,总价（大写）叁仟捌佰捌拾玖元整
 minimal-03.pdf,amount,8570,WRITTEN,合同总价(元) 8570.00；大写"捌仟伍佰柒拾元整",dev
 money-03.pdf,amount,44408.91,WRITTEN,单价1680 × 数量26.433875 = 总金额44408.91元,dev
 table-03.pdf,amount,1928700,WRITTEN,人民币合计金额 壹佰玖拾贰万捌仟柒佰元整（1928700.00元）,dev
+gov-09.pdf,amount,ABSENT,ABSENT,"单价合同（0.08元/张），全文无合同总额；902,170 是预算金额且在算式里作分母",dev
 minimal-01.pdf,payment,ABSENT,ABSENT,只有履约保证金 0.1%，没有付款分期比例,dev
 minimal-02.pdf,payment,ABSENT,ABSENT,同上，只有保证金,holdout
 money-04.pdf,payment,ABSENT,ABSENT,付款关键词 0 命中（补充协议未写付款条款）,holdout
@@ -29,6 +30,13 @@ money-03.pdf,payment,1.0,WRITTEN,支付合同总金额的 100.0%,dev
 table-02.pdf,payment,"0.30,0.70",WRITTEN,预付款 30% + 余下 70% 合同货款，两个都写明,dev
 table-03.pdf,payment,0.80,WRITTEN,拨付 80%；余款写"拨付项目合同总额余款"无百分比,dev
 table-01.pdf,payment,0.30,WRITTEN,原文只写"预付 30%"，余款写"全部剩余货款"没有百分比,dev
+frame-01.pdf,payment,ABSENT,ABSENT,付款方式条款只写"对公转账""按检测机构收费标准据实结算"，全文无分期比例,dev
+gov-03.pdf,payment,ABSENT,ABSENT,付款方式是勾选模板（全额付款/预付款/成本补偿/绩效激励），具体勾选项与比例均未填,dev
+gov-05.pdf,payment,ABSENT,ABSENT,原文"按季度平均支付"，全文无任何百分比,dev
+gov-09.pdf,payment,ABSENT,ABSENT,"80%"只出现在"满意度达到80%"的续签条件里，非付款比例,dev
+minimal-03.pdf,payment,ABSENT,ABSENT,只有"合同款打至指定账户"；2.5% 是履约保证金,dev
+gov-02.pdf,payment,PENDING,PENDING,分期条款有"支付总金额的 30% 作为预付款"与"40% 进度款"，但期次编号与比例的对应需逐条核对，暂不判,dev
+gov-10.pdf,payment,PENDING,PENDING,付款进度是表格（期次/金额/日期/是否预付款），表内含 38.0% 等比例，需逐格核对,holdout
 gov-02.pdf,penalty,0.20,WRITTEN,赔偿总额（含违约金）不得超过合同总金额的 20%,dev
 table-01.pdf,penalty,0.30,WRITTEN,定义C：无"累计不得超过"→取一次性违约金 30%（另有"每日 3‰"，属按期比率，不取）,dev
 table-02.pdf,penalty,0.20,WRITTEN,上述违约金支付合计不应超过合同金额的 20%,dev
@@ -38,21 +46,13 @@ gov-04.pdf,penalty,ABSENT,ABSENT,只写"每逾期 7 天按 1% / 2%"，是按期�
 gov-03.pdf,penalty,ABSENT,ABSENT,违约金关键词 0 命中,holdout
 gov-09.pdf,penalty,ABSENT,ABSENT,违约金关键词 0 命中,holdout
 gov-10.pdf,penalty,ABSENT,ABSENT,违约金关键词 0 命中,holdout
-gov-06.pdf,penalty,0.05,WRITTEN,定义=累计上限；原文"违约金累计不得超过合同货款的 5%"。另一处"超 20 天按 20% 支付"属固定罚则，不计入,dev
+gov-06.pdf,penalty,0.05,WRITTEN,定义C：有"违约金累计不得超过合同货款的 5%"，取它；另"超 20 天按 20% 支付"属一次性罚则，优先级低于累计上限,dev
 minimal-01.pdf,penalty,0.01,WRITTEN,甲方逾期支付货款应向乙方偿付合同总价 1% 的违约金,dev
 minimal-02.pdf,penalty,0.01,WRITTEN,乙方逾期供货赔偿合同总价款的 1 % 作为违约金,holdout
 money-03.pdf,penalty,0.10,WRITTEN,乙方应当支付甲方合同总价的百分之十的违约金,dev
 minimal-03.pdf,penalty,ABSENT,ABSENT,模板里"%的违约金"处为空白，原文未填具体比例,dev
-frame-01.pdf,payment,PENDING,PENDING,付款条款只写"对公转账""按检测机构标准"，无分期比例，但样本为框架协议，不敢断言,dev
-frame-01.pdf,penalty,PENDING,PENDING,只写"应承担违约责任"，未出现百分比,dev
-gov-02.pdf,payment,PENDING,PENDING,付款方式为分期，但 30/40/5/20/10/1/2 多个百分比混在验收与违约条款里，无法确定期次,dev
-gov-03.pdf,payment,PENDING,PENDING,付款方式是勾选模板（全额/预付款/…），PDF 里勾选状态不明,holdout
-gov-05.pdf,payment,PENDING,PENDING,写"按季度平均支付"，未见具体比例,holdout
-gov-09.pdf,payment,PENDING,PENDING,未见明确分期比例,holdout
-gov-10.pdf,payment,PENDING,PENDING,"勾选'分期付款'，但进度安排段落未给百分比",holdout
-minimal-03.pdf,payment,PENDING,PENDING,只有"合同款打至指定账户"，5% 疑为保证金,dev
-gov-09.pdf,amount,PENDING,PENDING,"写'不得超过预算金额902,170.00元'，是预算上限而非合同总额",holdout
-gov-05.pdf,penalty,PENDING,PENDING,"有'最高限额'字样，但比例处为'/_??'，原文残缺",holdout
-gov-07.pdf,penalty,PENDING,PENDING,"有 0.3‰/天 的按期比率，另有 30/10 等百分比，无法确定哪个是上限",dev
-gov-08.pdf,penalty,PENDING,PENDING,"违约按'500元/天'固定金额计，非百分比；30/90 等百分比属于其他条款",dev
-money-04.pdf,penalty,PENDING,PENDING,补充协议仅提及违约金条款沿用，未复述比例,holdout
+frame-01.pdf,penalty,ABSENT,ABSENT,只写"无正当理由逾期不验收的，应承担违约责任"，全文无百分比,dev
+gov-05.pdf,penalty,ABSENT,ABSENT,"有'最高限额为本合同…'但比例处是'/_??'，原文未填数字",dev
+gov-07.pdf,penalty,0.30,WRITTEN,定义C：无累计上限→取一次性"支付合同金额30%的违约金"；10% 是追加采购范围不是违约金,dev
+gov-08.pdf,penalty,ABSENT,ABSENT,违约按"500元/天"固定金额计，全文无违约金百分比；30/90 等百分比属其他条款,dev
+money-04.pdf,penalty,ABSENT,ABSENT,补充协议只说违约金条款沿用原合同，本文件未复述比例,dev
