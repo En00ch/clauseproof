@@ -82,6 +82,7 @@ public final class EvalMain {
         int hit = 0;
         int totalDerived = 0;
 
+        String mode = args.length > 3 ? args[3] : "dev";
         for (String[] c : ecsv.rows()) {
             String doc = ecsv.col(c, "doc");
             String field = ecsv.col(c, "field");
@@ -89,6 +90,10 @@ public final class EvalMain {
             String basis = ecsv.col(c, "basis");
             String note = ecsv.col(c, "note");
             if (basis == null || basis.isBlank() || BASIS_PENDING.equalsIgnoreCase(basis)) {
+                continue;
+            }
+            String split = ecsv.col(c, "split");
+            if (!matchesMode(mode, split)) {
                 continue;
             }
             labeled++;
@@ -118,7 +123,7 @@ public final class EvalMain {
 
         write(out, rows);
 
-        System.out.println("=== 抽取评测 ===");
+        System.out.println("=== 抽取评测 [" + mode + "] ===");
         System.out.printf("已标注条数      : %d%n", labeled);
         System.out.printf("推断值(不计分)  : %d 个%n", totalDerived);
         System.out.printf("命中            : %d / %d (%.0f%%)%n",
@@ -135,6 +140,18 @@ public final class EvalMain {
             }
         }
         System.out.println("报告已写入      : " + out.toAbsolutePath());
+    }
+
+    /** dev 跳过 holdout；holdout 只跑 holdout；all 全跑 */
+    private static boolean matchesMode(String mode, String split) {
+        boolean isHoldout = "holdout".equalsIgnoreCase(split == null ? "" : split.trim());
+        if ("all".equalsIgnoreCase(mode)) {
+            return true;
+        }
+        if ("holdout".equalsIgnoreCase(mode)) {
+            return isHoldout;
+        }
+        return !isHoldout;
     }
 
     private static boolean equalsValue(String expected, String actual) {
