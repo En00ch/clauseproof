@@ -9,13 +9,13 @@ package com.enoch.docproof.llm;
  * <b>限制</b>：它假设目标字段是字符串或整数，且 key 在整份响应里<b>第一次</b>出现。
  * 对 OpenAI 兼容的响应结构够用；换成别的协议要重新审。
  */
-final class Json {
+public final class Json {
 
     private Json() {
     }
 
     /** 转义成 JSON 字符串字面量（含引号） */
-    static String quote(String s) {
+    public static String quote(String s) {
         StringBuilder sb = new StringBuilder(s.length() + 16);
         sb.append('"');
         for (int i = 0; i < s.length(); i++) {
@@ -42,7 +42,7 @@ final class Json {
     }
 
     /** 取第一个 "key":"..." 的值，处理转义；找不到返回 null */
-    static String string(String json, String key) {
+    public static String string(String json, String key) {
         String needle = "\"" + key + "\"";
         int k = json.indexOf(needle);
         if (k < 0) {
@@ -97,7 +97,7 @@ final class Json {
     }
 
     /** 取第一个 "key":true/false，找不到返回默认值 */
-    static boolean bool(String json, String key, boolean dft) {
+    public static boolean bool(String json, String key, boolean dft) {
         String needle = "\"" + key + "\"";
         int k = json.indexOf(needle);
         if (k < 0) {
@@ -121,7 +121,8 @@ final class Json {
     }
 
     /** 取第一个 "key":123 的整数，找不到返回默认值 */
-    static int integer(String json, String key, int dft) {        String needle = "\"" + key + "\"";
+    public static int integer(String json, String key, int dft) {
+        String needle = "\"" + key + "\"";
         int k = json.indexOf(needle);
         if (k < 0) {
             return dft;
