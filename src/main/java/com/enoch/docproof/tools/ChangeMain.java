@@ -77,6 +77,9 @@ public final class ChangeMain {
             if (j.risk() != null && !j.risk().isBlank()) {
                 System.out.printf("  残留风险: %s%n", j.risk());
             }
+            if (j.caveat() != null && !j.caveat().isBlank()) {
+                System.out.printf("  限定: %s%n", j.caveat());
+            }
         }
 
         System.out.printf("%n模型调用: %d 次%n", calls);
