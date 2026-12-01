@@ -1,0 +1,13 @@
+idx,label,note
+1,NON_CLAUSE,转述"原合同约定"——是引用不是约定
+2,CLAUSE,本合同项下直接约定
+3,NON_CLAUSE,"双方确认…已届满"——事实确认
+4,CLAUSE,交付义务
+5,NON_CLAUSE,"已按…交付"——履行事实
+6,CLAUSE,前半是约定（混合句，约定部分主导）
+7,NON_CLAUSE,引用法律条文——不是当事人约定
+8,CLAUSE,生效条款
+9,CLAUSE,条件式约定（如…需…）
+10,CLAUSE,引用双方原约定文本（当事人自述条款）
+11,NON_CLAUSE,价款与已付金额——事实陈述
+12,CLAUSE,承诺+违约后果
