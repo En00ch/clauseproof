@@ -1,0 +1,19 @@
+pair,topic,expected,note
+pair-06,折扣,PENDING,"主合同价格条款是空白（因填写不明确才签补充），判 NEW 或 CONFLICT 都能辩，暂不判"
+pair-07,金额,MODIFIED,暂估金额由70,000万元调增至95,000万元
+pair-08,金额,MODIFIED,总包金额调整为56,672.06万元
+pair-08,竣工日期,MODIFIED,竣工日期变更为2027年12月30日
+pair-09,金额,MODIFIED,增补工作量净增加142,500,000元
+pair-10,数量,MODIFIED,核减建设物件数量
+pair-11,数量,PENDING,"第六批采购属'新增批次'还是'变更原合同'存疑，暂不判"
+pair-12,金额,MODIFIED,增加二期承包范围对应8,370万元
+pair-13,金额,MODIFIED,调整映前广告时长与合作金额
+pair-14,金额,MODIFIED,经营费由固定金额改为保底+超额分成
+pair-15,承租人,MODIFIED,以增加承租人方式引入共同承租
+pair-16,第三方,MODIFIED,引进第三方作为辅助履行人
+pair-17,授权,MODIFIED,新增中文繁体版出版发行授权
+pair-18,电价,MODIFIED,结算电价改为按电网季度均价85%
+pair-19,总投资,MODIFIED,总投资由1.8亿元增至2亿元
+pair-20,保底,MODIFIED,月实收费用改为保底与实收取高
+pair-21,金额,MODIFIED,含税总金额变更为78,013.13万元
+pair-22,金额,MODIFIED,总金额调整至305,280万元
