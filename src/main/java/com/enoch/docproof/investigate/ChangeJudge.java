@@ -24,9 +24,24 @@ public final class ChangeJudge {
         NEW, MODIFIED, CONFLICT, IRRELEVANT
     }
 
-    /** 判断结果：结论 + 理由 + 两侧各自的证据编号（对应入参列表下标，-1 表示无） */
-    public record Judgement(Verdict verdict, String reason, int mainIdx, int suppIdx, String risk) {
+    /**
+     * 判断结果。
+     *
+     * @param verdict 结论
+     * @param reason  一句话理由
+     * @param mainIdx 主合同侧最关键条目的下标（-1 表示无）
+     * @param suppIdx 补充协议侧最关键条目的下标（-1 表示无）
+     * @param risk    仅 MODIFIED 时填：主合同里依赖被改内容、但补充协议没提的条款
+     * @param caveat  结论的限定说明（如 NEW 的"未检出 ≠ 没有"），空串表示无
+     */
+    public record Judgement(Verdict verdict, String reason, int mainIdx, int suppIdx,
+                            String risk, String caveat) {
     }
+
+    /** 判 NEW 时的固定限定语：检索没找到，不代表原文没有 */
+    private static final String NEW_CAVEAT =
+            "未在主合同原文中检出该主题的约定——这不等于主合同没有约定："
+                    + "可能用词不同（如“交货”与“交付”）、或该条款落在表格/扫描区未被检出，需人工复核。";
 
     private static final String PROMPT = """
             你在审一份合同和它的补充协议。主题是【__TOPIC__】。
@@ -63,7 +78,7 @@ public final class ChangeJudge {
 
     public Judgement judge(String topic, List<Hit> main, List<Hit> supp) {
         if (main.isEmpty() && supp.isEmpty()) {
-            return new Judgement(Verdict.IRRELEVANT, "两侧都没有命中", -1, -1, "");
+            return new Judgement(Verdict.IRRELEVANT, "两侧都没有命中", -1, -1, "", "");
         }
         String prompt = PROMPT
                 .replace("__TOPIC__", topic)
@@ -73,13 +88,15 @@ public final class ChangeJudge {
         try {
             String content = llm.chat("你是严谨的合同审阅助手，只输出 JSON。", prompt, true).content();
             Verdict v = parseVerdict(Json.string(content, "verdict"));
+            String caveat = v == Verdict.NEW ? NEW_CAVEAT : "";
             return new Judgement(v,
                     Json.string(content, "reason"),
                     Json.integer(content, "mainIdx", -1),
                     Json.integer(content, "suppIdx", -1),
-                    Json.string(content, "risk"));
+                    Json.string(content, "risk"),
+                    caveat);
         } catch (Exception e) {
-            return new Judgement(Verdict.IRRELEVANT, "调用失败: " + e.getMessage(), -1, -1, "");
+            return new Judgement(Verdict.IRRELEVANT, "调用失败: " + e.getMessage(), -1, -1, "", "");
         }
     }
 
