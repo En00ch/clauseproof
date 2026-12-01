@@ -211,7 +211,7 @@ public final class SegmentLocator {
      * 上一个中文句号（在表格行里），把前面 341 个字符全吞进窗口；而这句话本身是
      * 以列表编号「2.」开头的，句点就在关键词左边一位。
      */
-    private static boolean isTerminator(String norm, int idx) {
+    public static boolean isTerminator(String norm, int idx) {
         if (idx < 0 || idx >= norm.length()) {
             return false;
         }
