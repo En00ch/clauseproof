@@ -5,6 +5,7 @@ import com.enoch.docproof.llm.LlmClient;
 import com.enoch.docproof.retrieve.DocSearcher;
 import com.enoch.docproof.retrieve.DocSearcher.Hit;
 import com.enoch.docproof.schema.DocSchema;
+import com.enoch.docproof.verify.ClaimCheck;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -182,8 +183,16 @@ public final class MissingInvestigator {
         try {
             String content = llm.chat("你是严谨的合同审阅助手，只输出 JSON。", prompt, true).content();
             String verdict = Json.string(content, "verdict");
+            String reason = Json.string(content, "reason");
+            // 理由里提到的量词必须在给它的原文里出现过，否则这一轮不可信、不计票。
+            // 实测出现过模型编造"0.05%"的情况——报告若照抄理由，用户会看到一个查不到的数。
+            List<String> bad = ClaimCheck.unverified(reason, sb.toString());
+            if (!bad.isEmpty()) {
+                return new Vote(Optional.empty(),
+                        "理由含原文未出现的数字 " + String.join("/", bad) + "，已作废");
+            }
             boolean ok = "SUFFICIENT".equalsIgnoreCase(verdict == null ? "" : verdict.trim());
-            return new Vote(Optional.of(ok), Json.string(content, "reason"));
+            return new Vote(Optional.of(ok), reason);
         } catch (Exception e) {
             return new Vote(Optional.empty(), e.getMessage());
         }

@@ -3,7 +3,9 @@ package com.enoch.docproof.investigate;
 import com.enoch.docproof.llm.Json;
 import com.enoch.docproof.llm.LlmClient;
 import com.enoch.docproof.retrieve.DocSearcher.Hit;
+import com.enoch.docproof.verify.ClaimCheck;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -91,12 +93,29 @@ public final class ChangeJudge {
             // 只有"主合同侧确实没检出内容"时才附限定语；
             // 主合同引到了原文却判 NEW（比如补充协议新增的是更窄的一件事），
             // 再加"未检出"就是自相矛盾。
+            String reason = Json.string(content, "reason");
+            String risk = Json.string(content, "risk");
+
+            // 理由/风险里的量词必须能在两侧原文里找到，否则给结论加一条不可信提示
+            StringBuilder evidence = new StringBuilder();
+            main.forEach(h -> evidence.append(h.quote()).append('\n'));
+            supp.forEach(h -> evidence.append(h.quote()).append('\n'));
+            List<String> badMain = ClaimCheck.unverified(reason, evidence.toString());
+            List<String> badRisk = ClaimCheck.unverified(risk, evidence.toString());
+            List<String> bad = new ArrayList<>(badMain);
+            bad.addAll(badRisk);
+
             String caveat = (v == Verdict.NEW && main.isEmpty()) ? NEW_CAVEAT : "";
+            if (!bad.isEmpty()) {
+                String extra = "模型理由中的数字 " + String.join("/", bad)
+                        + " 未在两侧原文中出现，结论仅供参考";
+                caveat = caveat.isEmpty() ? extra : caveat + " " + extra;
+            }
             return new Judgement(v,
-                    Json.string(content, "reason"),
+                    reason,
                     Json.integer(content, "mainIdx", -1),
                     Json.integer(content, "suppIdx", -1),
-                    Json.string(content, "risk"),
+                    risk,
                     caveat);
         } catch (Exception e) {
             return new Judgement(Verdict.IRRELEVANT, "调用失败: " + e.getMessage(), -1, -1, "", "");

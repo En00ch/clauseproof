@@ -2789,10 +2789,12 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 <tbody>
 <tr><td><code>gov-03/payment</code></td><td>原文有"验收后付 95%、余 5% 质保期满付清"，模型只看到空白勾选项</td><td>证据选取仍有偏差</td></tr>
 <tr><td><code>gov-05/payment</code></td><td>"按季度平均支付"算不算实质？</td><td>口径本身有歧义</td></tr>
-<tr><td><code>gov-05/penalty</code></td><td>模型称有 0.05%，全文检索不到</td><td><strong>模型编造数字</strong>（最危险的一类）</td></tr>
+<tr><td><code>gov-05/penalty</code></td><td>模型称"按 0.05% 计算"，原文是 <code>0.05 ??算</code>（数字被占位符截断）</td><td><strong>不是编造，是从残缺文本推断</strong>——但报告里会出现原文没有的"%"</td></tr>
 </tbody></table></div>
 <p><strong>40 条样本，继续微调就是对着这 40 条调参</strong>——停在这里，等标注扩到 150+ 再动。</p>
-<p><strong>暴露的一个真问题</strong>：<code>gov-05/penalty</code> 那条，模型在理由里写了一个全文不存在的比例。 报告里如果照抄理由，用户会看到一个无法核对的数字。 <strong>处置</strong>：报告的"缺失检查"区块只展示引文，不展示模型理由中的数字—— 或者后续加一道"理由里的数字必须在原文出现"的校验。</p>
+<p><strong>暴露的一个真问题（已修）</strong>：<code>gov-05/penalty</code> 的理由里出现了"0.05%"， 而原文是 <code>0.05 ??算</code>——数字确实有，但单位被占位符吃掉了，模型自己补成了 "%"。</p>
+<blockquote><p><strong>它不是凭空编造，是把残缺文本补全了。</strong> 这比编造更隐蔽： 引文能对上（原文确实有 0.05），但<strong>结论里的单位是模型加的</strong>。</p></blockquote>
+<p>处置：加 <code>verify/ClaimCheck</code>——理由里带单位的数字（%/年/日/元/元…） 必须能在给模型的原文里找到，否则这一轮<strong>不计票</strong>。 这样报告里不会出现原文没有的量纲，代价是偶尔损失一票。</p>
 <hr>
 </details>
 <details class="sec sec3" open><summary><h3 id="h159">B7-原 方案记录（保留，实现时按此设计）</h3></summary>
