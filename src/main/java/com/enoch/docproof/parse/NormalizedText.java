@@ -71,4 +71,60 @@ public final class NormalizedText {
     public String sliceByNorm(int normStart, int normEndExclusive) {
         return slice(startIncl(normStart), endIncl(normEndExclusive));
     }
+
+    // ---------------- 紧凑视图：抹掉空白后再匹配 ----------------
+
+    /**
+     * 去掉空白后的文本（缓存）。
+     * <p>为什么需要：PDF 为对齐字距会在词中间插空格，实测出现过
+     * {@code "合 同 金 额"}、{@code "数 量"} 这类写法。直接 {@code indexOf("合同金额")}
+     * 会 0 命中，且<b>不同文档行为不一致</b>——同一份语料里有的命中、有的不命中，
+     * 这是最难排查的一类问题。
+     * <p>只抹掉<b>空白</b>（空格、制表、换行、全角空格）。标点保留：
+     * 标点是语义边界，抹掉会让"甲。乙"这种断句被错误拼成一个词。
+     */
+    public String compactText() {
+        if (compact == null) {
+            buildCompact();
+        }
+        return compact;
+    }
+
+    /**
+     * 紧凑视图下标 → norm 下标。
+     * <p>命中在紧凑视图上算出来之后，必须映射回 norm 才能开窗、才能换算原文偏移。
+     */
+    public int compactToNorm(int compactIdx) {
+        if (compact == null) {
+            buildCompact();
+        }
+        if (compactIdx < 0 || compactIdx >= compactMap.length) {
+            return -1;
+        }
+        return compactMap[compactIdx];
+    }
+
+    private void buildCompact() {
+        StringBuilder sb = new StringBuilder(normText.length());
+        int[] map = new int[normText.length()];
+        int n = 0;
+        for (int i = 0; i < normText.length(); i++) {
+            char c = normText.charAt(i);
+            if (isBlankChar(c)) {
+                continue;
+            }
+            map[n] = i;
+            n++;
+            sb.append(c);
+        }
+        compact = sb.toString();
+        compactMap = java.util.Arrays.copyOf(map, n);
+    }
+
+    private static boolean isBlankChar(char c) {
+        return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\u00A0' || c == '\u3000';
+    }
+
+    private String compact;
+    private int[] compactMap;
 }

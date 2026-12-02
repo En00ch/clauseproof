@@ -204,7 +204,7 @@ public final class DocSearcher {
      */
     private static void addHit(String doc, int pageNo, NormalizedText nt, String norm,
                                int from, int to, List<String> terms, List<Hit> out) {
-        int score = score(norm.substring(from, to), terms);
+        int score = score(stripBlanks(norm.substring(from, to)), terms);
         if (score <= 0) {
             return;
         }
@@ -216,16 +216,32 @@ public final class DocSearcher {
 
 
 
-    /** 所有词都出现才算命中；分数 = 命中词长之和 + 完整 query 的额外奖励 */
+    /**
+     * 所有词都出现才算命中；分数 = 命中词长之和。
+     * <p>两侧都先抹掉空白再比：PDF 会把词拆成 "合 同 金 额"，
+     * 直接 contains 会 0 命中，而且不同文档行为不一致。
+     */
     private static int score(String sentence, List<String> terms) {
         int total = 0;
         for (String term : terms) {
-            if (!sentence.contains(term)) {
+            String needle = stripBlanks(term);
+            if (needle.isEmpty() || !sentence.contains(needle)) {
                 return 0;
             }
-            total += term.length();
+            total += needle.length();
         }
         return total;
+    }
+
+    private static String stripBlanks(String s) {
+        StringBuilder sb = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c != ' ' && c != '\t' && c != '\n' && c != '\r' && c != '\u00A0' && c != '\u3000') {
+                sb.append(c);
+            }
+        }
+        return sb.toString();
     }
 
     private static List<String> splitTerms(String query) {

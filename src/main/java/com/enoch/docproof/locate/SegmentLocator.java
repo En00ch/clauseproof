@@ -47,6 +47,18 @@ public final class SegmentLocator {
     private SegmentLocator() {
     }
 
+    /** 去掉关键词里的空白，和"紧凑视图"保持同一口径 */
+    private static String stripBlanks(String s) {
+        StringBuilder sb = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c != ' ' && c != '\t' && c != '\n' && c != '\r' && c != '\u00A0' && c != '\u3000') {
+                sb.append(c);
+            }
+        }
+        return sb.toString();
+    }
+
     public static List<Segment> locate(NormalizedText page, int pageNo, List<String> keywords) {
         return locate(page, pageNo, keywords, false);
     }
@@ -58,21 +70,34 @@ public final class SegmentLocator {
             return List.of();
         }
         List<int[]> lines = expandList ? lines(norm) : List.of();
+        // 匹配在"紧凑视图"（抹掉空白）上做：PDF 为对齐字距会在词中间插空格，
+        // 实测有 "合 同 金 额" 这种写法，直接 indexOf 会 0 命中且难以排查。
+        String compact = page.compactText();
 
         List<int[]> ranges = new ArrayList<>();
         for (String kw : keywords) {
             if (kw == null || kw.isBlank()) {
                 continue;
             }
+            String needle = stripBlanks(kw);
+            if (needle.isEmpty()) {
+                continue;
+            }
             int from = 0;
             while (true) {
-                int i = norm.indexOf(kw, from);
+                int ci = compact.indexOf(needle, from);
+                if (ci < 0) {
+                    break;
+                }
+                // 紧凑下标 → norm 下标：前者是"第几个非空白字符"，后者是真实位置
+                int i = page.compactToNorm(ci);
                 if (i < 0) {
                     break;
                 }
-                int[] r = expandList ? blockOf(norm, lines, i) : null;
-                ranges.add(r != null ? r : window(norm, i, i + kw.length()));
-                from = i + Math.max(1, kw.length());
+                int endNorm = page.compactToNorm(ci + needle.length() - 1);
+                int[] r = expandList ? blockOf(norm, lines, i) : window(norm, i, endNorm + 1);
+                ranges.add(r != null ? r : window(norm, i, endNorm + 1));
+                from = ci + Math.max(1, needle.length());
             }
         }
         if (ranges.isEmpty()) {
