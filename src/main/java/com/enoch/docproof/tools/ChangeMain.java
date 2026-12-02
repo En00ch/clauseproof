@@ -37,9 +37,17 @@ public final class ChangeMain {
         String mainDoc = pair + "-main.pdf";
         String suppDoc = pair + "-supp.pdf";
 
-        DocSearcher searcher = DocSearcher.index(dir);
+        // 先确认两份都在，再解析——顺序反过来会白解析几十份无关文档
+        for (String name : new String[]{mainDoc, suppDoc}) {
+            if (!java.nio.file.Files.isRegularFile(dir.resolve(name))) {
+                System.out.printf("找不到 %s（目录: %s）%n", name, dir);
+                return;
+            }
+        }
+        // 只索引这一对，不是整个目录
+        DocSearcher searcher = DocSearcher.index(dir, java.util.List.of(mainDoc, suppDoc));
         if (!searcher.docs().contains(mainDoc) || !searcher.docs().contains(suppDoc)) {
-            System.out.printf("找不到 %s 或 %s；已索引: %s%n", mainDoc, suppDoc, searcher.docs());
+            System.out.printf("索引失败：%s / %s%n", mainDoc, suppDoc);
             return;
         }
 
