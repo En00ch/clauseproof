@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * L3 缺失检测：分三档，而不是"关键词 0 命中就算缺失"。
@@ -26,8 +27,10 @@ import java.util.Map;
  * 没有约定验收标准、验收主体、不合格处理。按"命中即通过"会漏报，
  * 而<b>假阴性比假阳性危险</b>——它不报错，只让你以为查过了。
  *
- * <p>为什么让模型判而不是加"实质要素词"规则：规则能做的是"含不含某个词"，
- * 而这里要判断的是"这句话有没有真的把规则说清楚"，那是语义判断。
+ * <p><b>为什么要多轮投票</b>：实测 gov-01 的"违约金"项，两次运行分别判成
+ * "疑似缺失"和"已约定"。单次结论不能写进报告，所以这一档默认跑 3 轮取多数。
+ * <p><b>调用失败不计票</b>：失败是对"能不能判断"的否定，不是对"是否充分"的否定。
+ * 若把失败当"不充分"，一次网络抖动就会凭空造出一条"疑似缺失"。
  */
 public final class MissingInvestigator {
 
@@ -44,10 +47,20 @@ public final class MissingInvestigator {
      * 一条检查结论。
      *
      * @param evidence 支撑判断的原文句子（MISSING 时为空）
-     * @param reason   模型给的理由；MISSING 时为"关键词 0 命中"
+     * @param reason   胜出那一轮的模型理由；MISSING 时为"关键词 0 命中"
+     * @param votes    有效票分布，如 "3/3"；MISSING 时为空串
      */
     public record Finding(String item, String label, Status status,
-                          List<Hit> evidence, String reason) {
+                          List<Hit> evidence, String reason, String votes) {
+
+        /** 票数不一致 → 结论不稳定，报告里要标出来 */
+        public boolean stable() {
+            if (votes == null || votes.isBlank()) {
+                return true;
+            }
+            String[] p = votes.split("/");
+            return p.length == 2 && p[0].equals(p[1]);
+        }
     }
 
     /** 每项最多送几句话给模型——太多会稀释判断，也太贵 */
@@ -69,11 +82,17 @@ public final class MissingInvestigator {
             """;
 
     private final LlmClient llm;
+    private final int runs;
     private final int[] calls;
 
     public MissingInvestigator(LlmClient llm, int[] calls) {
+        this(llm, calls, 3);
+    }
+
+    public MissingInvestigator(LlmClient llm, int[] calls, int runs) {
         this.llm = llm;
         this.calls = calls;
+        this.runs = Math.max(1, runs);
     }
 
     /**
@@ -88,15 +107,35 @@ public final class MissingInvestigator {
             List<Hit> hits = collect(searcher, docName, item.keywords());
             if (hits.isEmpty()) {
                 out.add(new Finding(item.item(), item.label(), Status.MISSING,
-                        List.of(), "关键词 0 命中"));
+                        List.of(), "关键词 0 命中", ""));
                 continue;
             }
-            Judgement j = judge(item.label(), hits);
-            out.add(new Finding(item.item(), item.label(),
-                    j.sufficient() ? Status.PRESENT : Status.SUSPECT,
-                    hits, j.reason()));
+            out.add(vote(item, hits));
         }
         return out;
+    }
+
+    /** 多轮判定取多数；失败轮不计票 */
+    private Finding vote(DocSchema.ChecklistItem item, List<Hit> hits) {
+        List<Vote> votes = new ArrayList<>();
+        for (int i = 0; i < runs; i++) {
+            votes.add(judgeOnce(item.label(), hits));
+        }
+        List<Vote> valid = votes.stream().filter(v -> v.sufficient().isPresent()).toList();
+        if (valid.isEmpty()) {
+            return new Finding(item.item(), item.label(), Status.SUSPECT, hits,
+                    "模型调用失败，未能判断（" + votes.get(0).reason() + "）", "0/0");
+        }
+        long yes = valid.stream().filter(v -> v.sufficient().orElse(false)).count();
+        long no = valid.size() - yes;
+        boolean sufficient = yes > no;
+        Vote winning = valid.stream()
+                .filter(v -> v.sufficient().orElse(false) == sufficient)
+                .findFirst().orElse(valid.get(0));
+        long agree = Math.max(yes, no);
+        return new Finding(item.item(), item.label(),
+                sufficient ? Status.PRESENT : Status.SUSPECT,
+                hits, winning.reason(), agree + "/" + valid.size());
     }
 
     /** 把该清单项的多个关键词命中合并去重（同一句只留一条），按分数降序取前几条 */
@@ -115,10 +154,11 @@ public final class MissingInvestigator {
         return all.size() <= MAX_EVIDENCE ? all : all.subList(0, MAX_EVIDENCE);
     }
 
-    private record Judgement(boolean sufficient, String reason) {
+    /** 一轮的结果；{@code sufficient} 为空表示这一轮调用失败 */
+    private record Vote(Optional<Boolean> sufficient, String reason) {
     }
 
-    private Judgement judge(String label, List<Hit> hits) {
+    private Vote judgeOnce(String label, List<Hit> hits) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < hits.size(); i++) {
             sb.append(i + 1).append(". (p").append(hits.get(i).page()).append(") ")
@@ -132,10 +172,9 @@ public final class MissingInvestigator {
             String content = llm.chat("你是严谨的合同审阅助手，只输出 JSON。", prompt, true).content();
             String verdict = Json.string(content, "verdict");
             boolean ok = "SUFFICIENT".equalsIgnoreCase(verdict == null ? "" : verdict.trim());
-            return new Judgement(ok, Json.string(content, "reason"));
+            return new Vote(Optional.of(ok), Json.string(content, "reason"));
         } catch (Exception e) {
-            // 调用失败：不能当作"已约定"，但也不该直接报缺失（那是编造证据）
-            return new Judgement(false, "模型调用失败，未能判断：" + e.getMessage());
+            return new Vote(Optional.empty(), e.getMessage());
         }
     }
 }

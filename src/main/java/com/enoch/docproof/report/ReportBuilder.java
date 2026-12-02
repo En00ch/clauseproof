@@ -121,6 +121,10 @@ public final class ReportBuilder {
                     .append("<span class=\"tag ").append(hard ? "miss" : "suspect").append("\">")
                     .append(hard ? "缺失" : "疑似缺失").append("</span></td><td>")
                     .append(esc(f.reason()));
+            if (!f.votes().isEmpty()) {
+                html.append(" <span class=\"").append(f.stable() ? "note" : "suspect")
+                        .append("\">(").append(esc(f.votes())).append(")</span>");
+            }
             for (var h : f.evidence()) {
                 html.append("<div class=\"q\">p").append(h.page())
                         .append(" [").append(h.startIncl()).append(",").append(h.endIncl()).append("] ")

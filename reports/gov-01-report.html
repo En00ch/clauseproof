@@ -31,25 +31,24 @@
          color:var(--muted);font-size:12px}
 </style></head><body><div class="wrap">
 <h1>合同问题检查报告</h1>
-<div class="meta">gov-01.pdf &nbsp;·&nbsp; 9 页 &nbsp;·&nbsp; 类型 <code>CONTRACT</code> &nbsp;·&nbsp; 耗时 29.89 秒 &nbsp;·&nbsp; 模型调用 5 次</div>
+<div class="meta">gov-01.pdf &nbsp;·&nbsp; 9 页 &nbsp;·&nbsp; 类型 <code>CONTRACT</code> &nbsp;·&nbsp; 耗时 49.494 秒 &nbsp;·&nbsp; 模型调用 5 次</div>
 <div class="cards">
 <div class="card"><b>3</b><span>字段值</span></div>
 <div class="card"><b>1</b><span>缺失项</span></div>
-<div class="card"><b>3</b><span>疑似缺失</span></div>
+<div class="card"><b>2</b><span>疑似缺失</span></div>
 <div class="card"><b>0</b><span>越界</span></div>
 </div>
 <h2>缺失检查</h2>
 <table><tr><th>清单项</th><th>结论</th><th>依据 / 原文</th></tr>
 <tr><td>质保</td><td><span class="tag miss">缺失</span></td><td>关键词 0 命中</td></tr>
-<tr><td>违约金</td><td><span class="tag suspect">疑似缺失</span></td><td>这三句话都只是在履约保证金“扣除、退还或没收”的流程里顺带提到违约金，没有约定触发违约的具体情形、计算标准或具体数额，执行时无法据此判断违约金应当是多少；第三句虽把保证金作为违约金支付，但同样缺乏违约金本身的实质约定。<div class="q">p4 [534,627]  甲方有权从履约保证金中扣除用于修复乙方损坏甲方的设备、设施、场地或因乙方违约而导致损失的金额和违约金，且 乙方应在接到扣除履约保证金通知后一周内补足扣除差额，保证承包期间履约保证金的完整</div><div class="q">p4 [632,721]  甲方认为乙方在服务期内没有涉及甲方的应付而未付金额或违约行为，甲方在服务期满后或提前终止承包后一个月内全 额退还履约保证金，否则，甲方将在扣除乙方应付金额或违约金后退还保证金余额</div><div class="q">p7 [364,405]  3.2 上述2.1.6、2.1.7二条的终止，乙方的履约保证金作为违约金支付给甲方</div></td></tr>
-<tr><td>验收</td><td><span class="tag suspect">疑似缺失</span></td><td>这只是对“验收”作出的定义性表述，仅笼统援引“国家有关规定”，既未规定具体验收标准、程序，也未规定不合格如何处理，无法据以判断是否实际完成验收。<div class="q">p2 [626,656]  “验收”系指采购人依据国家有关规定接受合同所依据的程序和条件</div></td></tr>
-<tr><td>争议解决</td><td><span class="tag suspect">疑似缺失</span></td><td>这两处只是格式勾选项（括号空白、无仲裁机构/法院名称、无适用规则或程序），未形成可执行的争议解决约定。<div class="q">p8 [876,888] 提请仲裁（     ） 6</div><div class="q">p8 [890,905] 向人民法院提起诉讼（     ）</div></td></tr>
-<tr><td colspan="3" class="note">另有 1 项检查通过（原文已约定，未列出）</td></tr>
+<tr><td>验收</td><td><span class="tag suspect">疑似缺失</span></td><td>仅给出“验收”的定义，未明确验收标准、程序、主体职责或不合格处理等实质内容。 <span class="note">(3/3)</span><div class="q">p2 [626,656]  “验收”系指采购人依据国家有关规定接受合同所依据的程序和条件</div></td></tr>
+<tr><td>争议解决</td><td><span class="tag suspect">疑似缺失</span></td><td>两条仅为勾选式空白项（仲裁/诉讼均未填写机构、法院或任何程序内容），没有实质约定。 <span class="note">(3/3)</span><div class="q">p8 [876,888] 提请仲裁（     ） 6</div><div class="q">p8 [890,905] 向人民法院提起诉讼（     ）</div></td></tr>
+<tr><td colspan="3" class="note">另有 2 项检查通过（原文已约定，未列出）</td></tr>
 </table>
 <h2>字段抽取</h2>
 <table><tr><th>字段</th><th>值</th><th>类型</th><th>状态</th><th>原文</th></tr>
 <tr><td><code>amount</code></td><td><b>36000.00</b></td><td><span class="kind">WRITTEN</span></td><td>OK</td><td class="q">p4 &nbsp;合同总价（元） 36000.00</td></tr>
-<tr><td><code>payment</code></td><td><b>0.25</b></td><td><span class="kind">WRITTEN</span></td><td>OK</td><td class="q">p4 &nbsp;2.支付方式（一次性付清/分多次支付）：按季度支付。 3.支付比例： 25%。  4.支付金额： 每季度支付9000.00元  5.分四次支付完毕。</td></tr>
+<tr><td><code>payment</code></td><td><b>0.25</b></td><td><span class="kind">WRITTEN</span></td><td>OK</td><td class="q">p4 &nbsp;3.支付比例： 25%。  4.支付金额： 每季度支付9000.00元  5.分四次支付完毕。</td></tr>
 <tr><td><code>term</code></td><td><b>2026-01-01至2026-12-31</b></td><td><span class="kind">DERIVED</span></td><td>OK</td><td class="q">p3 &nbsp;自20 26 年 01 月 01 日至20 26 年 12 月 31 日。</td></tr>
 </table>
 <div class="note"><code>WRITTEN</code> = 原文写出的数值，可逐字核对；<code>DERIVED</code> = 从原文推断（如「余款」推 70%），不进入越界判定。</div>

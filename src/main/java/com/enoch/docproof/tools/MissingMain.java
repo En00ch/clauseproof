@@ -57,7 +57,9 @@ public final class MissingMain {
                 case SUSPECT -> "疑似缺失";
                 case PRESENT -> "已约定  ";
             };
-            System.out.printf("%s %-10s %s%n", tag, f.label(), f.reason());
+            System.out.printf("%s %-10s %-7s %s%n", tag, f.label(),
+                    f.votes().isEmpty() ? "" : f.votes(),
+                    f.reason());
             for (Hit h : f.evidence()) {
                 String q = h.quote().replace("\n", " ");
                 if (q.length() > 92) {
