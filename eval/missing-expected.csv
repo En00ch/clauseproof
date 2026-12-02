@@ -1,0 +1,41 @@
+doc,item,truth,note
+frame-01.pdf,payment,PRESENT,有支付方式"对公转账"与计划支付时间2025.12.31
+frame-01.pdf,warranty,MISSING,关键词 0 命中
+frame-01.pdf,penalty,MISSING,关键词 0 命中
+frame-01.pdf,acceptance,PRESENT,验收标准明确指向"采购需求的约定"（具体文件）
+frame-01.pdf,dispute,SUSPECT,只说"按民法典申请仲裁/诉讼"，无机构无管辖
+gov-01.pdf,payment,PRESENT,"先服务后付款，次月30日内支付上季度服务费"，有方式与时限
+gov-01.pdf,warranty,MISSING,关键词 0 命中
+gov-01.pdf,penalty,PRESENT,3.2条明确以履约保证金作为违约金，触发情形（2.1.6/2.1.7终止）与支付方式清楚
+gov-01.pdf,acceptance,SUSPECT,"验收系指…依据国家有关规定"，纯定义，无标准/主体/程序
+gov-01.pdf,dispute,SUSPECT,"提请仲裁（ ）""诉讼（ ）"两个空选项
+gov-02.pdf,payment,PRESENT,签约后10个工作日内付30%预付款
+gov-02.pdf,warranty,PRESENT,原文"整体质保期3年，质保期内免费维修、免费更换配件、24小时免费上门"
+gov-02.pdf,penalty,PRESENT,有具体比例（总价10%）与触发情形
+gov-02.pdf,acceptance,PRESENT,40日历天完成并"分阶段验收"，有期限与程序
+gov-02.pdf,dispute,PRESENT,明确"向甲方所在地有管辖权的人民法院起诉"
+gov-03.pdf,payment,PRESENT,分期：验收后付95%，余5%质保期满付清
+gov-03.pdf,warranty,PRESENT,付款条款载明"质保期三年满后付清余款"，期限明确
+gov-03.pdf,penalty,MISSING,关键词 0 命中
+gov-03.pdf,acceptance,PRESENT,明确验收主体为保靖县教育和体育局
+gov-03.pdf,dispute,PRESENT,明确可向甲方所在地仲裁机构或人民法院
+gov-04.pdf,payment,PRESENT,30%预付＋验收合格后付清
+gov-04.pdf,warranty,PRESENT,原文"质保期限：2年，自安装调试验收合格之日起计算"
+gov-04.pdf,penalty,PRESENT,逾期7天按1%（付款）／2%（交付），有比例
+gov-04.pdf,acceptance,PRESENT,Ⅳ项目验收明确原厂/国家检测标准与培训
+gov-04.pdf,dispute,PRESENT,协商不成向甲方所在地有管辖权的人民法院起诉
+gov-05.pdf,payment,SUSPECT,预付款比例/方式/时间均写"详见合同专用条款"且留空
+gov-05.pdf,warranty,SUSPECT,2.7条只说建立质量保证体系与人员设备要求，无质保期限/范围/责任承担
+gov-05.pdf,penalty,SUSPECT,违约金算式与上限均为"??"占位，数值缺失
+gov-05.pdf,acceptance,PRESENT,2.15条明确验收主体、组织程序与验收书出具
+gov-05.pdf,dispute,PRESENT,明确向杭州市萧山区人民法院起诉
+gov-06.pdf,payment,PRESENT,合同签订后5天内支付30%预付款
+gov-06.pdf,warranty,PRESENT,原文"按三包规定执行，整机质保期2年（自验收合格起算）"
+gov-06.pdf,penalty,PRESENT,每发生一次1%；3‰/日累计不超过5%；超20天按20%
+gov-06.pdf,acceptance,PRESENT,原文"到货并安装调试完后一个月内进行验收"，有时限
+gov-06.pdf,dispute,PRESENT,协商不成可向甲方所在地人民法院提起诉讼
+gov-07.pdf,payment,PRESENT,付款进度表载明"预付合同总金额的30%"及"满足支付条件起10日内"
+gov-07.pdf,warranty,MISSING,关键词 0 命中
+gov-07.pdf,penalty,MISSING,关键词 0 命中
+gov-07.pdf,acceptance,PRESENT,7日内甲方组织验收小组，依据《四川省…履约验收管理办法》
+gov-07.pdf,dispute,PRESENT,原文"向眉山市仲裁委员会申请仲裁／向眉山市人民法院起诉"
