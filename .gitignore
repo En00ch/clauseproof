@@ -59,3 +59,5 @@ samples-contracts/
 # 命令行产物（无扩展名）
 timing-parse
 
+# 报告的渲染截图（临时验证用）
+reports/*.png

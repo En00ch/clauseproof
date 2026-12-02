@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>合同问题检查报告</title>
+<style>
+  :root{--ink:#1a1a1a;--muted:#6b7280;--line:#e5e7eb;--bg:#fafafa;
+        --red:#b91c1c;--amber:#b45309;--green:#15803d;--blue:#1d4ed8;}
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px;font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+       color:var(--ink);background:var(--bg)}
+  .wrap{max-width:960px;margin:0 auto;background:#fff;padding:40px 44px;
+        border:1px solid var(--line);border-radius:10px}
+  h1{font-size:24px;margin:0 0 6px}
+  h2{font-size:18px;margin:34px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+  .meta{color:var(--muted);font-size:13px}
+  .cards{display:flex;gap:14px;margin:22px 0 6px;flex-wrap:wrap}
+  .card{flex:1 1 150px;border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .card b{display:block;font-size:26px;line-height:1.2}
+  .card span{color:var(--muted);font-size:12px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
+  code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12.5px}
+  .q{color:#374151;font-size:12.5px}
+  .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;
+       border:1px solid currentColor;white-space:nowrap}
+  td:first-child{white-space:nowrap;width:1%}
+  .miss{color:var(--red)} .suspect{color:var(--amber)} .ok{color:var(--green)}
+  .kind{color:var(--blue)}
+  .note{color:var(--muted);font-size:12.5px;margin-top:8px}
+  footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:12px}
+</style></head><body><div class="wrap">
+<h1>合同问题检查报告</h1>
+<div class="meta">table-02.pdf &nbsp;·&nbsp; 8 页 &nbsp;·&nbsp; 类型 <code>CONTRACT</code> &nbsp;·&nbsp; 耗时 27.09 秒 &nbsp;·&nbsp; 模型调用 4 次</div>
+<div class="cards">
+<div class="card"><b>4</b><span>字段值</span></div>
+<div class="card"><b>0</b><span>缺失项</span></div>
+<div class="card"><b>2</b><span>疑似缺失</span></div>
+<div class="card"><b>0</b><span>越界</span></div>
+</div>
+<h2>缺失检查</h2>
+<table><tr><th>清单项</th><th>结论</th><th>依据 / 原文</th></tr>
+<tr><td>付款条件</td><td><span class="tag suspect">疑似缺失</span></td><td>尾款以“交货完成并验收合格”为付款前提，但未约定验收标准、验收主体及不合格处理，付款条件不完整，难以据此判断是否满足付款条件。<div class="q">p5 [278,298] （如有，见合同附件） 第八条 付款方式 1</div><div class="q">p5 [360,368] 付款方式： （1）</div><div class="q">p5 [370,407] 签订合同后十个工作日内，甲方向乙方支付合同价款的 30%作为预付款； （2）</div><div class="q">p5 [513,564] 账户的真实性及合法性由乙方负责，如因乙方提供的账户信息错 误导致无法付款、迟延付款等情形的不视为甲方违约</div><div class="q">p4 [329,368] 乙方因泄密造成甲方损失的，赔偿甲方损失的同时还应当 支付合同价款 20%的违约金</div><div class="q">p5 [409,476] 每批次交货完成并验收合格后，乙方向甲方开具相应批次金额发票，甲方自收到发票后 十个工作日内，按批次支付乙方余下 70%合同货款； （3）</div></td></tr>
+<tr><td>质保</td><td><span class="tag suspect">疑似缺失</span></td><td>这些句子只有标题、条款引用或零散表述，未明确质保期、质保标准、责任主体、售后程序或不合格后果等实质内容，无法据此判断是否履行。<div class="q">p3 [781,791]  第二条 质量保证 1</div><div class="q">p5 [784,800]  第十一条 质量保证及售后服务 1</div><div class="q">p6 [626,692] 如甲方无故拖延，经乙方书面催告后 15 日内仍未完成的，可视为除送检样品外的货物通过最终验收，但乙方仍应承担本合同项下的质量 保证责任</div><div class="q">p5 [28,42]  第七条 售后服务、质保期 1</div><div class="q">p5 [93,112] 货物质保期（即有效期）：乙方负责送货上门</div><div class="q">p5 [248,276] 乙方提供的服务承诺和售后服务及质保期责任等其它具体约定事项</div></td></tr>
+<tr><td colspan="3" class="note">另有 3 项检查通过（原文已约定，未列出）</td></tr>
+</table>
+<h2>字段抽取</h2>
+<table><tr><th>字段</th><th>值</th><th>类型</th><th>状态</th><th>原文</th></tr>
+<tr><td><code>amount</code></td><td><b>7500000</b></td><td><span class="kind">WRITTEN</span></td><td>OK</td><td class="q">p3 &nbsp;￥7500000.00</td></tr>
+<tr><td><code>payment</code></td><td><b>0.30</b></td><td><span class="kind">WRITTEN</span></td><td>OK</td><td class="q">p5 &nbsp;（1）.签订合同后十个工作日内，甲方向乙方支付合同价款的 30%作为预付款； （2）.每批次交货完成并验收合格后，乙方向甲方开具相应批次金额发票，甲方自收到发票后 十个工作日内，按批次支付乙方余下 70%合同货款；</td></tr>
+<tr><td><code>payment</code></td><td><b>0.70</b></td><td><span class="kind">WRITTEN</span></td><td>OK</td><td class="q">p5 &nbsp;（1）.签订合同后十个工作日内，甲方向乙方支付合同价款的 30%作为预付款； （2）.每批次交货完成并验收合格后，乙方向甲方开具相应批次金额发票，甲方自收到发票后 十个工作日内，按批次支付乙方余下 70%合同货款；</td></tr>
+<tr><td><code>penalty</code></td><td><b>0.2</b></td><td><span class="kind">WRITTEN</span></td><td>OK</td><td class="q">p7 &nbsp;8.上述违约金支付合计不应超过合同金额的 20%。</td></tr>
+</table>
+<div class="note"><code>WRITTEN</code> = 原文写出的数值，可逐字核对；<code>DERIVED</code> = 从原文推断（如「余款」推 70%），不进入越界判定。</div>
+<h2>越界检查</h2>
+<div class="note">未发现越界。规则：2 条（penalty <= 0.3；payment == 1）。</div>
+<footer>生成于 ClauseProof。报告中的每条结论都附原文片段与页码偏移，可直接回原 PDF 核对。<br>「疑似缺失」指原文提到该事项但未给出可执行内容（标准/主体/程序/后果）。</footer>
+</div></body></html>
