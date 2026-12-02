@@ -76,6 +76,29 @@ public final class DocSearcher {
         return s;
     }
 
+    /**
+     * 只索引指定的几份文档（按目录相对名）。
+     * <p>用于"只关心某一对文件"的场景（如变更审查）：整目录索引是检索工具的需要，
+     * 而变更审查只需要主合同与补充协议两份——少解析几十份 PDF，也避免把无关文档带进候选。
+     * <p>文件不存在时抛 {@link java.io.FileNotFoundException}，调用方负责先检查或捕获。
+     */
+    public static DocSearcher index(Path dir, List<String> names) throws IOException {
+        DocSearcher s = new DocSearcher();
+        for (String name : names) {
+            Path pdf = dir.resolve(name);
+            if (!Files.isRegularFile(pdf)) {
+                throw new java.io.FileNotFoundException("找不到文档: " + pdf);
+            }
+            ParseResult parsed = PdfParser.parse(pdf);
+            List<NormalizedText> pages = new ArrayList<>(parsed.pageCount());
+            for (PageText p : parsed.pages()) {
+                pages.add(TextNormalizer.normalize(p.text()));
+            }
+            s.docs.add(new Doc(name, pages));
+        }
+        return s;
+    }
+
     /** 全库检索；query 里空格分隔多个词时取"同时包含"（AND） */
     public List<Hit> search(String query, int limit) {
         return search(query, null, limit);
