@@ -333,21 +333,22 @@ font-size:18px;cursor:pointer;z-index:70}
 <li class="t2"><a href="#h156">B5 评测集还没标</a></li>
 <li class="t2"><a href="#h157">B6 沙箱 / 代码执行缺失（选 A 的已知代价）</a></li>
 <li class="t2"><a href="#h158">B7 关键词命中 ≠ 条款存在（缺失检测的假阴性）</a></li>
-<li class="t2"><a href="#h159">B8 表格还原：文本被拆碎后，模型也读不出来</a></li>
-<li class="t2"><a href="#h160">B9 字段定义细化：单值字段遇到"两个上限"怎么办</a></li>
-<li class="t2"><a href="#h161">B10 模型输出长度治理（已做初版，需持续监控）</a></li>
-<li class="t2"><a href="#h162">B11 规则与模型的边界（本轮实证）</a></li>
-<li class="t2"><a href="#h163">B11-附 实验记录：10 次改动的前后数据</a>
+<li class="t2"><a href="#h159">B7-原 方案记录（保留，实现时按此设计）</a></li>
+<li class="t2"><a href="#h160">B8 表格还原：文本被拆碎后，模型也读不出来</a></li>
+<li class="t2"><a href="#h161">B9 字段定义细化：单值字段遇到"两个上限"怎么办</a></li>
+<li class="t2"><a href="#h162">B10 模型输出长度治理（已做初版，需持续监控）</a></li>
+<li class="t2"><a href="#h163">B11 规则与模型的边界（本轮实证）</a></li>
+<li class="t2"><a href="#h164">B11-附 实验记录：10 次改动的前后数据</a>
 <ul>
-<li class="t3"><a href="#h164">总表</a></li>
-<li class="t3"><a href="#h165">三次"以为对了、其实错了"</a></li>
-<li class="t3"><a href="#h166">三条方法论</a></li>
+<li class="t3"><a href="#h165">总表</a></li>
+<li class="t3"><a href="#h166">三次"以为对了、其实错了"</a></li>
+<li class="t3"><a href="#h167">三条方法论</a></li>
 </ul>
 </li>
-<li class="t2"><a href="#h167">B12 候选召回率：关键词没命中，连模型都不会问</a></li>
-<li class="t2"><a href="#h168">B13 评测口径与标注规则（已落地）</a></li>
-<li class="t2"><a href="#h169">B14 变更审查（L5）：先分"是不是条款"，再谈矛盾</a></li>
-<li class="t2"><a href="#h170">候补清单速览</a></li>
+<li class="t2"><a href="#h168">B12 候选召回率：关键词没命中，连模型都不会问</a></li>
+<li class="t2"><a href="#h169">B13 评测口径与标注规则（已落地）</a></li>
+<li class="t2"><a href="#h170">B14 变更审查（L5）：先分"是不是条款"，再谈矛盾</a></li>
+<li class="t2"><a href="#h171">候补清单速览</a></li>
 </ul>
 </li>
 </ul>
@@ -2723,6 +2724,30 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 <hr>
 </details>
 <details class="sec sec3" open><summary><h3 id="h158">B7 关键词命中 ≠ 条款存在（缺失检测的假阴性）</h3></summary>
+<p><strong>状态：已实现（初版）</strong></p>
+<p><code>missing/MissingInvestigator</code> 把结论分成三档：</p>
+<div class="tablewrap"><table>
+<thead><tr><th>状态</th><th>判据</th><th>报告措辞</th></tr></thead>
+<tbody>
+<tr><td><code>MISSING</code></td><td>关键词全文 0 命中</td><td><strong>缺失</strong>（强证据）</td></tr>
+<tr><td><code>SUSPECT</code></td><td>命中了，但模型判断"没真正约定"</td><td><strong>疑似缺失（表述不充分）</strong>（中证据）</td></tr>
+<tr><td><code>PRESENT</code></td><td>命中且成立</td><td>不报</td></tr>
+</tbody></table></div>
+<p>模型判据是"有没有给出可执行内容"：标准 / 主体 / 程序 / 后果，至少一项。</p>
+<p><strong>实测（4 份合同）</strong></p>
+<div class="tablewrap"><table>
+<thead><tr><th>文档</th><th>结论</th></tr></thead>
+<tbody>
+<tr><td><code>minimal-01</code></td><td>付款条件：疑似缺失（只有先票后款、验收后开票，无节点比例/期限）</td></tr>
+<tr><td><code>gov-01</code></td><td>质保：<strong>缺失</strong>（0 命中）；验收：疑似缺失（只有定义性表述）；争议解决：疑似缺失（"提请仲裁（ ）"是<strong>空选项</strong>）</td></tr>
+<tr><td><code>money-03</code></td><td>质保：疑似缺失（只有供货前质量要求，无质保期与范围）</td></tr>
+<tr><td><code>minimal-03</code></td><td>付款条件、违约金：疑似缺失（违约金比例<strong>留空</strong>）</td></tr>
+</tbody></table></div>
+<p><strong>空白勾选项 / 留空比例这类缺陷，人工审合同最容易漏</strong>——它们"看起来写了"。</p>
+<p><strong>尚未做</strong>：没有标注集，所以上面的结论是<strong>人工判读合理</strong>，不是量化准确率。 下一步要给 46 份合同的 5 个清单项标"真缺失 / 表述不充分 / 成立"，才能报数字。</p>
+<hr>
+</details>
+<details class="sec sec3" open><summary><h3 id="h159">B7-原 方案记录（保留，实现时按此设计）</h3></summary>
 <p><strong>现象</strong>（就是 15.0 那份 minimal.pdf 暴露的）</p>
 <div class="tablewrap"><table>
 <thead><tr><th>grep</th><th>命中片段</th><th>判定</th><th>实际</th></tr></thead>
@@ -2779,7 +2804,7 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 <p>用 minimal.pdf 这类样本手工验证：<strong>如果"可疑项"里超过一半确实是"提了一嘴"，说明这个问题普遍，值得做。</strong></p>
 <hr>
 </details>
-<details class="sec sec3" open><summary><h3 id="h159">B8 表格还原：文本被拆碎后，模型也读不出来</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h160">B8 表格还原：文本被拆碎后，模型也读不出来</h3></summary>
 <p><strong>现象</strong>（<code>gov-07</code>）</p>
 <p>PDFBox 把表格按视觉位置拆成碎片，行与列的关系全丢：</p>
 <div class="codewrap"><span class="lang">text</span><pre><code>1 30,000.00 2026-05-18 ⻘神县阳光农业科技服务中 件起10⽇内
@@ -2811,7 +2836,7 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 <p><strong>判断依据</strong>：如果 19 份合同里超过 1/3 的关键字段（金额、付款比例）落在表格里，就值得做。</p>
 <hr>
 </details>
-<details class="sec sec3" open><summary><h3 id="h160">B9 字段定义细化：单值字段遇到"两个上限"怎么办</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h161">B9 字段定义细化：单值字段遇到"两个上限"怎么办</h3></summary>
 <p><strong>现象</strong>（<code>gov-06/penalty</code>）</p>
 <p>同一份合同里有两个比例：</p>
 <div class="codewrap"><span class="lang">text</span><pre><code>违约金累计不得超过合同货款的 5%
@@ -2841,7 +2866,7 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 </tbody></table></div>
 <hr>
 </details>
-<details class="sec sec3" open><summary><h3 id="h161">B10 模型输出长度治理（已做初版，需持续监控）</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h162">B10 模型输出长度治理（已做初版，需持续监控）</h3></summary>
 <p><strong>已修的问题</strong>：<code>finish_reason=length</code> 时，<code>content</code> 是<strong>残缺 JSON</strong>，但非空。</p>
 <p>我们原来只判断"content 是否为空"，于是残缺内容被正常解析： <code>value</code> 拿到了、<code>quote</code> 没了 → <code>UNVERIFIED</code> → 回退规则值 → 而 ERROR 分支又返回 <code>RULE/OK</code>， 最后把规则值（<code>gov-07</code> 的 <code>0</code>）当成正常结论写进报告。</p>
 <p><strong>现在的四道防线</strong></p>
@@ -2857,7 +2882,7 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 <p><strong>仍需监控</strong>：窗口越给越多、字段越加越多，输出会再变长。<strong>每次加字段都要看 ERROR 率</strong>。</p>
 <hr>
 </details>
-<details class="sec sec3" open><summary><h3 id="h162">B11 规则与模型的边界（本轮实证）</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h163">B11 规则与模型的边界（本轮实证）</h3></summary>
 <p>这一轮最大的收获不是准确率，是<strong>边界在哪</strong>。有数据的结论：</p>
 <div class="tablewrap"><table>
 <thead><tr><th>尝试</th><th>结果</th><th>结论</th></tr></thead>
@@ -2875,9 +2900,9 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 <blockquote><p><strong>规则负责"能不能确定"，模型负责"好不好判断"。</strong> 规则一旦开始做判断题（该不该问、挑哪段、要不要排除），就会变成逻辑黑洞—— 每加一条都要在标注集上重新验证，而新规则会和旧规则打架。</p></blockquote>
 <hr>
 </details>
-<details class="sec sec3" open><summary><h3 id="h163">B11-附 实验记录：10 次改动的前后数据</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h164">B11-附 实验记录：10 次改动的前后数据</h3></summary>
 <blockquote><p>这一节记录的是<strong>试错过程</strong>，不是成果。 留着它的理由：面试里"我改了什么"很容易说，"我凭什么判断这次改动对不对"才是分水岭。</p></blockquote>
-<h4 id="h164">总表</h4>
+<h4 id="h165">总表</h4>
 <div class="tablewrap"><table>
 <thead><tr><th>#</th><th>假设</th><th>数据（改前 → 改后）</th><th>结论</th></tr></thead>
 <tbody>
@@ -2894,7 +2919,7 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 <tr><td>11</td><td>给模型 5 个窗口比 3 个好</td><td>三轮众数都是 42/43；耗时 298 → 312 秒/轮</td><td>❌ 无差异，回到 3</td></tr>
 <tr><td>12</td><td>标注照抄规则</td><td><code>gov-06/penalty</code> 标注写"按取最高规则为 20%"→ 规则和标注互相印证</td><td>✅ 改 PENDING</td></tr>
 </tbody></table></div>
-<h4 id="h165">三次"以为对了、其实错了"</h4>
+<h4 id="h166">三次"以为对了、其实错了"</h4>
 <p><strong>① reflow：改对了文本，改坏了系统</strong></p>
 <p>跨页断句是真问题（<code>学校预付…合同金⏎额的 30%</code>）。我做文本重排，表格区保护也做了，<code>PageDumpMain</code> 能看到句子被接上。</p>
 <p>但抽取退化了——因为 <code>blockOf</code>（列表窗）是按"行"设计的，文本被合并后行结构变了，窗口跟着错位。</p>
@@ -2911,7 +2936,7 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 <p><code>gov-07/payment</code> 就这样输出了 <code>0</code>——一个不可能是付款比例的值，还带着 <code>OK</code>。</p>
 <p><strong>6 / 21 次调用都在这条路上</strong>，但日志里只有 <code>[NOT_FOUND]</code>，看起来一切正常。</p>
 <blockquote><p><strong>教训：失败必须显式。宁可整份标 <code>UNVERIFIED</code>，也不能让"降级结果"冒充"正常结果"。</strong></p></blockquote>
-<h4 id="h166">三条方法论</h4>
+<h4 id="h167">三条方法论</h4>
 <p><strong>① 先量噪声，再谈改进</strong></p>
 <p>同代码同模型跑三次：86% / 83% / 86%。<strong>±1 条的差别是噪声，不是改进。</strong></p>
 <p>后来加了 <code>MultiRunEvalMain</code>（三次运行取众数），才有了能分辨改动的尺子。</p>
@@ -2923,7 +2948,7 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 <p>十次改动里，有 6 次是"看起来更合理但数据不认"。如果只凭直觉，这 6 次都会被当成改进留下——<strong>系统会越改越复杂，而且说不清为什么。</strong></p>
 <hr>
 </details>
-<details class="sec sec3" open><summary><h3 id="h167">B12 候选召回率：关键词没命中，连模型都不会问</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h168">B12 候选召回率：关键词没命中，连模型都不会问</h3></summary>
 <p><strong>现象</strong></p>
 <p>候选窗口是<strong>关键词命中</strong>产生的。如果目标条款里没有任何配置的关键词，<code>locate</code> 返回空， <code>extractFrom</code> 直接 <code>continue</code>——<strong>这个字段根本不会进入抽取，也不会进入模型判断</strong>。</p>
 <p>举个会漏的例子：</p>
@@ -2973,7 +2998,7 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 <p><strong>决策时点</strong>：W2 标注补齐后（那时"真缺失 vs 漏"已经分清了）</p>
 <hr>
 </details>
-<details class="sec sec3" open><summary><h3 id="h168">B13 评测口径与标注规则（已落地）</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h169">B13 评测口径与标注规则（已落地）</h3></summary>
 <p><strong>为什么要有这一条</strong></p>
 <p>43 条标注既用来改 prompt、又用来测准确率——<strong>同一批数据调参又考试</strong>，分数必然虚高。 更糟的是出现过一次"标注照抄代码输出"（<code>gov-06/penalty</code> 原文写"按取最高规则为 20%"）， 规则和标注互相印证，那条永远通过、实际没被验证。</p>
 <p><strong>规则（写死，之后照做）</strong></p>
@@ -3033,7 +3058,7 @@ holdout   : 12 条，冻结中（只在阶段验收跑）
 <blockquote><p><strong>不为了分数好看而加规则。</strong> 要突破 86%，该做的是 B8（表格）或 B9（槽位），不是第四条正则。</p></blockquote>
 <hr>
 </details>
-<details class="sec sec3" open><summary><h3 id="h169">B14 变更审查（L5）：先分"是不是条款"，再谈矛盾</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h170">B14 变更审查（L5）：先分"是不是条款"，再谈矛盾</h3></summary>
 <p><strong>为什么方向改了</strong></p>
 <p>原计划 L5 = 跨文档找矛盾。实测 5 对样本后发现：</p>
 <div class="tablewrap"><table>
@@ -3125,7 +3150,7 @@ holdout   : 12 条，冻结中（只在阶段验收跑）
 <p><strong>跨句曾经试过一次，失败了</strong>：把"下一句的金额"当新值，误报从 1.4 涨到 2.7 条/份， 因为下一句经常是背景或存量数字。所以退回同句支配。</p>
 <hr>
 </details>
-<details class="sec sec3" open><summary><h3 id="h170">候补清单速览</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h171">候补清单速览</h3></summary>
 <div class="tablewrap"><table>
 <thead><tr><th>编号</th><th>问题</th><th>决策时点</th><th>决定因素</th></tr></thead>
 <tbody>
