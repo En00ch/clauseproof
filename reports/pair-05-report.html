@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>合同变更审查报告</title>
+<style>
+:root{--ink:#1a1a1a;--muted:#6b7280;--line:#e5e7eb;--bg:#fafafa;
+      --red:#b91c1c;--amber:#b45309;--green:#15803d;--blue:#1d4ed8;}
+*{box-sizing:border-box}
+body{margin:0;padding:32px;font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+     color:var(--ink);background:var(--bg)}
+.wrap{max-width:1000px;margin:0 auto;background:#fff;padding:40px 44px;
+      border:1px solid var(--line);border-radius:10px}
+h1{font-size:24px;margin:0 0 6px}
+h2{font-size:18px;margin:34px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.meta{color:var(--muted);font-size:13px}
+.cards{display:flex;gap:14px;margin:22px 0 6px;flex-wrap:wrap}
+.card{flex:1 1 150px;border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.card b{display:block;font-size:26px;line-height:1.2}
+.card span{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
+td:first-child{white-space:nowrap;width:1%}
+code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12.5px}
+.q{color:#374151;font-size:12.5px}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;
+     border:1px solid currentColor;white-space:nowrap}
+.miss{color:var(--red)} .suspect{color:var(--amber)} .ok{color:var(--green)}
+.kind{color:var(--blue)} .conflict{color:var(--red);font-weight:600}
+.note{color:var(--muted);font-size:12.5px;margin-top:8px}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);
+       color:var(--muted);font-size:12px}
+</style></head><body><div class="wrap">
+<h1>合同变更审查报告</h1>
+<div class="meta">主合同 <code>pair-05-main.pdf</code> &nbsp;·&nbsp; 补充协议 <code>pair-05-supp.pdf</code> &nbsp;·&nbsp; 耗时 14.136 秒 &nbsp;·&nbsp; 模型调用 12 次</div>
+<div class="cards">
+<div class="card"><b>0</b><span>矛盾（需处理）</span></div>
+<div class="card"><b>1</b><span>变更</span></div>
+<div class="card"><b>1</b><span>新增</span></div>
+<div class="card"><b>2</b><span>无关（已排除）</span></div>
+</div>
+<h2>逐主题结论</h2>
+<table><tr><th>主题</th><th>结论</th><th>主合同</th><th>补充协议</th><th>说明 / 风险</th></tr>
+<tr><td>主体</td><td><span class="tag kind">新增</span></td><td><span class="note">—</span></td><td>p2 二、本次补充协议的主要内容 第一条 修订原战略协议中租赁设备相关条款 1、修订原主协议中“乙方负责生产基地建设，主要内容包括但 不限于主体厂房及配套设施建设，全…</td><td>主合同未就主体安排作出约定，补充协议新增了由乙方设立全资子公司作为投资建设及租赁主体的规则。<div class="q">* 未在主合同原文中检出该主题的约定——这不等于主合同没有约定：可能用词不同（如“交货”与“交付”）、或该条款落在表格/扫描区未被检出，需人工复核。</div></td></tr>
+<tr><td>租赁</td><td><span class="tag kind">变更</span></td><td>p3 陕建新能源在新建电缆生产基地达到正常连续生产条件及 产值规模要求后整体租赁给公司运营</td><td>p2 二、本次补充协议的主要内容 第一条 修订原战略协议中租赁设备相关条款 1、修订原主协议中“乙方负责生产基地建设，主要内容包括但 不限于主体厂房及配套设施建设，全…</td><td>补充协议明确写明“修订原主协议”中关于整体租赁生产基地及全部生产设备、检测设备的约定，将租赁标的变更为仅包含土建建构筑物及不可分割附属设施，设备改为自有、不得租赁。<div class="q">⚠ 残留风险：主合同第1条约定租赁费与神木分公司年销售额挂钩，而补充协议缩小了租赁标的范围、设备不再纳入租赁，但未说明租赁费计算是否相应调整。</div></td></tr>
+<tr><td colspan="5" class="note">另有 2 个主题判定为无关（命中的句子不是在约定同一件事），未列出</td></tr>
+</table>
+<footer>生成于 ClauseProof。<b>变更（MODIFIED）不等于问题</b>：补充协议本来就是用来改条款的，风险在于改了之后主合同里依赖它的条款有没有跟着改。<br>「矛盾（CONFLICT）」指两份文档说法不一致、且补充协议<b>没有</b>声明修订。每条结论都附两侧原文与页码偏移，可回原 PDF 核对。</footer>
+</div></body></html>

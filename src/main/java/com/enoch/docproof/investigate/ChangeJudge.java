@@ -88,7 +88,10 @@ public final class ChangeJudge {
         try {
             String content = llm.chat("你是严谨的合同审阅助手，只输出 JSON。", prompt, true).content();
             Verdict v = parseVerdict(Json.string(content, "verdict"));
-            String caveat = v == Verdict.NEW ? NEW_CAVEAT : "";
+            // 只有"主合同侧确实没检出内容"时才附限定语；
+            // 主合同引到了原文却判 NEW（比如补充协议新增的是更窄的一件事），
+            // 再加"未检出"就是自相矛盾。
+            String caveat = (v == Verdict.NEW && main.isEmpty()) ? NEW_CAVEAT : "";
             return new Judgement(v,
                     Json.string(content, "reason"),
                     Json.integer(content, "mainIdx", -1),
