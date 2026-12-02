@@ -19,10 +19,15 @@ import java.util.List;
 public final class PairReportBuilder {
 
     /** 一个主题的审查结果（由调用方算好传进来，报告只负责渲染） */
+    /**
+     * @param votes 投票分布，如 "3/3"（一致）或 "2/3"（两票）——模型判断有运行间波动，
+     *              报告必须把不一致暴露出来，而不是假装结论唯一
+     */
     public record TopicResult(String topic, ChangeJudge.Verdict verdict,
                               List<Hit> main, List<Hit> supp,
                               int mainIdx, int suppIdx,
-                              String reason, String risk, String caveat) {
+                              String reason, String risk, String caveat,
+                              String votes, boolean unanimous) {
     }
 
     private PairReportBuilder() {
@@ -79,7 +84,9 @@ public final class PairReportBuilder {
             boolean isConflict = r.verdict() == ChangeJudge.Verdict.CONFLICT;
             String cls = isConflict ? "conflict" : "kind";
             html.append("<tr><td>").append(Html.esc(r.topic())).append("</td><td><span class=\"tag ")
-                    .append(cls).append("\">").append(label(r.verdict())).append("</span></td><td>")
+                    .append(cls).append("\">").append(label(r.verdict())).append("</span>")
+                    .append("<div class=\"q\">").append(r.unanimous() ? "" : "票数 ")
+                    .append(Html.esc(r.votes())).append("</div></td><td>")
                     .append(quote(r.main(), r.mainIdx()))
                     .append("</td><td>").append(quote(r.supp(), r.suppIdx()))
                     .append("</td><td>").append(Html.esc(r.reason()));
@@ -120,11 +127,16 @@ public final class PairReportBuilder {
                 .append(Html.esc(label)).append("</span></div>\n");
     }
 
-    /** 供工具类调用：把两侧原文转成报告需要的形状 */
+    /**
+     * 供工具类调用：把两侧原文转成报告需要的形状。
+     * <p><b>只对"判关系"做多轮投票</b>：检索与文本性质分类各跑一次（它们不是波动来源），
+     * 判官跑 {@code runs} 次取众数。这样既压住波动，又不把调用数乘三倍。
+     */
     public static List<TopicResult> collect(DocSearcher searcher, ClauseType clauseType, ChangeJudge judge,
                                             String mainDoc, String suppDoc, List<String> topics,
-                                            int[] calls) {
+                                            int runs, int[] calls) {
         List<TopicResult> out = new ArrayList<>();
+        int rounds = Math.max(1, runs);
         for (String topic : topics) {
             PairHits ph = searcher.searchPair(topic, mainDoc, suppDoc, 3);
             if (ph.bothEmpty()) {
@@ -133,12 +145,57 @@ public final class PairReportBuilder {
             List<Hit> mainClauses = keep(clauseType, ph.a());
             List<Hit> suppClauses = keep(clauseType, ph.b());
             calls[0] += 2;
-            ChangeJudge.Judgement j = judge.judge(topic, mainClauses, suppClauses);
-            calls[0]++;
-            out.add(new TopicResult(topic, j.verdict(), mainClauses, suppClauses,
-                    j.mainIdx(), j.suppIdx(), j.reason(), j.risk(), j.caveat()));
+
+            List<ChangeJudge.Judgement> js = new ArrayList<>();
+            for (int i = 0; i < rounds; i++) {
+                js.add(judge.judge(topic, mainClauses, suppClauses));
+                calls[0]++;
+            }
+            ChangeJudge.Verdict winner = majority(js);
+            ChangeJudge.Judgement picked = js.stream()
+                    .filter(j -> j.verdict() == winner).findFirst().orElse(js.get(0));
+            int agree = (int) js.stream().filter(j -> j.verdict() == winner).count();
+
+            out.add(new TopicResult(topic, winner, mainClauses, suppClauses,
+                    picked.mainIdx(), picked.suppIdx(), picked.reason(), picked.risk(), picked.caveat(),
+                    agree + "/" + rounds, agree == rounds));
         }
         return out;
+    }
+
+    /**
+     * 取众数。规则：
+     * <ol>
+     *   <li>有绝对多数（&gt; 半数）→ 用它</li>
+     *   <li>三票全不同 → <b>优先暴露 CONFLICT</b>，其次 MODIFIED、NEW、IRRELEVANT</li>
+     * </ol>
+     * 平票时向"更需要人看"的方向倒，而不是藏起来。
+     */
+    private static ChangeJudge.Verdict majority(List<ChangeJudge.Judgement> js) {
+        java.util.Map<ChangeJudge.Verdict, Integer> count = new java.util.EnumMap<>(ChangeJudge.Verdict.class);
+        for (ChangeJudge.Judgement j : js) {
+            count.merge(j.verdict(), 1, Integer::sum);
+        }
+        int half = js.size() / 2;
+        ChangeJudge.Verdict best = null;
+        int bestN = 0;
+        for (var e : count.entrySet()) {
+            if (e.getValue() > bestN) {
+                best = e.getKey();
+                bestN = e.getValue();
+            }
+        }
+        if (bestN > half) {
+            return best;
+        }
+        for (ChangeJudge.Verdict v : new ChangeJudge.Verdict[]{
+                ChangeJudge.Verdict.CONFLICT, ChangeJudge.Verdict.MODIFIED,
+                ChangeJudge.Verdict.NEW, ChangeJudge.Verdict.IRRELEVANT}) {
+            if (count.containsKey(v)) {
+                return v;
+            }
+        }
+        return best == null ? ChangeJudge.Verdict.IRRELEVANT : best;
     }
 
     private static List<Hit> keep(ClauseType clauseType, List<Hit> hits) {
