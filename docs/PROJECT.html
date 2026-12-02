@@ -3076,10 +3076,13 @@ holdout   : 12 条，冻结中（只在阶段验收跑）
 <div class="tablewrap"><table>
 <thead><tr><th>集合</th><th>数量</th><th>准确率</th><th>说明</th></tr></thead>
 <tbody>
-<tr><td>真实分布（5 对 × 10 主题检索命中）</td><td>50</td><td>49 / 50 (98%)</td><td>唯一错的是表格碎片乱码句</td></tr>
+<tr><td>真实分布（5 对 × 10 主题检索命中）</td><td>50</td><td><strong>50 / 50 (100%)</strong></td><td>修掉"以…为准"误判后全对</td></tr>
 <tr><td>难例（转述/引用/混合/事实）</td><td>12</td><td>12 / 12 (100%)</td><td>含"原合同约定 X"（转述）、"已交付"（事实）、混合句</td></tr>
-<tr><td><strong>合计</strong></td><td><strong>62</strong></td><td><strong>61 / 62 (98%)</strong></td><td></td></tr>
+<tr><td><strong>合计</strong></td><td><strong>62</strong></td><td><strong>62 / 62 (100%)</strong></td><td></td></tr>
 </tbody></table></div>
+<p><strong>修过的一处误判</strong>：公告里的"影响说明"含"以…为准"，曾被判成 <code>CLAUSE</code>。</p>
+<blockquote><p>"…预计将对公司下一年度经营业绩带来积极影响，具体金额以会计师事务所出具的年度审计报告为准"</p></blockquote>
+<p>它确实是"确定口径"的措辞，但整句在讲<strong>这次签约带来什么影响</strong>，没有给任何一方设定新义务。 prompt 增加规则后判为 <code>NON_CLAUSE</code>，真实分布从 49/50 升到 50/50。 <strong>判断依据不是关键词，是"这句话在设定规则还是在描述后果"。</strong></p>
 <p><strong>注意</strong>：真实分布的 50 条我人工标、单标注者，没有交叉验证；难例是我按模型可能的弱点设计的，<strong>不代表真实分布</strong>。</p>
 <p><strong>下一步（未做）</strong></p>
 <div class="tablewrap"><table>
