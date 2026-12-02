@@ -63,8 +63,13 @@ public final class MissingInvestigator {
         }
     }
 
-    /** 每项最多送几句话给模型——太多会稀释判断，也太贵 */
-    private static final int MAX_EVIDENCE = 6;
+    /**
+     * 每项最多送几句话给模型。
+     * <p>从 6 提到 10：实测 gov-02 的付款条款被"二、付款 / 1、付款单位"这类
+     * 标题句挤掉，模型只看到标题就判"没有实质内容"——是选样不足，不是判断错。
+     * 代价是每次调用多几百 token，比漏判划算。
+     */
+    private static final int MAX_EVIDENCE = 10;
 
     private static final String PROMPT = """
             你在审合同。下面是合同里所有提到【__LABEL__】的句子。
@@ -73,9 +78,15 @@ public final class MissingInvestigator {
 
             SUFFICIENT    —— 有实质内容。说清了标准/主体/程序/后果中的至少一项，
                              执行时能据此判断"做到没做到"。
-            INSUFFICIENT  —— 只是顺带提到，没有实质约定。例如：
-                             只在付款条件里写"验收通过后支付 40%"，却没写验收标准、
-                             验收主体、不合格怎么处理；或只有标题、表格空项。
+            INSUFFICIENT  —— 只是顺带提到，没有实质约定。例如只有标题、空白勾选项，
+                             或只说"依据国家有关规定"这类空泛指引。
+
+            不同事项的"实质内容"看这几样，命中任意一项就算 SUFFICIENT：
+            - 付款条件：付款节点、比例、期限、支付方式（不要求它同时写验收标准）
+            - 质保：质保期限、质保范围、责任承担方式
+            - 违约金：触发情形、计算标准（比例或金额）、支付主体
+            - 验收：验收主体、验收标准或依据、程序、不合格处理
+            - 争议解决：解决方式、仲裁机构、管辖法院
 
             只输出 JSON：
             {"verdict":"SUFFICIENT|INSUFFICIENT","reason":"一句话理由"}
