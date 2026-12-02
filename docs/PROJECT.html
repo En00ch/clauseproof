@@ -788,16 +788,36 @@ B: 付款方式 = 一次性，  合同 p10 §8.3，「全部服务费用由甲�
 <hr>
 </details>
 <details class="sec sec2" open><summary><h2 id="h29">11. 当前状态</h2></summary>
+<blockquote><p>更新于 W2 末。数字都是<strong>跑出来的</strong>，不是估计。</p></blockquote>
 <div class="tablewrap"><table>
 <thead><tr><th>项</th><th>状态</th></tr></thead>
 <tbody>
-<tr><td>章程</td><td>✅ v0.3（本文件）</td></tr>
-<tr><td>样本</td><td>✅ 36 份（26 公告 + 10 协议）</td></tr>
-<tr><td>形态演示</td><td>🟡 <code>demo.html</code> 是 v0.1 的（字段表），需改成"问题清单"</td></tr>
-<tr><td>评测集</td><td>⬜ 0 份（W4 前完成 20 份）</td></tr>
-<tr><td>代码</td><td>⬜ 0 行</td></tr>
-<tr><td><strong>下一步</strong></td><td><strong>W1：PDF → <code>{page, text, charOffset}</code> + 类型识别 + 缺失检测</strong></td></tr>
+<tr><td>章程</td><td>✅ v0.4（本文件）</td></tr>
+<tr><td>样本</td><td>✅ 70 份：合同 19、配对 22 对（44 份）、负样本 7</td></tr>
+<tr><td>代码</td><td>✅ 53 个 Java 文件 / 6409 行（含 24 个 CLI 工具）</td></tr>
+<tr><td>交付物</td><td>✅ 单文档报告 + 配对（变更审查）报告，HTML 自包含</td></tr>
+<tr><td>评测集</td><td>✅ 抽取 dev 43 条 + holdout 12 条；L5 过滤 62 条；变更审查 18 条；公告金额 9 条</td></tr>
 </tbody></table></div>
+<p><strong>各层落地情况</strong></p>
+<div class="tablewrap"><table>
+<thead><tr><th>层</th><th>状态</th><th>数字</th></tr></thead>
+<tbody>
+<tr><td>L1 解析</td><td>✅</td><td>70 份样本可解析，含跨页/双阈值页眉处理</td></tr>
+<tr><td>L2 抽取</td><td>✅</td><td>dev <strong>38 / 43 (88%)</strong>；匹配已忽略空白</td></tr>
+<tr><td>L3 缺失</td><td>✅ 三档 + 3 轮投票</td><td><strong>未量化</strong>（缺标注）</td></tr>
+<tr><td>L4 检索</td><td>✅</td><td>句子级 + 偏移自检 100%；配对检索</td></tr>
+<tr><td>L5 v1 过滤</td><td>✅</td><td>难例 12/12、真实分布 50/50</td></tr>
+<tr><td>L5 v2 变更</td><td>✅ 骨架 + 3 轮投票</td><td>真合同样本仅 1 对，<strong>未量化</strong></td></tr>
+<tr><td>L5-B 公告</td><td>✅ 纯规则</td><td>严格模式 5/7 (71%)、0.8 条/份</td></tr>
+</tbody></table></div>
+<p><strong>下一步</strong></p>
+<ol class="lvl0">
+<ol>
+<li>标注 L3（230 条）——唯一能把"疑似缺失"变成可信结论的路</li>
+<li>补真合同配对样本——L5 v2 目前只有 1 对</li>
+<li>批量报告（一次 19 份 + 汇总页）</li>
+</ol>
+</ol>
 <hr>
 </details>
 <details class="sec sec2" open><summary><h2 id="h30">12. 附：技术点地图（对照 Grok 清单）</h2></summary>
@@ -2744,6 +2764,7 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 <tr><td><code>minimal-03</code></td><td>付款条件、违约金：疑似缺失（违约金比例<strong>留空</strong>）</td></tr>
 </tbody></table></div>
 <p><strong>空白勾选项 / 留空比例这类缺陷，人工审合同最容易漏</strong>——它们"看起来写了"。</p>
+<p><strong>为什么要 3 轮投票</strong>：<code>gov-01</code> 的"违约金"项，两次运行分别判"疑似缺失"和"已约定"。 现在每清单项判 3 轮取多数；<strong>调用失败的那一票不计票</strong>——失败是对"能不能判断"的否定， 不是对"是否充分"的否定，否则一次网络抖动就会凭空造出一条"疑似缺失"。 报告里不一致的票数用琥珀色标出（如 <code>(2/3)</code>）。</p>
 <p><strong>尚未做</strong>：没有标注集，所以上面的结论是<strong>人工判读合理</strong>，不是量化准确率。 下一步要给 46 份合同的 5 个清单项标"真缺失 / 表述不充分 / 成立"，才能报数字。</p>
 <hr>
 </details>
@@ -2918,6 +2939,9 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 <tr><td>10</td><td>抖动有多大</td><td>同代码三次：86%/83%/86%；众数后稳定率 98%</td><td>✅ 得出噪声地板</td></tr>
 <tr><td>11</td><td>给模型 5 个窗口比 3 个好</td><td>三轮众数都是 42/43；耗时 298 → 312 秒/轮</td><td>❌ 无差异，回到 3</td></tr>
 <tr><td>12</td><td>标注照抄规则</td><td><code>gov-06/penalty</code> 标注写"按取最高规则为 20%"→ 规则和标注互相印证</td><td>✅ 改 PENDING</td></tr>
+<tr><td>13</td><td>关键词被空格拆开</td><td><code>"合 同 金 额"</code> → <code>indexOf</code> 0 命中，同一批语料里有的文档命中、有的不命中</td><td>✅ 加紧凑视图匹配</td></tr>
+<tr><td>14</td><td>公告类文档用"条款比对"</td><td>16 对公告跑变更审查只有 <strong>2/16 (13%)</strong>，错因是公告通篇"事实陈述"被过滤器清空</td><td>✅ 换任务：公告做金额变更抽取</td></tr>
+<tr><td>15</td><td>跨句取金额</td><td>把"下一句的金额"当新值，误报 1.4 → <strong>2.7 条/份</strong></td><td>❌ 回退，只认同句支配</td></tr>
 </tbody></table></div>
 <h4 id="h166">三次"以为对了、其实错了"</h4>
 <p><strong>① reflow：改对了文本，改坏了系统</strong></p>
@@ -3109,13 +3133,24 @@ holdout   : 12 条，冻结中（只在阶段验收跑）
 <blockquote><p>"…预计将对公司下一年度经营业绩带来积极影响，具体金额以会计师事务所出具的年度审计报告为准"</p></blockquote>
 <p>它确实是"确定口径"的措辞，但整句在讲<strong>这次签约带来什么影响</strong>，没有给任何一方设定新义务。 prompt 增加规则后判为 <code>NON_CLAUSE</code>，真实分布从 49/50 升到 50/50。 <strong>判断依据不是关键词，是"这句话在设定规则还是在描述后果"。</strong></p>
 <p><strong>注意</strong>：真实分布的 50 条我人工标、单标注者，没有交叉验证；难例是我按模型可能的弱点设计的，<strong>不代表真实分布</strong>。</p>
-<p><strong>下一步（未做）</strong></p>
+<p><strong>已做：L5 v2 + 报告</strong></p>
 <div class="tablewrap"><table>
-<thead><tr><th>阶段</th><th>内容</th><th>依赖</th></tr></thead>
+<thead><tr><th>阶段</th><th>内容</th><th>状态</th></tr></thead>
 <tbody>
-<tr><td>L5 v2</td><td>关系判断（NEW/MODIFIED/CONFLICT）+ 证据</td><td>v1</td></tr>
-<tr><td>L5 v3</td><td>残留检查（改 A 后依赖 A 的 B 是否失效）</td><td>v2，最难</td></tr>
+<tr><td>L5 v2</td><td>关系判断（NEW/MODIFIED/CONFLICT）+ 证据 + 残留风险</td><td>✅ 3 轮投票</td></tr>
+<tr><td>配对报告</td><td><code>PairReportMain</code> → 逐主题结论 + 两侧原文 + 风险</td><td>✅</td></tr>
+<tr><td>L5 v3</td><td>残留检查（改 A 后依赖 A 的 B 是否失效）</td><td>🟡 模型在 risk 字段里自发给出，未独立校验</td></tr>
 </tbody></table></div>
+<p><strong>报告的两个产物</strong></p>
+<div class="tablewrap"><table>
+<thead><tr><th>报告</th><th>入口</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>单文档</td><td><code>ReportMain</code></td><td>字段抽取 / 缺失三档 / 越界</td></tr>
+<tr><td>配对</td><td><code>PairReportMain</code></td><td>变更审查：矛盾 / 变更 / 新增 / 无关</td></tr>
+</tbody></table></div>
+<p>两份都是<strong>自包含 HTML</strong>（内联 CSS，无外部依赖），可直接发人。 每条结论都带页码与字符偏移，可回原 PDF 核对。</p>
+<p><strong>多轮投票：只对判官，不对检索</strong></p>
+<p>同一对文档跑两次，<code>主体</code> 项分别判 MODIFIED 与 NEW，<code>租赁</code> 项分别判 NEW 与 MODIFIED。 现在判官跑 3 次取众数；检索与文本性质分类各跑一次（不是波动来源，投票只会让调用数乘三）。 平票时按 <code>CONFLICT &gt; MODIFIED &gt; NEW &gt; IRRELEVANT</code> <strong>向"更需要人看"的方向倒</strong>，不把分歧藏起来。</p>
 <p><strong>公告模式（L5-B，已实现）</strong></p>
 <p>上市公司"签约公告 + 补充协议公告"是公开可得、体量最大的一类变更文本。 但它<strong>通篇是事实陈述</strong>，用"只留约定"的过滤器会把两侧都清空—— 实测 16 对公告跑 v2，准确率只有 <strong>2/16 (13%)</strong>，且错因高度一致：</p>
 <div class="tablewrap"><table>
