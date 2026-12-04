@@ -72,6 +72,17 @@ public final class LlmClient {
      * @param jsonMode 是否要求模型只输出 JSON（response_format=json_object）
      */
     public Reply chat(String system, String user, boolean jsonMode) throws IOException, InterruptedException {
+        // 失败的调用也要记账（token 记 0）：否则报告里的"合计调用"会比实际少，
+        // 让人误以为很省。成本归因必须把失败计进去，那才是真实开销。
+        try {
+            return chat0(system, user, jsonMode);
+        } catch (IOException | InterruptedException | RuntimeException e) {
+            com.enoch.docproof.trace.Trace.record(0, 0);
+            throw e;
+        }
+    }
+
+    private Reply chat0(String system, String user, boolean jsonMode) throws IOException, InterruptedException {
         StringBuilder body = new StringBuilder(1024);
         body.append("{\"model\":").append(q(model)).append(",\"temperature\":0,\"max_tokens\":").append(maxTokens).append(",");
         if (jsonMode) {
@@ -114,7 +125,10 @@ public final class LlmClient {
             throw new IOException("模型返回空 content（finish_reason=" + finish
                     + "，可能是 max_tokens 不足）：" + truncate(raw, 200));
         }
-        return new Reply(content, Json.integer(raw, "total_tokens", 0), ms);
+        int tokens = Json.integer(raw, "total_tokens", 0);
+        // 记账：由调用方用 Trace.stage(...) 打标，这里只负责归集
+        com.enoch.docproof.trace.Trace.record(tokens, ms);
+        return new Reply(content, tokens, ms);
     }
 
     private static String q(String s) {

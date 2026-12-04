@@ -49,7 +49,11 @@ public final class PairReportBuilder {
         html.append("主合同 <code>").append(Html.esc(mainDoc)).append("</code>");
         html.append(" &nbsp;·&nbsp; 补充协议 <code>").append(Html.esc(suppDoc)).append("</code>");
         html.append(" &nbsp;·&nbsp; 耗时 ").append(elapsedMs / 1000.0).append(" 秒");
-        html.append(" &nbsp;·&nbsp; 模型调用 ").append(llmCalls).append(" 次</div>\n");
+        // 用 Trace 的实际调用数，而不是调用方估算的计数：
+        // 估算按"每主题 2 次分类"算，但分类是批量的，实际可能只有 1 次，
+        // 两个数字对不上会让成本表失去可信度。
+        html.append(" &nbsp;·&nbsp; 模型调用 ")
+                .append(com.enoch.docproof.trace.Trace.totalCalls()).append(" 次</div>\n");
 
         html.append("<div class=\"cards\">\n");
         card(html, String.valueOf(conflict), "矛盾（需处理）");
@@ -61,6 +65,7 @@ public final class PairReportBuilder {
         html.append("<h2>逐主题结论</h2>\n");
         appendTable(html, results);
         appendInvestigations(html, results);
+        appendCost(html);
 
         html.append(Html.tail("生成于 ClauseProof。"
                 + "<b>变更（MODIFIED）不等于问题</b>：补充协议本来就是用来改条款的，"
@@ -113,6 +118,31 @@ public final class PairReportBuilder {
             }
             html.append("</details>\n");
         }
+    }
+
+    /**
+     * 成本归因：每个阶段各花了几次调用、多少 token。
+     * <p>报告里只写"共 21 次调用"没有意义——用户要知道是判定贵还是调查贵，
+     * 才知道该砍哪一块。没有归因，调优只能靠猜。
+     */
+    private static void appendCost(StringBuilder html) {
+        var spans = com.enoch.docproof.trace.Trace.spans();
+        if (spans.isEmpty()) {
+            return;
+        }
+        html.append("<h2>成本归因</h2>\n<table><tr><th>阶段</th><th>调用</th>"
+                + "<th>tokens</th><th>耗时(秒)</th></tr>\n");
+        for (var s : spans) {
+            html.append("<tr><td>").append(Html.esc(s.name())).append("</td><td>")
+                    .append(s.calls()).append("</td><td>").append(s.tokens())
+                    .append("</td><td>").append(String.format("%.1f", s.ms() / 1000.0))
+                    .append("</td></tr>\n");
+        }
+        html.append("<tr><td><b>合计</b></td><td><b>")
+                .append(com.enoch.docproof.trace.Trace.totalCalls()).append("</b></td><td><b>")
+                .append(com.enoch.docproof.trace.Trace.totalTokens()).append("</b></td><td><b>")
+                .append(String.format("%.1f", com.enoch.docproof.trace.Trace.totalMs() / 1000.0))
+                .append("</b></td></tr>\n</table>\n");
     }
 
     private static void appendTable(StringBuilder html, List<TopicResult> results) {
@@ -200,10 +230,13 @@ public final class PairReportBuilder {
             if (ph.bothEmpty()) {
                 continue;
             }
+            // 打标必须在调用之前：否则分类的开销会被算到上一个主题的判官头上
+            com.enoch.docproof.trace.Trace.stage("classify:" + topic);
             List<Hit> mainClauses = keep(clauseType, ph.a());
             List<Hit> suppClauses = keep(clauseType, ph.b());
             calls[0] += 2;
 
+            com.enoch.docproof.trace.Trace.stage("judge:" + topic);
             List<ChangeJudge.Judgement> js = new ArrayList<>();
             for (int i = 0; i < rounds; i++) {
                 js.add(judge.judge(topic, mainClauses, suppClauses));
@@ -222,12 +255,15 @@ public final class PairReportBuilder {
             java.util.List<com.enoch.docproof.investigate.InvestigationAgent.Step> steps = java.util.List.of();
             if (agent != null) {
                 int total = mainClauses.size() + suppClauses.size();
-                if (total <= 2) {
+                // 只有"确实改了东西"才值得查依赖：NEW 表示主合同没有该约定，谈不上残留。
+                boolean changeLike = winner == ChangeJudge.Verdict.MODIFIED;
+                if (changeLike && total <= 2) {
                     trigger = "两侧证据合计仅 " + total + " 条，判官可能看不全";
                 } else if (winner == ChangeJudge.Verdict.IRRELEVANT && !ph.a().isEmpty() && !ph.b().isEmpty()) {
                     trigger = "判为无关，但两侧都有命中，可能判错";
                 }
                 if (trigger != null) {
+                    com.enoch.docproof.trace.Trace.stage("agent:" + topic);
                     var r = agent.investigate(topic, mainClauses, suppClauses, 5);
                     agentAnswer = r.answer();
                     steps = r.steps();
