@@ -3226,6 +3226,31 @@ holdout   : 12 条，冻结中（只在阶段验收跑）
 <tr><td>配对</td><td><code>PairReportMain</code></td><td>变更审查：矛盾 / 变更 / 新增 / 无关</td></tr>
 </tbody></table></div>
 <p>两份都是<strong>自包含 HTML</strong>（内联 CSS，无外部依赖），可直接发人。 每条结论都带页码与字符偏移，可回原 PDF 核对。</p>
+<p><strong>调查循环（自由度②，已实现）</strong></p>
+<p>单次判定只能看到"被改的那一条"。<strong>残留风险</strong>（改了 A，依赖 A 的 B 是否失效） 必须先知道 B 在哪，而 B 在哪取决于 A 改成了什么——这是<strong>有依赖的多步</strong>，不是一次性分类。</p>
+<p><code>investigate/InvestigationAgent</code>：</p>
+<div class="tablewrap"><table>
+<thead><tr><th>约束</th><th>值</th></tr></thead>
+<tbody>
+<tr><td>每步动作</td><td>只有两种：<code>search</code>（检索）或 <code>done</code>（给结论）</td></tr>
+<tr><td>步数</td><td>硬上限 5，超了强制结束</td></tr>
+<tr><td>痕迹</td><td>每步的 thought / query / observation <strong>全量记录</strong>，报告可整段回放</td></tr>
+</tbody></table></div>
+<p><strong>pair-05「租赁」实跑（5 步 / 5 次调用）</strong></p>
+<div class="codewrap"><span class="lang">text</span><pre><code>第1步 查「租赁费用」@main → p3 "租赁费用与…分公司年销售额挂钩"
+第2步 查「销售额」@main   → 同一条
+第3步 查「整体租赁」@main → p3 "整体租赁给公司运营"
+第4步 查「销售额」@supp   → 无命中   ← 关键：补充协议里根本没提
+第5步 done</code></pre></div>
+<p>结论给出 3 条残留风险，其中第 2 条（租金计算方式未调整）与我们<strong>手工审查</strong>的结论一致， 另外两条（整体租赁安排、供应电线电缆的联动）是单次判定没有的。</p>
+<p><strong>代价与风险</strong></p>
+<div class="tablewrap"><table>
+<thead><tr><th>项</th><th>单次判定</th><th>调查循环</th></tr></thead>
+<tbody>
+<tr><td>调用</td><td>1 次/主题</td><td><strong>5 次/主题</strong></td></tr>
+<tr><td>结论</td><td>1 条 risk</td><td>3 条（<strong>有过报倾向</strong>）</td></tr>
+</tbody></table></div>
+<p><strong>过报是这类 agent 的主要风险</strong>：多查一步总能找到"相关但没被提到"的条款， 但"没提到"不等于"需要改"。所以报告里必须把结论标注为"建议复核"，不是缺陷。</p>
 <p><strong>多轮投票：只对判官，不对检索</strong></p>
 <p>同一对文档跑两次，<code>主体</code> 项分别判 MODIFIED 与 NEW，<code>租赁</code> 项分别判 NEW 与 MODIFIED。 现在判官跑 3 次取众数；检索与文本性质分类各跑一次（不是波动来源，投票只会让调用数乘三）。 平票时按 <code>CONFLICT &gt; MODIFIED &gt; NEW &gt; IRRELEVANT</code> <strong>向"更需要人看"的方向倒</strong>，不把分歧藏起来。</p>
 <p><strong>公告模式（L5-B，已实现）</strong></p>
