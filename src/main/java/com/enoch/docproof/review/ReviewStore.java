@@ -31,7 +31,7 @@ public final class ReviewStore {
      * @param reason   驳回理由（接受时可为空）
      */
     public record Record(String doc, String item, String verdict, String decision,
-                         String reason, String at) {
+                         String reason, String truth, String at) {
     }
 
     private final Path file;
@@ -44,7 +44,8 @@ public final class ReviewStore {
         Files.createDirectories(file.getParent());
         String line = "{\"doc\":\"" + esc(r.doc()) + "\",\"item\":\"" + esc(r.item())
                 + "\",\"verdict\":\"" + esc(r.verdict()) + "\",\"decision\":\"" + esc(r.decision())
-                + "\",\"reason\":\"" + esc(r.reason()) + "\",\"at\":\"" + esc(r.at()) + "\"}\n";
+                + "\",\"reason\":\"" + esc(r.reason()) + "\",\"truth\":\"" + esc(r.truth())
+                + "\",\"at\":\"" + esc(r.at()) + "\"}\n";
         Files.writeString(file, line, StandardCharsets.UTF_8,
                 StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
@@ -59,7 +60,8 @@ public final class ReviewStore {
                 continue;
             }
             out.add(new Record(field(line, "doc"), field(line, "item"), field(line, "verdict"),
-                    field(line, "decision"), field(line, "reason"), field(line, "at")));
+                    field(line, "decision"), field(line, "reason"), field(line, "truth"),
+                    field(line, "at")));
         }
         return out;
     }
