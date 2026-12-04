@@ -123,12 +123,13 @@ public final class ReviewServerMain {
                 </style>
                 <script>
                 const DOC = "__DOC__";
-                function post(item, verdict, decision, reason){
+                function post(item, verdict, decision, reason, truth){
                   return fetch('/review', {
                     method:'POST',
                     headers:{'Content-Type':'application/x-www-form-urlencoded'},
                     body: new URLSearchParams({doc:DOC, item:item, verdict:verdict,
-                                               decision:decision, reason:reason||''})
+                                               decision:decision, reason:reason||'',
+                                               truth:truth||''})
                   });
                 }
                 document.querySelectorAll('table').forEach(table=>{
@@ -147,10 +148,25 @@ public final class ReviewServerMain {
                         cell.innerHTML='<span class="done">已接受</span>'; }); };
                     const no = document.createElement('button');
                     no.textContent='驳回'; no.className='no';
-                    no.onclick=()=>{ const r = prompt('驳回理由（会回流成标注）');
-                      if (r === null || r.trim()==='') return;
-                      post(item, verdict,'REJECT',r).then(()=>{
-                        cell.innerHTML='<span class="done">已驳回</span>'; }); };
+                    // 驳回时必须选"真值"：光有"报告错了"没法当标注，还得知道正确的是什么
+                    no.onclick=()=>{
+                      cell.innerHTML='';
+                      const sel = document.createElement('select');
+                      [['MISSING','缺失'],['SUSPECT','疑似缺失'],['PRESENT','已约定']].forEach(([v,t])=>{
+                        const o=document.createElement('option'); o.value=v; o.textContent=t; sel.appendChild(o);
+                      });
+                      const inp = document.createElement('input');
+                      inp.placeholder='理由（回流成标注的备注）';
+                      inp.style.cssText='width:180px;margin:0 6px';
+                      const okBtn = document.createElement('button');
+                      okBtn.textContent='确定'; okBtn.className='ok';
+                      okBtn.onclick=()=>{
+                        if(!inp.value.trim()){ inp.focus(); return; }
+                        post(item, verdict,'REJECT',inp.value,sel.value).then(()=>{
+                          cell.innerHTML='<span class="done">已改判为 '+sel.options[sel.selectedIndex].text+'</span>'; });
+                      };
+                      cell.appendChild(sel); cell.appendChild(inp); cell.appendChild(okBtn);
+                    };
                     cell.appendChild(ok); cell.appendChild(no);
                     tr.appendChild(cell);
                   });
@@ -169,11 +185,12 @@ public final class ReviewServerMain {
         String verdict = form.getOrDefault("verdict", "");
         String decision = form.getOrDefault("decision", "");
         String reason = form.getOrDefault("reason", "");
+        String truth = form.getOrDefault("truth", "");
         if (doc.isBlank() || item.isBlank() || decision.isBlank()) {
             respond(ex, 400, "application/json", "{\"error\":\"missing fields\"}");
             return;
         }
-        store.append(new ReviewStore.Record(doc, item, verdict, decision, reason, ReviewStore.now()));
+        store.append(new ReviewStore.Record(doc, item, verdict, decision, reason, truth, ReviewStore.now()));
         respond(ex, 200, "application/json", "{\"ok\":true}");
     }
 

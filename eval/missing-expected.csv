@@ -5,7 +5,7 @@ frame-01.pdf,penalty,MISSING,关键词 0 命中
 frame-01.pdf,acceptance,PRESENT,验收标准明确指向"采购需求的约定"（具体文件）
 frame-01.pdf,dispute,SUSPECT,只说"按民法典申请仲裁/诉讼"，无机构无管辖
 gov-01.pdf,payment,PRESENT,"先服务后付款，次月30日内支付上季度服务费"，有方式与时限
-gov-01.pdf,warranty,MISSING,关键词 0 命中
+gov-01.pdf,warranty,MISSING,"复核回流：接受原判｜原注：关键词 0 命中"
 gov-01.pdf,penalty,PRESENT,3.2条明确以履约保证金作为违约金，触发情形（2.1.6/2.1.7终止）与支付方式清楚
 gov-01.pdf,acceptance,SUSPECT,"验收系指…依据国家有关规定"，纯定义，无标准/主体/程序
 gov-01.pdf,dispute,SUSPECT,"提请仲裁（ ）""诉讼（ ）"两个空选项
