@@ -52,8 +52,13 @@ public final class InvestigationAgent {
                {"thought":"我查够了","action":"done","answer":"用 1-3 条说明残留风险，每条都要带页码，例如：主合同p3约定租金与分公司销售额挂钩，补充协议只改了租赁主体，未说明租金计算方式是否沿用"}
 
             规则：
+            - **至少先做一次 search 才能 done**：不许只看着上面给的证据直接下结论
+            - 第一次 search 应该查"主合同里依赖这个变化的其他条款"，
+              例如租金怎么算、期限怎么定、联动条件是什么
             - 最多 __MAX__ 轮，超过会被强制结束
-            - 每轮只查一件事，检索词要具体（如"租金"、"销售额"、"违约"），不要泛泛查"合同"
+            - **检索是"同一句话里同时包含所有词"**：写"租金 销售额"会要求两个词出现在同一句，
+              通常查不到。所以**一次只写一个词或一个短语**，如"租金"、"销售额"、"整体租赁"
+            - 每轮只查一件事，不要泛泛查"合同"
             - 如果确实找不到残留风险，就尽早 done，answer 写"未发现依赖条款"
             - answer 里提到的页码必须来自上面看到的内容
             """;
@@ -120,6 +125,17 @@ public final class InvestigationAgent {
 
             if ("done".equalsIgnoreCase(action.trim())) {
                 String answer = Json.string(content, "answer");
+                // 一步都没查就给结论 → 退回，要求先检索。
+                // 实测模型会直接从给定的两侧证据作答，那等于把 agent 退化成一次性判定。
+                boolean searched = steps.stream().anyMatch(s -> "search".equals(s.action()));
+                if (!searched && i < maxSteps - 1) {
+                    steps.add(new Step(i + 1, thought, "rejected_done", "", "",
+                            "未做任何检索就下结论，已退回"));
+                    transcript.append("轮").append(i + 1)
+                            .append("：你还没有做任何检索就给了结论，已退回。")
+                            .append("请先 search 一次（例如查主合同里依赖这个变化的其他条款）。\n");
+                    continue;
+                }
                 steps.add(new Step(i + 1, thought, "done", "", "", ""));
                 return new Result(answer == null ? "" : answer, steps, calls, false);
             }
