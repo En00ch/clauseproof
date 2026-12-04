@@ -127,6 +127,7 @@ public final class MissingInvestigator {
                         List.of(), "关键词 0 命中", ""));
                 continue;
             }
+            com.enoch.docproof.trace.Trace.stage("missing:" + item.item());
             out.add(vote(item, hits));
         }
         return out;
