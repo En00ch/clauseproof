@@ -28,7 +28,8 @@ public final class PairReportBuilder {
                               int mainIdx, int suppIdx,
                               String reason, String risk, String caveat,
                               String votes, boolean unanimous,
-                              String agentAnswer, java.util.List<com.enoch.docproof.investigate.InvestigationAgent.Step> agentSteps) {
+                              String agentAnswer, java.util.List<com.enoch.docproof.investigate.InvestigationAgent.Step> agentSteps,
+                              String agentTrigger) {
     }
 
     private PairReportBuilder() {
@@ -213,17 +214,29 @@ public final class PairReportBuilder {
                     .filter(j -> j.verdict() == winner).findFirst().orElse(js.get(0));
             int agree = (int) js.stream().filter(j -> j.verdict() == winner).count();
 
+            // 触发式调查：只在"证据不足"时补查。
+            // 实测：证据充足时（3 条/侧）判官已能给出关键风险，agent 只会重复 + 加推测；
+            // 证据不足时（0–1 条/侧）判官会判错或判空，agent 能把依赖条款搜回来。
             String agentAnswer = null;
+            String trigger = null;
             java.util.List<com.enoch.docproof.investigate.InvestigationAgent.Step> steps = java.util.List.of();
-            if (agent != null && winner == ChangeJudge.Verdict.MODIFIED) {
-                var r = agent.investigate(topic, mainClauses, suppClauses, 5);
-                agentAnswer = r.answer();
-                steps = r.steps();
-                calls[0] += r.llmCalls();
+            if (agent != null) {
+                int total = mainClauses.size() + suppClauses.size();
+                if (total <= 2) {
+                    trigger = "两侧证据合计仅 " + total + " 条，判官可能看不全";
+                } else if (winner == ChangeJudge.Verdict.IRRELEVANT && !ph.a().isEmpty() && !ph.b().isEmpty()) {
+                    trigger = "判为无关，但两侧都有命中，可能判错";
+                }
+                if (trigger != null) {
+                    var r = agent.investigate(topic, mainClauses, suppClauses, 5);
+                    agentAnswer = r.answer();
+                    steps = r.steps();
+                    calls[0] += r.llmCalls();
+                }
             }
             out.add(new TopicResult(topic, winner, mainClauses, suppClauses,
                     picked.mainIdx(), picked.suppIdx(), picked.reason(), picked.risk(), picked.caveat(),
-                    agree + "/" + rounds, agree == rounds, agentAnswer, steps));
+                    agree + "/" + rounds, agree == rounds, agentAnswer, steps, trigger));
         }
         return out;
     }

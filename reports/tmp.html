@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>合同变更审查报告</title>
+<style>
+:root{--ink:#1a1a1a;--muted:#6b7280;--line:#e5e7eb;--bg:#fafafa;
+      --red:#b91c1c;--amber:#b45309;--green:#15803d;--blue:#1d4ed8;}
+*{box-sizing:border-box}
+body{margin:0;padding:32px;font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+     color:var(--ink);background:var(--bg)}
+.wrap{max-width:1000px;margin:0 auto;background:#fff;padding:40px 44px;
+      border:1px solid var(--line);border-radius:10px}
+h1{font-size:24px;margin:0 0 6px}
+h2{font-size:18px;margin:34px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.meta{color:var(--muted);font-size:13px}
+.cards{display:flex;gap:14px;margin:22px 0 6px;flex-wrap:wrap}
+.card{flex:1 1 150px;border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.card b{display:block;font-size:26px;line-height:1.2}
+.card span{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
+td:first-child{white-space:nowrap;width:1%}
+code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12.5px}
+.q{color:#374151;font-size:12.5px}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;
+     border:1px solid currentColor;white-space:nowrap}
+.miss{color:var(--red)} .suspect{color:var(--amber)} .ok{color:var(--green)}
+.kind{color:var(--blue)} .conflict{color:var(--red);font-weight:600}
+.note{color:var(--muted);font-size:12.5px;margin-top:8px}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);
+       color:var(--muted);font-size:12px}
+</style></head><body><div class="wrap">
+<h1>合同变更审查报告</h1>
+<div class="meta">主合同 <code>pair-08-main.pdf</code> &nbsp;·&nbsp; 补充协议 <code>pair-08-supp.pdf</code> &nbsp;·&nbsp; 耗时 30.623 秒 &nbsp;·&nbsp; 模型调用 10 次</div>
+<div class="cards">
+<div class="card"><b>0</b><span>矛盾（需处理）</span></div>
+<div class="card"><b>1</b><span>变更</span></div>
+<div class="card"><b>0</b><span>新增</span></div>
+<div class="card"><b>0</b><span>无关（已排除）</span></div>
+</div>
+<h2>逐主题结论</h2>
+<table><tr><th>主题</th><th>结论</th><th>主合同</th><th>补充协议</th><th>说明 / 风险</th></tr>
+<tr><td>金额</td><td><span class="tag kind">变更</span><div class="q">3/3</div></td><td>p4 本合同的结算金额以工程实际发生量为准，存在最终结算金额 与合同金额不一致的风险</td><td>p2 （一）因工程量调整，双方同意将原合同总包金额调整为：伍亿 陆仟陆佰柒拾贰万零陆佰元整（人民币 56,672.06 万元）(具体以实 际发生金额为准)</td><td>补充协议用“调整”字样明确将原合同总包金额变更为56,672.06万元，属于对金额条款的正式修订。<div class="q">⚠ 残留风险：主合同仅提示结算金额与合同金额可能不一致，但未约定金额调整与结算的具体机制（如变更计价、支付节点、限额控制）；补充协议虽调整了总包金额，却仍保留“以实际发生金额为准”，两处口径叠加可能使结算上限与支付控制缺少明确规则。</div></td></tr>
+</table>
+<h2>残留风险（调查循环）</h2>
+<div class="note">以下结论由多步检索得出，属于<b>建议复核</b>，不等同于合同缺陷。展开可见每步检索了什么、看到了什么。</div>
+<div style="margin:14px 0 6px"><b>金额</b> <span class="tag suspect">建议复核</span></div>
+<div class="q">主合同p4约定结算金额以工程实际发生量为准，存在最终结算金额与合同金额不一致的风险；补充协议p2虽将原合同总包金额调整为56,</div>
+<div class="q">6</div>
+<div class="q">7</div>
+<div class="q">2.06万元，但仍注明“具体以实际发生金额为准”，未说明该调整金额是暂定金额、上限还是最终结算依据，结算口径依赖条款未同步明确。</div>
+<details><summary class="note">依据链（5 步）</summary>
+<div class="q">第1步 [search] 想法：补充协议只调整了总包金额，但主合同中可能还有其他以合同金额为计算基数的条款（如质保金、违约金、付款节点等），需要检索确认。；查「质保金」@main → （无命中）</div>
+<div class="q">第2步 [search] 想法：金额调整后，主合同中的付款条款通常依赖合同金额/结算金额，需要查主合同是否约定付款节点、付款比例或付款基数，而补充协议只调整总包金额，未说明付款条款是否联动。；查「付款」@main → （无命中）</div>
+<div class="q">第3步 [search] 想法：金额调整后，需确认主合同中以合同金额为计算基数的结算条款是否仍沿用原约定；查「结算」@main → [pair-08-main.pdf p4] 本合同的结算金额以工程实际发生量为准，存在最终结算金额 与合同金额不一致的风险 /</div>
+<div class="q">第4步 [search] 想法：补充协议只调整了总包金额，还需确认主合同中以合同金额为基数的其他条款是否沿用或需同步调整；查「合同金额」@main → [pair-08-main.pdf p1] 二、项目进展情况  中油化工通过招标的方式确定新疆兴吉胜建筑安装工程有限公 司（以下简称“兴吉胜建筑”）为新疆中油化工集团有限公司智能仓 储（PC）项目（以下简称“本项目”）承包方，2024年 12月 10日， 中油化工与兴吉胜建筑签订了《… / [pair-08-main.…</div>
+<div class="q">第5步 [done] 想法：已用满前四轮检索，主合同中仅发现结算金额与实际发生量挂钩的依赖条款，补充协议未明确调整后金额与最终结算的关系；</div>
+</details>
+<footer>生成于 ClauseProof。<b>变更（MODIFIED）不等于问题</b>：补充协议本来就是用来改条款的，风险在于改了之后主合同里依赖它的条款有没有跟着改。<br>「矛盾（CONFLICT）」指两份文档说法不一致、且补充协议<b>没有</b>声明修订。每条结论都附两侧原文与页码偏移，可回原 PDF 核对。</footer>
+</div></body></html>
