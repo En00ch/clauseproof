@@ -97,27 +97,75 @@ fields:
 # field 为空 → 靠 keywords 检索
 # ---------------------------------------------------------------
 missingCheck:
+  # tier 决定"查不到时怎么报"，这是控制 schema 膨胀的闸门：
+  #   core    —— 必查项。查不到就在报告里写"缺失"（强断言），总数控制在 6~8 项。
+  #   observe —— 观察项。只写进"可补充项"，不写"缺失"。
+  #              用来吸收"有则更好、没有也不算缺陷"的条款，避免把噪声当问题。
+  # 准入门槛不是"文档里有没有这个标题"，而是"缺了会不会让合同不可执行、
+  # 或让一方承担本该对方承担的风险"。
+  - item: subject
+    label: 合同标的
+    field: null
+    tier: core
+    keywords: ["标的", "服务内容", "货物名称", "采购标的", "品名", "规格型号", "服务范围"]
+
   - item: payment
     label: 付款条件
     field: payment
+    tier: core
     keywords: ["付款", "支付", "结算"]
+
+  - item: effect
+    label: 合同生效
+    field: null
+    tier: core
+    keywords: ["生效", "签字盖章", "签订之日起", "本协议自"]
 
   - item: warranty
     label: 质保
     field: null
+    tier: core
     keywords: ["质保", "保修", "质量保证", "保质期"]
 
   - item: penalty
     label: 违约金
     field: penalty
+    tier: core
     keywords: ["违约金", "违约赔偿"]
 
   - item: acceptance
     label: 验收
     field: null
+    tier: core
     keywords: ["验收", "检验", "交付标准"]
 
   - item: dispute
     label: 争议解决
     field: null
+    tier: core
     keywords: ["仲裁", "法院", "诉讼", "争议解决", "管辖", "纠纷"]
+
+  # ---- 观察项：查不到不报"缺失"，只进"可补充项" ----
+  - item: confidentiality
+    label: 保密义务
+    field: null
+    tier: observe
+    keywords: ["保密", "商业秘密"]
+
+  - item: forceMajeure
+    label: 不可抗力
+    field: null
+    tier: observe
+    keywords: ["不可抗力"]
+
+  - item: amendment
+    label: 合同变更
+    field: null
+    tier: observe
+    keywords: ["合同变更", "变更协议"]
+
+  - item: subcontract
+    label: 分包与转让
+    field: null
+    tier: observe
+    keywords: ["分包", "转包", "转让合同"]

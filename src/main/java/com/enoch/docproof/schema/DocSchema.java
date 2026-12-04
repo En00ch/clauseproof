@@ -37,11 +37,24 @@ public record DocSchema(
     }
 
     /** 只要确认"有没有"的清单项 */
+    /**
+     * 清单项。
+     *
+     * @param tier 分层，决定"查不到时怎么报"：
+     *             {@code core} 写"缺失"，{@code observe} 只进"可补充项"。
+     *             缺省视为 core（老配置不写 tier 也能跑）。
+     */
     public record ChecklistItem(String item, String label, String field,
-                                List<String> keywords) {
+                                List<String> keywords, String tier) {
+
         /** 有对应字段 → 缺失判定看字段状态；否则靠关键词 */
         public boolean hasField() {
             return field != null && !field.isBlank();
+        }
+
+        /** 必查项：查不到要在报告里写"缺失" */
+        public boolean core() {
+            return tier == null || tier.isBlank() || "core".equalsIgnoreCase(tier);
         }
     }
 

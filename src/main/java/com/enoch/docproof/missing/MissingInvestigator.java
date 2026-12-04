@@ -116,6 +116,11 @@ public final class MissingInvestigator {
     public List<Finding> check(DocSchema schema, DocSearcher searcher, String docName) {
         List<Finding> out = new ArrayList<>();
         for (DocSchema.ChecklistItem item : schema.missingCheck()) {
+            // 观察项不在这里判：查不到不构成"缺失"，只在报告末尾作为"可补充项"提示。
+            // 这是控制 schema 膨胀的闸门——吸收信息但不制造噪声。
+            if (!item.core()) {
+                continue;
+            }
             List<Hit> hits = collect(searcher, docName, item.keywords());
             if (hits.isEmpty()) {
                 out.add(new Finding(item.item(), item.label(), Status.MISSING,

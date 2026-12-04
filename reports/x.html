@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>合同问题检查报告</title>
+<style>
+  :root{--ink:#1a1a1a;--muted:#6b7280;--line:#e5e7eb;--bg:#fafafa;
+        --red:#b91c1c;--amber:#b45309;--green:#15803d;--blue:#1d4ed8;}
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px;font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+       color:var(--ink);background:var(--bg)}
+  .wrap{max-width:960px;margin:0 auto;background:#fff;padding:40px 44px;
+        border:1px solid var(--line);border-radius:10px}
+  h1{font-size:24px;margin:0 0 6px}
+  h2{font-size:18px;margin:34px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+  .meta{color:var(--muted);font-size:13px}
+  .cards{display:flex;gap:14px;margin:22px 0 6px;flex-wrap:wrap}
+  .card{flex:1 1 150px;border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .card b{display:block;font-size:26px;line-height:1.2}
+  .card span{color:var(--muted);font-size:12px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
+  code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12.5px}
+  .q{color:#374151;font-size:12.5px}
+  .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;
+       border:1px solid currentColor;white-space:nowrap}
+  td:first-child{white-space:nowrap;width:1%}
+  .miss{color:var(--red)} .suspect{color:var(--amber)} .ok{color:var(--green)}
+  .kind{color:var(--blue)}
+  .note{color:var(--muted);font-size:12.5px;margin-top:8px}
+  footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:12px}
+</style></head><body><div class="wrap">
+<h1>合同问题检查报告</h1>
+<div class="meta">gov-01.pdf &nbsp;·&nbsp; 9 页 &nbsp;·&nbsp; 类型 <code>CONTRACT</code> &nbsp;·&nbsp; 耗时 46.277 秒 &nbsp;·&nbsp; 模型调用 5 次</div>
+<div class="cards">
+<div class="card"><b>3</b><span>字段值</span></div>
+<div class="card"><b>1</b><span>缺失项</span></div>
+<div class="card"><b>3</b><span>疑似缺失</span></div>
+<div class="card"><b>0</b><span>越界</span></div>
+</div>
+<h2>缺失检查</h2>
+<table><tr><th>清单项</th><th>结论</th><th>依据 / 原文</th></tr>
+<tr><td>付款条件</td><td><span class="tag suspect">疑似缺失</span></td><td>模型调用失败，未能判断（理由含原文未出现的数字 9000元，已作废） <span class="note">(0/0)</span><div class="q">p4 [338,363] 支付时间：先服务后付款，次月30日内支付上季度服务费</div><div class="q">p2 [435,477]  “合同价格”系指根据合同规定，在乙方全面正确地履行合同义务时，甲方应支付给乙方的款项</div><div class="q">p4 [0,336] 明细 采购需求:安保服务 物业地点:丽江市经 1 济作物工作站 36000.00 物业面积:1400平米 服务开始时间:2026- 01-01 服务结束时间:2026- 12-31 / 所需物业经理要 求:null - - - - 所需保洁…</div><div class="q">p4 [368,390] 支付方式（一次性付清/分多次支付）：按季度支付</div><div class="q">p4 [395,403] 支付比例： 25%</div><div class="q">p4 [409,430] 支付金额： 每季度支付9000.00元  5</div><div class="q">p4 [432,438] 分四次支付完毕</div><div class="q">p5 [1589,1632]  禁止事项 12.1 乙方不得以任何理由向甲方工作人员支付费用或赠送实物，违者将终止合同</div><div class="q">p6 [779,859]  终止 2.1 提前终止 2.1.1 如果甲方在服务期内无理由终止合同，甲方须提前一个月向乙方发出书面通知终止承包，甲方支付给乙方月度承包服 务款二倍金额的赔偿金</div><div class="q">p6 [861,928]  2.1.2 因乙方在服务期内超过两次物业服务综合考评未达标，甲方可以单方面终止承包，且乙方须支付给甲方月度承包服务 款二倍金额的赔偿金</div></td></tr>
+<tr><td>质保</td><td><span class="tag miss">缺失</span></td><td>关键词 0 命中</td></tr>
+<tr><td>验收</td><td><span class="tag suspect">疑似缺失</span></td><td>仅以“依据国家有关规定”界定验收，未明确验收标准、程序或不合格处理，属空泛指引。 <span class="note">(3/3)</span><div class="q">p2 [626,656]  “验收”系指采购人依据国家有关规定接受合同所依据的程序和条件</div></td></tr>
+<tr><td>争议解决</td><td><span class="tag suspect">疑似缺失</span></td><td>仅有“提请仲裁/向人民法院提起诉讼”的空白勾选项，未指明仲裁机构或管辖法院，无实质约定内容。 <span class="note">(3/3)</span><div class="q">p8 [876,888] 提请仲裁（     ） 6</div><div class="q">p8 [890,905] 向人民法院提起诉讼（     ）</div></td></tr>
+<tr><td colspan="3" class="note">另有 1 项检查通过（原文已约定，未列出）</td></tr>
+</table>
+<h2>字段抽取</h2>
+<table><tr><th>字段</th><th>值</th><th>类型</th><th>状态</th><th>原文</th></tr>
+<tr><td><code>amount</code></td><td><b>36000.00</b></td><td><span class="kind">WRITTEN</span></td><td>OK</td><td class="q">p4 &nbsp;合同总价（元） 36000.00</td></tr>
+<tr><td><code>payment</code></td><td><b>0.25</b></td><td><span class="kind">WRITTEN</span></td><td>OK</td><td class="q">p4 &nbsp;第八条 款项支付 1.支付时间：先服务后付款，次月30日内支付上季度服务费。 2.支付方式（一次性付清/分多次支付）：按季度支付。 3.支付比例： 25%。  4.支付金额： 每季度支付9000.00元  5.分四次支付…</td></tr>
+<tr><td><code>term</code></td><td><b>2026-01-01至2026-12-31</b></td><td><span class="kind">DERIVED</span></td><td>OK</td><td class="q">p3 &nbsp;自20 26 年 01 月 01 日至20 26 年 12 月 31 日。</td></tr>
+</table>
+<div class="note"><code>WRITTEN</code> = 原文写出的数值，可逐字核对；<code>DERIVED</code> = 从原文推断（如「余款」推 70%），不进入越界判定。</div>
+<h2>越界检查</h2>
+<div class="note">未发现越界。规则：2 条（penalty <= 0.3；payment == 1）。</div>
+<footer>生成于 ClauseProof。报告中的每条结论都附原文片段与页码偏移，可直接回原 PDF 核对。<br>「疑似缺失」指原文提到该事项但未给出可执行内容（标准/主体/程序/后果）。</footer>
+</div></body></html>
