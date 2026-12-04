@@ -27,7 +27,8 @@ public final class PairReportBuilder {
                               List<Hit> main, List<Hit> supp,
                               int mainIdx, int suppIdx,
                               String reason, String risk, String caveat,
-                              String votes, boolean unanimous) {
+                              String votes, boolean unanimous,
+                              String agentAnswer, java.util.List<com.enoch.docproof.investigate.InvestigationAgent.Step> agentSteps) {
     }
 
     private PairReportBuilder() {
@@ -58,6 +59,7 @@ public final class PairReportBuilder {
 
         html.append("<h2>逐主题结论</h2>\n");
         appendTable(html, results);
+        appendInvestigations(html, results);
 
         html.append(Html.tail("生成于 ClauseProof。"
                 + "<b>变更（MODIFIED）不等于问题</b>：补充协议本来就是用来改条款的，"
@@ -65,6 +67,51 @@ public final class PairReportBuilder {
                 + "「矛盾（CONFLICT）」指两份文档说法不一致、且补充协议<b>没有</b>声明修订。"
                 + "每条结论都附两侧原文与页码偏移，可回原 PDF 核对。"));
         return html.toString();
+    }
+
+    /**
+     * 调查循环的结论单独成块：它是**多步推断**，与上面的"判定"不是一个证据等级。
+     * 措辞用"建议复核"而不是"缺陷"——多查一步总能找到"相关但没被提到"的条款，
+     * 但"没提到"不等于"需要改"。
+     */
+    private static void appendInvestigations(StringBuilder html, List<TopicResult> results) {
+        boolean any = results.stream().anyMatch(r -> r.agentAnswer() != null && !r.agentAnswer().isBlank());
+        if (!any) {
+            return;
+        }
+        html.append("<h2>残留风险（调查循环）</h2>\n")
+                .append("<div class=\"note\">以下结论由多步检索得出，属于<b>建议复核</b>，"
+                        + "不等同于合同缺陷。展开可见每步检索了什么、看到了什么。</div>\n");
+        for (TopicResult r : results) {
+            if (r.agentAnswer() == null || r.agentAnswer().isBlank()) {
+                continue;
+            }
+            html.append("<div style=\"margin:14px 0 6px\"><b>").append(Html.esc(r.topic()))
+                    .append("</b> <span class=\"tag suspect\">建议复核</span></div>\n");
+            // 模型常把多条结论写成一整段（"1.…2.…3.…"），拆成多行更好读
+            for (String line : r.agentAnswer().split("(?=\\d+[）).、])")) {
+                String t = line.strip();
+                if (!t.isEmpty()) {
+                    html.append("<div class=\"q\">").append(Html.esc(t)).append("</div>\n");
+                }
+            }
+            html.append("<details><summary class=\"note\">依据链（")
+                    .append(r.agentSteps().size()).append(" 步）</summary>\n");
+            for (var s : r.agentSteps()) {
+                html.append("<div class=\"q\">第").append(s.index()).append("步 [")
+                        .append(Html.esc(s.action())).append("] ");
+                if (s.thought() != null && !s.thought().isBlank()) {
+                    html.append("想法：").append(Html.esc(s.thought())).append("；");
+                }
+                if (s.query() != null && !s.query().isBlank()) {
+                    html.append("查「").append(Html.esc(s.query())).append("」@")
+                            .append(Html.esc(s.doc())).append(" → ")
+                            .append(Html.esc(Html.clip(s.observation(), 160)));
+                }
+                html.append("</div>\n");
+            }
+            html.append("</details>\n");
+        }
     }
 
     private static void appendTable(StringBuilder html, List<TopicResult> results) {
@@ -135,6 +182,16 @@ public final class PairReportBuilder {
     public static List<TopicResult> collect(DocSearcher searcher, ClauseType clauseType, ChangeJudge judge,
                                             String mainDoc, String suppDoc, List<String> topics,
                                             int runs, int[] calls) {
+        return collect(searcher, clauseType, judge, mainDoc, suppDoc, topics, runs, calls, null);
+    }
+
+    /**
+     * @param agent 调查器；非 null 时只对 MODIFIED 的主题跑多步调查（有代价：5 次调用/主题）
+     */
+    public static List<TopicResult> collect(DocSearcher searcher, ClauseType clauseType, ChangeJudge judge,
+                                            String mainDoc, String suppDoc, List<String> topics,
+                                            int runs, int[] calls,
+                                            com.enoch.docproof.investigate.InvestigationAgent agent) {
         List<TopicResult> out = new ArrayList<>();
         int rounds = Math.max(1, runs);
         for (String topic : topics) {
@@ -156,9 +213,17 @@ public final class PairReportBuilder {
                     .filter(j -> j.verdict() == winner).findFirst().orElse(js.get(0));
             int agree = (int) js.stream().filter(j -> j.verdict() == winner).count();
 
+            String agentAnswer = null;
+            java.util.List<com.enoch.docproof.investigate.InvestigationAgent.Step> steps = java.util.List.of();
+            if (agent != null && winner == ChangeJudge.Verdict.MODIFIED) {
+                var r = agent.investigate(topic, mainClauses, suppClauses, 5);
+                agentAnswer = r.answer();
+                steps = r.steps();
+                calls[0] += r.llmCalls();
+            }
             out.add(new TopicResult(topic, winner, mainClauses, suppClauses,
                     picked.mainIdx(), picked.suppIdx(), picked.reason(), picked.risk(), picked.caveat(),
-                    agree + "/" + rounds, agree == rounds));
+                    agree + "/" + rounds, agree == rounds, agentAnswer, steps));
         }
         return out;
     }
