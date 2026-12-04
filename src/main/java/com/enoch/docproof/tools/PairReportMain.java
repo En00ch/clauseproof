@@ -52,8 +52,14 @@ public final class PairReportMain {
 
         // 判官跑 3 次取众数：模型判断有运行间波动，单次结论不能直接交付
         int runs = 3;
+        // 调查循环默认关：每个变更主题要多花 5 次调用，用 -Ddocproof.agent=on 打开
+        boolean withAgent = "on".equalsIgnoreCase(System.getProperty("docproof.agent", "off"));
+        com.enoch.docproof.investigate.InvestigationAgent agent = withAgent
+                ? new com.enoch.docproof.investigate.InvestigationAgent(llm, searcher, mainDoc, suppDoc)
+                : null;
         List<PairReportBuilder.TopicResult> results = PairReportBuilder.collect(
-                searcher, new ClauseType(llm), new ChangeJudge(llm), mainDoc, suppDoc, topics, runs, calls);
+                searcher, new ClauseType(llm), new ChangeJudge(llm), mainDoc, suppDoc, topics,
+                runs, calls, agent);
 
         long elapsedMs = (System.nanoTime() - t0) / 1_000_000L;
         String html = PairReportBuilder.build(mainDoc, suppDoc, results, elapsedMs, calls[0]);
