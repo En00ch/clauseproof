@@ -64,6 +64,12 @@ public final class InvestigationAgent {
             """;
 
     private static final int MAX_OBSERVATION_CHARS = 600;
+    /**
+     * 调查记录的总长度上限。
+     * <p>实测 agent 会一路查到第 5 步，记录越滚越长，最后把 prompt 顶到 max_tokens 之外，
+     * 输出被截断（finish_reason=length）→ 整轮失败。保留"最近几步"就够它接着往下走。
+     */
+    private static final int MAX_TRANSCRIPT_CHARS = 2500;
 
     private final LlmClient llm;
     private final DocSearcher searcher;
@@ -105,8 +111,7 @@ public final class InvestigationAgent {
         StringBuilder transcript = new StringBuilder();
         int calls = 0;
         for (int i = 0; i < maxSteps; i++) {
-            String user = prompt + "\n【此前的调查记录】\n"
-                    + (transcript.length() == 0 ? "（无）" : transcript.toString());
+            String user = prompt + "\n【此前的调查记录】\n" + tail(transcript.toString());
             calls++;
             String content;
             try {
@@ -152,7 +157,7 @@ public final class InvestigationAgent {
         // 实测模型会一直查下去、把预算耗光（pair-05、pair-08 都是 5 步 0 结论），
         // 那样 agent 反而不如一次性判定——所以这里必须有兜底。
         calls++;
-        String user = prompt + "\n【调查记录】\n" + transcript
+        String user = prompt + "\n【调查记录】\n" + tail(transcript.toString())
                 + "\n步数已用尽。现在只输出一行 JSON："
                 + "{\"answer\":\"根据以上观察给出 1-3 条残留风险，每条带页码；没有就写未发现依赖条款\"}";
         try {
@@ -165,6 +170,15 @@ public final class InvestigationAgent {
             steps.add(new Step(steps.size() + 1, "强制总结失败", "error", "", "", e.getMessage()));
             return new Result("（步数用尽且总结失败）", steps, calls, true);
         }
+    }
+
+    /** 只保留最近一段记录，避免 prompt 无限增长 */
+    private static String tail(String s) {
+        if (s.isEmpty()) {
+            return "（无）";
+        }
+        return s.length() <= MAX_TRANSCRIPT_CHARS ? s
+                : "（更早的记录已省略）\n" + s.substring(s.length() - MAX_TRANSCRIPT_CHARS);
     }
 
     private String search(String query, String doc) {

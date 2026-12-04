@@ -31,6 +31,9 @@ public final class InvestigateMain {
         String pair = args[1];
         String topic = args[2];
         int maxSteps = args.length > 3 ? Integer.parseInt(args[3]) : 5;
+        // 初始证据条数：设成 1 就是人为制造"召回不足"，
+        // 用来验证"agent 是否能在判官看不到依赖条款时把它找回来"。
+        int evidenceLimit = args.length > 4 ? Integer.parseInt(args[4]) : 3;
 
         String mainDoc = pair + "-main.pdf";
         String suppDoc = pair + "-supp.pdf";
@@ -44,7 +47,7 @@ public final class InvestigateMain {
         DocSearcher searcher = DocSearcher.index(dir, List.of(mainDoc, suppDoc));
         LlmClient llm = LlmClient.fromConfig();
 
-        PairHits ph = searcher.searchPair(topic, mainDoc, suppDoc, 3);
+        PairHits ph = searcher.searchPair(topic, mainDoc, suppDoc, evidenceLimit);
         List<Hit> mainHits = keep(new ClauseType(llm), ph.a());
         List<Hit> suppHits = keep(new ClauseType(llm), ph.b());
 
@@ -53,6 +56,11 @@ public final class InvestigateMain {
 
         ChangeJudge.Judgement j = new ChangeJudge(llm).judge(topic, mainHits, suppHits);
         System.out.printf("判定: %s   %s%n", j.verdict(), j.reason());
+        if (j.risk() != null && !j.risk().isBlank()) {
+            System.out.printf("判官给的残留风险: %s%n", j.risk());
+        } else {
+            System.out.printf("判官给的残留风险: （无）%n");
+        }
 
         InvestigationAgent agent = new InvestigationAgent(llm, searcher, mainDoc, suppDoc);
         InvestigationAgent.Result r = agent.investigate(topic, mainHits, suppHits, maxSteps);
