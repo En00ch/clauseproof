@@ -722,6 +722,7 @@ B: 付款方式 = 一次性，  合同 p10 §8.3，「全部服务费用由甲�
 <tr><td><strong>W3</strong></td><td><strong>矛盾调查循环</strong> + <strong>歧义列举</strong></td><td>一条矛盾它走了几步？为什么选这个动作？</td></tr>
 <tr><td><strong>W4</strong></td><td>评测集 20 份 + 跑批 + <strong>复核闭环</strong> + 部署</td><td>召回多少？误报几条？驳回原因分布？</td></tr>
 </tbody></table></div>
+<blockquote><p><strong>W4 进度</strong>：复核闭环 ✅（<code>ReviewServerMain</code>：报告页可点接受/驳回，驳回强制填理由， 记录落 <code>reviews/reviews.jsonl</code>，<code>/stats</code> 看统计）；部署 🟡（本地 HTTP 服务，未上公网）； 评测集 🟡（L2/L3 有，L5/L6 缺）。</p></blockquote>
 <p><strong>W3 末加一个对比实验（半天，别省）</strong></p>
 <blockquote><p><strong>把 L5 调查关掉，同一批文档重跑一遍，比两个版本的报告差多少。</strong></p></blockquote>
 <div class="tablewrap"><table>
