@@ -74,7 +74,11 @@ public final class ReportBuilder {
                 .append(" &nbsp;·&nbsp; ").append(result.pages()).append(" 页")
                 .append(" &nbsp;·&nbsp; 类型 <code>").append(esc(result.docType())).append("</code>")
                 .append(" &nbsp;·&nbsp; 耗时 ").append(elapsedMs / 1000.0).append(" 秒")
-                .append(" &nbsp;·&nbsp; 模型调用 ").append(result.llmCalls()).append(" 次")
+                .append(" &nbsp;·&nbsp; 模型调用 ")
+                .append(com.enoch.docproof.trace.Trace.totalCalls() == 0
+                        ? String.valueOf(result.llmCalls())
+                        : String.valueOf(com.enoch.docproof.trace.Trace.totalCalls()))
+                .append(" 次")
                 .append("</div>\n");
 
         long missing = findings.stream().filter(f -> f.status() == MissingInvestigator.Status.MISSING).count();
@@ -90,6 +94,7 @@ public final class ReportBuilder {
         appendMissing(html, findings);
         appendFields(html, result);
         appendViolations(html, result);
+        html.append(CostTable.render());
 
         html.append("<footer>生成于 ClauseProof。报告中的每条结论都附原文片段与页码偏移，"
                 + "可直接回原 PDF 核对。<br>"

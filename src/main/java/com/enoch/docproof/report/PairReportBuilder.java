@@ -65,7 +65,7 @@ public final class PairReportBuilder {
         html.append("<h2>逐主题结论</h2>\n");
         appendTable(html, results);
         appendInvestigations(html, results);
-        appendCost(html);
+        html.append(CostTable.render());
 
         html.append(Html.tail("生成于 ClauseProof。"
                 + "<b>变更（MODIFIED）不等于问题</b>：补充协议本来就是用来改条款的，"
@@ -118,31 +118,6 @@ public final class PairReportBuilder {
             }
             html.append("</details>\n");
         }
-    }
-
-    /**
-     * 成本归因：每个阶段各花了几次调用、多少 token。
-     * <p>报告里只写"共 21 次调用"没有意义——用户要知道是判定贵还是调查贵，
-     * 才知道该砍哪一块。没有归因，调优只能靠猜。
-     */
-    private static void appendCost(StringBuilder html) {
-        var spans = com.enoch.docproof.trace.Trace.spans();
-        if (spans.isEmpty()) {
-            return;
-        }
-        html.append("<h2>成本归因</h2>\n<table><tr><th>阶段</th><th>调用</th>"
-                + "<th>tokens</th><th>耗时(秒)</th></tr>\n");
-        for (var s : spans) {
-            html.append("<tr><td>").append(Html.esc(s.name())).append("</td><td>")
-                    .append(s.calls()).append("</td><td>").append(s.tokens())
-                    .append("</td><td>").append(String.format("%.1f", s.ms() / 1000.0))
-                    .append("</td></tr>\n");
-        }
-        html.append("<tr><td><b>合计</b></td><td><b>")
-                .append(com.enoch.docproof.trace.Trace.totalCalls()).append("</b></td><td><b>")
-                .append(com.enoch.docproof.trace.Trace.totalTokens()).append("</b></td><td><b>")
-                .append(String.format("%.1f", com.enoch.docproof.trace.Trace.totalMs() / 1000.0))
-                .append("</b></td></tr>\n</table>\n");
     }
 
     private static void appendTable(StringBuilder html, List<TopicResult> results) {
