@@ -803,8 +803,8 @@ B: 付款方式 = 一次性，  合同 p10 §8.3，「全部服务费用由甲�
 <thead><tr><th>层</th><th>状态</th><th>数字</th></tr></thead>
 <tbody>
 <tr><td>L1 解析</td><td>✅</td><td>70 份样本可解析，含跨页/双阈值页眉处理</td></tr>
-<tr><td>L2 抽取</td><td>✅</td><td>dev <strong>38 / 43 (88%)</strong>；匹配已忽略空白</td></tr>
-<tr><td>L3 缺失</td><td>✅ 三档 + 3 轮投票</td><td><strong>未量化</strong>（缺标注）</td></tr>
+<tr><td>L2 抽取</td><td>✅</td><td>dev <strong>39 / 43 (91%)</strong>（单轮；历史区间 88 ± 3）；payment 口径已锁定</td></tr>
+<tr><td>L3 缺失</td><td>✅ 三档 + 3 轮投票 + 数字校验</td><td><strong>35 / 40 (87.5%)</strong></td></tr>
 <tr><td>L4 检索</td><td>✅</td><td>句子级 + 偏移自检 100%；配对检索</td></tr>
 <tr><td>L5 v1 过滤</td><td>✅</td><td>难例 12/12、真实分布 50/50</td></tr>
 <tr><td>L5 v2 变更</td><td>✅ 骨架 + 3 轮投票</td><td>真合同样本仅 1 对，<strong>未量化</strong></td></tr>
