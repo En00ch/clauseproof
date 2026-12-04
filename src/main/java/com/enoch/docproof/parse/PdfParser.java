@@ -52,13 +52,24 @@ public final class PdfParser {
 
             PDFTextStripper stripper = new PDFTextStripper();
             stripper.setSortByPosition(true);
+            // 取文本方式可切换：默认沿用 PDFBox 分块输出，设 -Ddocproof.layout=position
+            // 改用坐标重建（表格页更整洁），便于对比后再决定是否切换默认值。
+            String layout = System.getProperty("docproof.layout", "stripper");
+            boolean byPosition = "position".equalsIgnoreCase(layout);
+            boolean byLattice = "lattice".equalsIgnoreCase(layout);
 
             for (int p = 1; p <= pageCount; p++) {
                 stripper.setStartPage(p);
                 stripper.setEndPage(p);
                 String text;
                 try {
-                    text = stripper.getText(doc);
+                    if (byLattice) {
+                        text = PositionTextBuilder.pageTextLattice(doc, p);
+                    } else if (byPosition) {
+                        text = PositionTextBuilder.pageText(doc, p);
+                    } else {
+                        text = stripper.getText(doc);
+                    }
                 } catch (Exception e) {
                     warnings.add(new ParseResult.Warning(
                             p, ParseResult.Warning.EXTRACT_FAILED, e.getMessage()));
