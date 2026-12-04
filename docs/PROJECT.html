@@ -3130,6 +3130,13 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 <tr><td><code>gov-04</code></td><td>只有"每逾期 7 天按 1%/2%"</td><td>ABSENT</td></tr>
 </tbody></table></div>
 <p><strong>这说明 B9（槽位化）暂时不是必须的</strong>——把定义写清楚，模型就能区分"累计上限"和"一次性罚则"。 槽位化留到需要同时保留两类数值时再做。</p>
+<p><strong>字段定义锁定：<code>payment</code> = 只取原文写出的比例</strong></p>
+<p>原始写法："付款分期与各期比例，按出现顺序"——太含糊，模型会把"支付至合同结算价的100.0%" 换算成"余款70%"，于是 <code>gov-07/payment</code> 判成 <code>0.30,0.70</code>，而标注是 <code>0.30,1.00</code>。</p>
+<p>改成：</p>
+<blockquote><p>只取原文<strong>写出来的</strong>比例：写"支付至100.0%"就取 100%，不要换算成"余款70%"； 只写"付清余款"而没有百分数的，不要自行推算，直接跳过该期。</p></blockquote>
+<p>改后 <code>gov-07/payment</code> = <strong>0.30 + 1.00（均 WRITTEN）</strong>，连跑两次稳定； <code>table-02</code> 仍 0.30+0.70，<code>minimal-01</code>（只有保证金 0.1%）仍正确判 NOT_FOUND。</p>
+<p><strong>顺带修掉一个老 bug</strong>：<code>ValueSplitter</code> 判"写出来还是推断"时， 正则要求 <code>30</code> 紧跟 <code>.0</code>，但 PDF 常把 <code>30.</code> 和 <code>0%</code> 断成两行 → 原文写着的 0.30 被误判成 DERIVED。现在匹配前先抹掉换行。</p>
+<blockquote><p><strong>换行这个坑，这个项目已经踩了第四次</strong>：关键词匹配、数字校验、表格重建、值分类。</p></blockquote>
 <p><strong>这不是 few-shot</strong></p>
 <p>改 <code>semantics</code> 是改<strong>提示词里的定义</strong>，没有给例子；改 <code>expected.csv</code> 根本<strong>不进 prompt</strong>，只影响我们对模型的判断。两件事都不是 few-shot。</p>
 <p><strong>当前成绩</strong></p>

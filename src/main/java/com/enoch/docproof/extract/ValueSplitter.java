@@ -30,8 +30,11 @@ public final class ValueSplitter {
         List<String> written = new ArrayList<>();
         List<String> derived = new ArrayList<>();
         boolean percent = type != null && type.toLowerCase().contains("percent");
-        // 传进来的是原文，可能带全角 ％（U+FF05），先统一成半角再匹配
-        String text = windowText == null ? "" : windowText.replace('％', '%').replace('　', ' ');
+        // 传进来的是原文，可能带全角 ％（U+FF05），先统一成半角再匹配。
+        // 换行要抹掉：PDF 会把 "30." 和 "0%" 断成两行，不抹就匹配不到 30%，
+        // 于是把原文写出来的值误判成"推断"（实测 gov-07 的 0.30 被标成 DERIVED）。
+        String text = windowText == null ? ""
+                : windowText.replace('％', '%').replace('　', ' ').replace("\n", "").replace("\r", "");
 
         for (String v : values) {
             if (v == null || v.isBlank()) {
