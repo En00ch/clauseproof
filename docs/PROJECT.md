@@ -3410,6 +3410,38 @@ W3 已经排了"调查 + 歧义"，如果排不下就顺延。
 
 ### B8 表格还原：文本被拆碎后，模型也读不出来
 
+**状态：已实现（实验性，开关控制，默认不启用）**
+
+调研结论：
+
+| 方案 | 结论 |
+|---|---|
+| tabula-java（MIT） | 算法可用，但打包了 978 个 PDFBox 2.x 类，与本项目 PDFBox 3.0.3 **硬冲突** |
+| pdfplumber / camelot | Python，不是本项目栈 |
+| PDFBox 3 `PDFGraphicsStreamEngine` | ✅ 能拿表格线 → 自己实现，零新依赖 |
+
+实现：`parse/LatticeTable` + `PositionTextBuilder.pageTextLattice`，
+开关 `-Ddocproof.layout=stripper|position|lattice`（默认 stripper）。
+
+**核心是"真格子"判定**：一个单元格成立，要求四条边都真的有线。
+早期版本用"所有行边界 × 所有列边界"造格，一条孤立横线加一条竖线就能凭空造出格子，
+把正文吸进去渲染成乱码——`table-02` 第 5 页正文被整页吞掉。
+
+**效果（单文档）**
+
+| 用例 | stripper | lattice |
+|---|---|---|
+| `gov-07/payment` | ABSENT | **0.30 + 0.70**（引文就是表格那一行） |
+| `table-02/payment` | 0.30,0.70 | 0.30,0.70（未破坏） |
+| `table-02/amount` | 7500000 | 7500000（规则抽取不受影响） |
+
+**全量 dev（单轮）**：stripper 38/43 vs lattice 36/43。
+但差分全部落在已知噪声（±4）内——复跑 `gov-04/payment` 单独验证时，lattice 下正常返回 0.30+0.70，
+说明那次 ABSENT 是模型波动，不是表格逻辑的回归。
+
+**结论**：暂时保持 opt-in。要定默认值，需要 3 轮对比（当前 token 成本不划算）。
+真正要解决的是 `payment` 的语义口径（原文写"支付至 100%"、模型给推导的 70%），与表格无关。
+
 **现象**（`gov-07`）
 
 PDFBox 把表格按视觉位置拆成碎片，行与列的关系全丢：
