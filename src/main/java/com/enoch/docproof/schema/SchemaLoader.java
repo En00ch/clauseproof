@@ -67,7 +67,8 @@ public final class SchemaLoader {
                     str(m.get("item")),
                     str(m.get("label")),
                     str(m.get("field")),
-                    asStrList(m.get("keywords"))));
+                    asStrList(m.get("keywords")),
+                    str(m.get("tier"))));
         }
 
         return new DocSchema(

@@ -2764,6 +2764,26 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 <tr><td><code>minimal-03</code></td><td>付款条件、违约金：疑似缺失（违约金比例<strong>留空</strong>）</td></tr>
 </tbody></table></div>
 <p><strong>空白勾选项 / 留空比例这类缺陷，人工审合同最容易漏</strong>——它们"看起来写了"。</p>
+<p><strong>清单分层（schema v2）：防止无限膨胀</strong></p>
+<p>标题清点（63 份文档 / 887 种标题，纯解析零模型）暴露了清单缺口： 合同标的（10 份）、知识产权（9）、合同生效（7）、保密义务（5）、 权利瑕疵担保（5）、不可抗力（4）、分包（4）。</p>
+<p>但<strong>不能见标题就加</strong>——每加一项，查不到就多报一条"缺失"； 清单到 20 项时报告会被噪声淹没，等同于没有检查器。</p>
+<p>准入门槛：<strong>缺了会不会让合同不可执行，或让一方承担本该对方承担的风险？</strong></p>
+<div class="tablewrap"><table>
+<thead><tr><th>层</th><th>数量</th><th>查不到时怎么报</th></tr></thead>
+<tbody>
+<tr><td><code>core</code></td><td>7（标的/付款/生效/质保/违约金/验收/争议解决）</td><td><strong>缺失</strong>（强断言）</td></tr>
+<tr><td><code>observe</code></td><td>4（保密/不可抗力/变更/分包）</td><td>只进"可补充项"，<strong>不报缺失</strong></td></tr>
+</tbody></table></div>
+<p>净增 2 项，不是 10 项。观察项是泄压阀：<strong>能吸收信息，但不制造噪声</strong>。</p>
+<p><strong>数字校验改了两版，踩的是同一个坑</strong></p>
+<div class="tablewrap"><table>
+<thead><tr><th>版本</th><th>问题</th><th>后果</th></tr></thead>
+<tbody>
+<tr><td>字符串 contains</td><td>原文 <code>9000.00元</code>、理由 <code>9000元</code> → 不等</td><td>正确轮次被作废，准确率 93% → 80%</td></tr>
+<tr><td>按数值比</td><td>修好</td><td>—</td></tr>
+<tr><td>但没处理换行</td><td>表格里 <code>30.</code> 换行 <code>0%</code>，拼不成 <code>30%</code></td><td>又把正确轮次作废</td></tr>
+</tbody></table></div>
+<blockquote><p><strong>PDF 的排版断行不是语义边界。</strong> 关键词匹配踩过一次（"合 同 金 额"），数字校验又踩了一次。</p></blockquote>
 <p><strong>为什么要 3 轮投票</strong>：<code>gov-01</code> 的"违约金"项，两次运行分别判"疑似缺失"和"已约定"。 现在每清单项判 3 轮取多数；<strong>调用失败的那一票不计票</strong>——失败是对"能不能判断"的否定， 不是对"是否充分"的否定，否则一次网络抖动就会凭空造出一条"疑似缺失"。 报告里不一致的票数用琥珀色标出（如 <code>(2/3)</code>）。</p>
 <p><strong>已量化（40 条标注）</strong></p>
 <p>8 份合同 × 5 个清单项 = 40 条，三分类（MISSING / SUSPECT / PRESENT）。 口径：有具体期限/比例/主体/程序/后果，或明确指向某份具体文件 → PRESENT； 只有泛指（"依据国家规定""应承担违约责任"）→ SUSPECT；关键词 0 命中 → MISSING。</p>
