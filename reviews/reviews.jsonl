@@ -1,0 +1,3 @@
+{"doc":"gov-01-report.html","item":"质保","verdict":"缺失","decision":"ACCEPT","reason":"","at":"2026-12-04T12:42:47.801884Z"}
+{"doc":"gov-01-report.html","item":"验收","verdict":"疑似缺失","decision":"REJECT","reason":"","at":"2026-12-04T12:42:48.002009400Z"}
+{"doc":"gov-01-report.html","item":"合同标的","verdict":"缺失","decision":"REJECT","reason":"第2页有完整验收程序，模型没看到","at":"2026-12-04T12:42:56.202803900Z"}
