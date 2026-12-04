@@ -55,7 +55,7 @@ public final class InvestigationAgent {
             - **至少先做一次 search 才能 done**：不许只看着上面给的证据直接下结论
             - 第一次 search 应该查"主合同里依赖这个变化的其他条款"，
               例如租金怎么算、期限怎么定、联动条件是什么
-            - 最多 __MAX__ 轮，超过会被强制结束
+            - 最多 __MAX__ 轮；**第 __MAX__ 轮必须是 done**，不许再用满轮次
             - **检索是"同一句话里同时包含所有词"**：写"租金 销售额"会要求两个词出现在同一句，
               通常查不到。所以**一次只写一个词或一个短语**，如"租金"、"销售额"、"整体租赁"
             - 每轮只查一件事，不要泛泛查"合同"
@@ -148,7 +148,23 @@ public final class InvestigationAgent {
                     .append("」于 ").append(doc).append(" → ").append(observation).append('\n');
         }
 
-        return new Result("（步数用尽，未给出结论）", steps, calls, true);
+        // 步数用尽仍没结论：再花一次调用让它根据已有观察收尾。
+        // 实测模型会一直查下去、把预算耗光（pair-05、pair-08 都是 5 步 0 结论），
+        // 那样 agent 反而不如一次性判定——所以这里必须有兜底。
+        calls++;
+        String user = prompt + "\n【调查记录】\n" + transcript
+                + "\n步数已用尽。现在只输出一行 JSON："
+                + "{\"answer\":\"根据以上观察给出 1-3 条残留风险，每条带页码；没有就写未发现依赖条款\"}";
+        try {
+            String content = llm.chat(SYSTEM, user, true).content();
+            String answer = Json.string(content, "answer");
+            steps.add(new Step(steps.size() + 1, "步数用尽，强制总结", "forced_synthesis", "", "",
+                    answer == null ? "" : answer));
+            return new Result(answer == null ? "（未能给出结论）" : answer, steps, calls, true);
+        } catch (Exception e) {
+            steps.add(new Step(steps.size() + 1, "强制总结失败", "error", "", "", e.getMessage()));
+            return new Result("（步数用尽且总结失败）", steps, calls, true);
+        }
     }
 
     private String search(String query, String doc) {

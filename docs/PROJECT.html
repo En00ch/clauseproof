@@ -3243,6 +3243,34 @@ holdout   : 12 条，冻结中（只在阶段验收跑）
 第4步 查「销售额」@supp   → 无命中   ← 关键：补充协议里根本没提
 第5步 done</code></pre></div>
 <p>结论给出 3 条残留风险，其中第 2 条（租金计算方式未调整）与我们<strong>手工审查</strong>的结论一致， 另外两条（整体租赁安排、供应电线电缆的联动）是单次判定没有的。</p>
+<p><strong>W3 对比实验：关掉调查，差多少</strong></p>
+<p>排期里写着"这是唯一能证明 agent 不是点缀的方法"，跑了 2 个有明确变更的主题：</p>
+<div class="tablewrap"><table>
+<thead><tr><th>用例</th><th>调查关闭</th><th>调查开启</th><th>调用</th></tr></thead>
+<tbody>
+<tr><td><code>pair-05</code> / 租赁</td><td>MODIFIED + <strong>1 条</strong>风险（租金与销售额挂钩未调整）</td><td>MODIFIED + <strong>3 条</strong>（同一租金挂钩 + 产值规模触发条件 + 分公司运营联动）</td><td>3 → 8</td></tr>
+<tr><td><code>pair-08</code> / 金额</td><td>NEW，<strong>0 条</strong>风险</td><td><strong>3 条</strong>（金额性质未明确 + 招投标程序 + 风险条款冲突）</td><td>3 → 6</td></tr>
+</tbody></table></div>
+<p><strong>判定：agent 目前是"有噪声的锦上添花"，不是核心组件。</strong></p>
+<p>理由：</p>
+<ol class="lvl0">
+<ol>
+<li><strong>最有价值的那条（租金挂钩）单次判定也能给出</strong>——agent 只是重复了它</li>
+<li>agent 新增的条目里，<code>pair-05</code> 的第 1、3 条<strong>证据强度更弱</strong>（"触发条件如何重新认定"属于推论）</li>
+<li><code>pair-08</code> 的第 2 条（招投标程序）<strong>超出合同文本范围</strong>，属于推测</li>
+<li>成本是 2–2.7 倍</li>
+</ol>
+</ol>
+<p><strong>这也符合它的机制</strong>：多查一步总能找到"相关但没被提到"的条款，但"没提到"不等于"需要改"。</p>
+<p><strong>过程中修掉的三个真问题</strong></p>
+<div class="tablewrap"><table>
+<thead><tr><th>问题</th><th>现象</th><th>修法</th></tr></thead>
+<tbody>
+<tr><td>一步就答</td><td>模型直接看给定证据作答，agent 退化成一次性判定</td><td>循环级强制：没 search 过就 done → 退回</td></tr>
+<tr><td>检索总空</td><td>模型把多个词写成一次查询，而检索是 AND</td><td>prompt 说明"一次只写一个词"</td></tr>
+<tr><td><strong>用满预算不给结论</strong></td><td>5 步全查完，输出"（步数用尽，未给出结论）"</td><td><strong>强制总结</strong>：预算耗尽再花 1 次调用收尾</td></tr>
+</tbody></table></div>
+<p>第三条最典型：<strong>给它自由度，它会把预算用光而不收尾</strong>——所以"预算"必须配"兜底收尾"。</p>
 <p><strong>代价与风险</strong></p>
 <div class="tablewrap"><table>
 <thead><tr><th>项</th><th>单次判定</th><th>调查循环</th></tr></thead>
