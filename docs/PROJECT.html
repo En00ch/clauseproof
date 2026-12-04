@@ -2875,6 +2875,27 @@ L3：    拿 keywords 去搜 → 命中 ≥1 → 不判缺失</code></pre></div>
 <hr>
 </details>
 <details class="sec sec3" open><summary><h3 id="h160">B8 表格还原：文本被拆碎后，模型也读不出来</h3></summary>
+<p><strong>状态：已实现（实验性，开关控制，默认不启用）</strong></p>
+<p>调研结论：</p>
+<div class="tablewrap"><table>
+<thead><tr><th>方案</th><th>结论</th></tr></thead>
+<tbody>
+<tr><td>tabula-java（MIT）</td><td>算法可用，但打包了 978 个 PDFBox 2.x 类，与本项目 PDFBox 3.0.3 <strong>硬冲突</strong></td></tr>
+<tr><td>pdfplumber / camelot</td><td>Python，不是本项目栈</td></tr>
+<tr><td>PDFBox 3 <code>PDFGraphicsStreamEngine</code></td><td>✅ 能拿表格线 → 自己实现，零新依赖</td></tr>
+</tbody></table></div>
+<p>实现：<code>parse/LatticeTable</code> + <code>PositionTextBuilder.pageTextLattice</code>， 开关 <code>-Ddocproof.layout=stripper|position|lattice</code>（默认 stripper）。</p>
+<p><strong>核心是"真格子"判定</strong>：一个单元格成立，要求四条边都真的有线。 早期版本用"所有行边界 × 所有列边界"造格，一条孤立横线加一条竖线就能凭空造出格子， 把正文吸进去渲染成乱码——<code>table-02</code> 第 5 页正文被整页吞掉。</p>
+<p><strong>效果（单文档）</strong></p>
+<div class="tablewrap"><table>
+<thead><tr><th>用例</th><th>stripper</th><th>lattice</th></tr></thead>
+<tbody>
+<tr><td><code>gov-07/payment</code></td><td>ABSENT</td><td><strong>0.30 + 0.70</strong>（引文就是表格那一行）</td></tr>
+<tr><td><code>table-02/payment</code></td><td>0.30,0.70</td><td>0.30,0.70（未破坏）</td></tr>
+<tr><td><code>table-02/amount</code></td><td>7500000</td><td>7500000（规则抽取不受影响）</td></tr>
+</tbody></table></div>
+<p><strong>全量 dev（单轮）</strong>：stripper 38/43 vs lattice 36/43。 但差分全部落在已知噪声（±4）内——复跑 <code>gov-04/payment</code> 单独验证时，lattice 下正常返回 0.30+0.70， 说明那次 ABSENT 是模型波动，不是表格逻辑的回归。</p>
+<p><strong>结论</strong>：暂时保持 opt-in。要定默认值，需要 3 轮对比（当前 token 成本不划算）。 真正要解决的是 <code>payment</code> 的语义口径（原文写"支付至 100%"、模型给推导的 70%），与表格无关。</p>
 <p><strong>现象</strong>（<code>gov-07</code>）</p>
 <p>PDFBox 把表格按视觉位置拆成碎片，行与列的关系全丢：</p>
 <div class="codewrap"><span class="lang">text</span><pre><code>1 30,000.00 2026-05-18 ⻘神县阳光农业科技服务中 件起10⽇内
