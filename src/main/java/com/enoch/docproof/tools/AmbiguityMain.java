@@ -21,6 +21,7 @@ import java.util.Map;
 public final class AmbiguityMain {
 
     public static void main(String[] args) throws Exception {
+        args = new String[]{"F:\\workspace-dsh\\docproof\\samples-final\\pair\\pair-03-supp.pdf","另行协商", "2"};
         if (args.length < 2) {
             System.out.println("用法: AmbiguityMain <pdf> <关键词> [最多几条=3]");
             return;
