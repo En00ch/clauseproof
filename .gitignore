@@ -62,3 +62,4 @@ timing-parse
 # 报告的渲染截图（临时验证用）
 reports/*.png
 reports/batch/
+reports/all/

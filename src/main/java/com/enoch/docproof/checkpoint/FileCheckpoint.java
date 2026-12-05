@@ -23,7 +23,8 @@ import java.util.Map;
 public final class FileCheckpoint {
 
     /** 一条完成记录 */
-    public record Done(String doc, String sha256, String output, long calls, long tokens, String at) {
+    public record Done(String doc, String sha256, String output, long calls, long tokens, String at,
+                       String docType, int pages, int values, long missing, long suspect, int violations) {
     }
 
     private final Path file;
@@ -37,7 +38,9 @@ public final class FileCheckpoint {
                     continue;
                 }
                 Done d = new Done(field(line, "doc"), field(line, "sha256"), field(line, "output"),
-                        num(line, "calls"), num(line, "tokens"), field(line, "at"));
+                        num(line, "calls"), num(line, "tokens"), field(line, "at"),
+                        field(line, "docType"), (int) num(line, "pages"), (int) num(line, "values"),
+                        num(line, "missing"), num(line, "suspect"), (int) num(line, "violations"));
                 cache.put(d.doc(), d);
             }
         }
@@ -61,10 +64,18 @@ public final class FileCheckpoint {
         Files.createDirectories(file.getParent());
         String line = "{\"doc\":\"" + esc(d.doc()) + "\",\"sha256\":\"" + esc(d.sha256())
                 + "\",\"output\":\"" + esc(d.output()) + "\",\"calls\":" + d.calls()
-                + ",\"tokens\":" + d.tokens() + ",\"at\":\"" + esc(d.at()) + "\"}\n";
+                + ",\"tokens\":" + d.tokens() + ",\"at\":\"" + esc(d.at()) + "\""
+                + ",\"docType\":\"" + esc(d.docType()) + "\",\"pages\":" + d.pages()
+                + ",\"values\":" + d.values() + ",\"missing\":" + d.missing()
+                + ",\"suspect\":" + d.suspect() + ",\"violations\":" + d.violations() + "}\n";
         Files.writeString(file, line, StandardCharsets.UTF_8,
                 java.nio.file.StandardOpenOption.CREATE,
                 java.nio.file.StandardOpenOption.APPEND);
+    }
+
+    /** 全部完成记录（用于生成汇总页） */
+    public java.util.Collection<Done> all() {
+        return cache.values();
     }
 
     /** 已完成条数 */

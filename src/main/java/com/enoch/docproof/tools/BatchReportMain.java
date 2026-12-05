@@ -31,6 +31,48 @@ public final class BatchReportMain {
     /** 流水线版本：改了 prompt / schema / 解析逻辑就 bump，旧报告自动失效 */
     private static final String PIPELINE_VERSION = "w6-1";
 
+    /** 汇总页：按"缺失+疑似"降序，有问题的排前面 */
+    private static String indexHtml(FileCheckpoint ckpt) {
+        List<FileCheckpoint.Done> rows = new ArrayList<>(ckpt.all());
+        rows.sort((a, b) -> Long.compare(b.missing() + b.suspect(), a.missing() + a.suspect()));
+        StringBuilder sb = new StringBuilder();
+        sb.append("<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">")
+                .append("<title>批量检查汇总</title><style>")
+                .append("body{font:15px/1.6 -apple-system,\"Microsoft YaHei\",sans-serif;")
+                .append("max-width:900px;margin:40px auto;padding:0 24px;color:#1a1a1a}")
+                .append("table{width:100%;border-collapse:collapse;font-size:14px}")
+                .append("th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e5e7eb}")
+                .append("th{color:#6b7280;font-size:12px;white-space:nowrap}")
+                .append("td{white-space:nowrap} .n{color:#b91c1c;font-weight:600}")
+                .append("a{color:#1d4ed8;text-decoration:none} a:hover{text-decoration:underline}")
+                .append("</style></head><body><h1>批量检查汇总</h1>")
+                .append("<p style=\"color:#6b7280;font-size:13px\">共 ")
+                .append(rows.size()).append(" 份文档，按「缺失 + 疑似缺失」降序。点文件名看单份报告。</p>")
+                .append("<table><tr><th>文档</th><th>类型</th><th>页</th><th>字段</th>")
+                .append("<th>缺失</th><th>疑似</th><th>越界</th><th>调用</th></tr>");
+        long totalMissing = 0;
+        long totalSuspect = 0;
+        long totalCalls = 0;
+        for (FileCheckpoint.Done d : rows) {
+            totalMissing += d.missing();
+            totalSuspect += d.suspect();
+            totalCalls += d.calls();
+            sb.append("<tr><td><a href=\"").append(d.output()).append("\">")
+                    .append(d.doc()).append("</a></td><td>").append(d.docType())
+                    .append("</td><td>").append(d.pages()).append("</td><td>").append(d.values())
+                    .append("</td><td class=\"").append(d.missing() > 0 ? "n" : "").append("\">")
+                    .append(d.missing()).append("</td><td class=\"")
+                    .append(d.suspect() > 0 ? "n" : "").append("\">").append(d.suspect())
+                    .append("</td><td>").append(d.violations()).append("</td><td>")
+                    .append(d.calls()).append("</td></tr>");
+        }
+        sb.append("</table><p style=\"color:#6b7280;font-size:13px;margin-top:16px\">")
+                .append("合计：缺失 ").append(totalMissing).append(" 项 / 疑似缺失 ")
+                .append(totalSuspect).append(" 项 / 模型调用 ").append(totalCalls).append(" 次</p>")
+                .append("</body></html>");
+        return sb.toString();
+    }
+
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("用法: BatchReportMain <pdf目录> <输出目录> [schema=contract.yaml]");
@@ -79,7 +121,8 @@ public final class BatchReportMain {
                 long calls = Trace.totalCalls();
                 long tokens = Trace.totalTokens();
                 ckpt.mark(new FileCheckpoint.Done(name, hash, out.getFileName().toString(),
-                        calls, tokens, Instant.now().toString()));
+                        calls, tokens, Instant.now().toString(),
+                        s.docType(), s.pages(), s.values(), s.missing(), s.suspect(), s.violations()));
                 done++;
                 System.out.printf("  ✓ %-24s %s / %d 页 / 字段 %d / 缺失 %d / 疑似 %d / 调用 %d%n",
                         name, s.docType(), s.pages(), s.values(), s.missing(), s.suspect(), calls);
@@ -90,8 +133,12 @@ public final class BatchReportMain {
         }
 
         long ms = (System.nanoTime() - t0) / 1_000_000L;
+        // 汇总页：一次批量跑完，人要看的是"哪些文档有问题"，不是 19 个 HTML 挨个点
+
+        IndexMain.build(outDir);
         System.out.printf("%n完成 %d / 跳过 %d / 失败 %d，耗时 %.1f 秒%n",
                 done, skipped, failed.size(), ms / 1000.0);
+        System.out.printf("汇总页: %s%n", outDir.resolve("index.html"));
         if (!failed.isEmpty()) {
             System.out.println("失败明细:");
             for (String f : failed) {
