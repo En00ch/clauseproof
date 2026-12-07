@@ -4,6 +4,7 @@ import com.enoch.docproof.report.ReportJob;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import com.enoch.docproof.trace.Trace;
 
 /**
  * 一键出报告（单份）：解析 → 判类型 → 抽字段 → 查缺失 → 越界 → 渲染 HTML。
@@ -31,6 +32,6 @@ public final class ReportMain {
         System.out.printf("报告: %s%n", out);
         System.out.printf("  类型 %s / %d 页 / 字段值 %d / 缺失 %d / 疑似缺失 %d / 越界 %d / 调用 %d%n",
                 s.docType(), s.pages(), s.values(), s.missing(), s.suspect(), s.violations(),
-                com.enoch.docproof.trace.Trace.totalCalls());
+                Trace.totalCalls());
     }
 }

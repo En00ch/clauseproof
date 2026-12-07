@@ -11,6 +11,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import com.enoch.docproof.trace.Trace;
 
 /**
  * 最小可用的 LLM 客户端：OpenAI 兼容的 /chat/completions。
@@ -77,7 +78,7 @@ public final class LlmClient {
         try {
             return chat0(system, user, jsonMode);
         } catch (IOException | InterruptedException | RuntimeException e) {
-            com.enoch.docproof.trace.Trace.record(0, 0);
+            Trace.record(0, 0);
             throw e;
         }
     }
@@ -127,7 +128,7 @@ public final class LlmClient {
         }
         int tokens = Json.integer(raw, "total_tokens", 0);
         // 记账：由调用方用 Trace.stage(...) 打标，这里只负责归集
-        com.enoch.docproof.trace.Trace.record(tokens, ms);
+        Trace.record(tokens, ms);
         return new Reply(content, tokens, ms);
     }
 

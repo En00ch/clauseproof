@@ -8,6 +8,9 @@ import com.enoch.docproof.retrieve.DocSearcher.PairHits;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.enoch.docproof.investigate.InvestigationAgent;
+import com.enoch.docproof.investigate.InvestigationAgent.Step;
+import com.enoch.docproof.trace.Trace;
 
 /**
  * 配对报告：主合同 vs 补充协议，逐主题给结论。
@@ -28,7 +31,7 @@ public final class PairReportBuilder {
                               int mainIdx, int suppIdx,
                               String reason, String risk, String caveat,
                               String votes, boolean unanimous,
-                              String agentAnswer, java.util.List<com.enoch.docproof.investigate.InvestigationAgent.Step> agentSteps,
+                              String agentAnswer, java.util.List<Step> agentSteps,
                               String agentTrigger) {
     }
 
@@ -53,7 +56,7 @@ public final class PairReportBuilder {
         // 估算按"每主题 2 次分类"算，但分类是批量的，实际可能只有 1 次，
         // 两个数字对不上会让成本表失去可信度。
         html.append(" &nbsp;·&nbsp; 模型调用 ")
-                .append(com.enoch.docproof.trace.Trace.totalCalls()).append(" 次</div>\n");
+                .append(Trace.totalCalls()).append(" 次</div>\n");
 
         html.append("<div class=\"cards\">\n");
         card(html, String.valueOf(conflict), "矛盾（需处理）");
@@ -197,7 +200,7 @@ public final class PairReportBuilder {
     public static List<TopicResult> collect(DocSearcher searcher, ClauseType clauseType, ChangeJudge judge,
                                             String mainDoc, String suppDoc, List<String> topics,
                                             int runs, int[] calls,
-                                            com.enoch.docproof.investigate.InvestigationAgent agent) {
+                                            InvestigationAgent agent) {
         List<TopicResult> out = new ArrayList<>();
         int rounds = Math.max(1, runs);
         for (String topic : topics) {
@@ -206,12 +209,12 @@ public final class PairReportBuilder {
                 continue;
             }
             // 打标必须在调用之前：否则分类的开销会被算到上一个主题的判官头上
-            com.enoch.docproof.trace.Trace.stage("classify:" + topic);
+            Trace.stage("classify:" + topic);
             List<Hit> mainClauses = keep(clauseType, ph.a());
             List<Hit> suppClauses = keep(clauseType, ph.b());
             calls[0] += 2;
 
-            com.enoch.docproof.trace.Trace.stage("judge:" + topic);
+            Trace.stage("judge:" + topic);
             List<ChangeJudge.Judgement> js = new ArrayList<>();
             for (int i = 0; i < rounds; i++) {
                 js.add(judge.judge(topic, mainClauses, suppClauses));
@@ -227,7 +230,7 @@ public final class PairReportBuilder {
             // 证据不足时（0–1 条/侧）判官会判错或判空，agent 能把依赖条款搜回来。
             String agentAnswer = null;
             String trigger = null;
-            java.util.List<com.enoch.docproof.investigate.InvestigationAgent.Step> steps = java.util.List.of();
+            java.util.List<Step> steps = java.util.List.of();
             if (agent != null) {
                 int total = mainClauses.size() + suppClauses.size();
                 // 只有"确实改了东西"才值得查依赖：NEW 表示主合同没有该约定，谈不上残留。
@@ -238,7 +241,7 @@ public final class PairReportBuilder {
                     trigger = "判为无关，但两侧都有命中，可能判错";
                 }
                 if (trigger != null) {
-                    com.enoch.docproof.trace.Trace.stage("agent:" + topic);
+                    Trace.stage("agent:" + topic);
                     var r = agent.investigate(topic, mainClauses, suppClauses, 5);
                     agentAnswer = r.answer();
                     steps = r.steps();

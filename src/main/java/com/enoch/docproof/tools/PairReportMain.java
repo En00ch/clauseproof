@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import com.enoch.docproof.investigate.InvestigationAgent;
 
 /**
  * 配对报告入口：主合同 + 补充协议 → 变更审查 HTML。
@@ -54,8 +55,8 @@ public final class PairReportMain {
         int runs = 3;
         // 调查循环默认关：每个变更主题要多花 5 次调用，用 -Ddocproof.agent=on 打开
         boolean withAgent = "on".equalsIgnoreCase(System.getProperty("docproof.agent", "off"));
-        com.enoch.docproof.investigate.InvestigationAgent agent = withAgent
-                ? new com.enoch.docproof.investigate.InvestigationAgent(llm, searcher, mainDoc, suppDoc)
+        InvestigationAgent agent = withAgent
+                ? new InvestigationAgent(llm, searcher, mainDoc, suppDoc)
                 : null;
         List<PairReportBuilder.TopicResult> results = PairReportBuilder.collect(
                 searcher, new ClauseType(llm), new ChangeJudge(llm), mainDoc, suppDoc, topics,

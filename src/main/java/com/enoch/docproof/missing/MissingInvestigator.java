@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import com.enoch.docproof.trace.Trace;
 
 /**
  * L3 缺失检测：分三档，而不是"关键词 0 命中就算缺失"。
@@ -127,7 +128,7 @@ public final class MissingInvestigator {
                         List.of(), "关键词 0 命中", ""));
                 continue;
             }
-            com.enoch.docproof.trace.Trace.stage("missing:" + item.item());
+            Trace.stage("missing:" + item.item());
             out.add(vote(item, hits));
         }
         return out;

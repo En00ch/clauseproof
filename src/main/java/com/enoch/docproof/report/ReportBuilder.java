@@ -7,6 +7,7 @@ import com.enoch.docproof.parse.ParseResult;
 import com.enoch.docproof.pipeline.DocExtractor;
 
 import java.util.List;
+import com.enoch.docproof.trace.Trace;
 
 /**
  * 把一次完整分析渲染成自包含的 HTML 报告（不依赖外部 CSS/JS，可直接发人）。
@@ -75,9 +76,9 @@ public final class ReportBuilder {
                 .append(" &nbsp;·&nbsp; 类型 <code>").append(esc(result.docType())).append("</code>")
                 .append(" &nbsp;·&nbsp; 耗时 ").append(elapsedMs / 1000.0).append(" 秒")
                 .append(" &nbsp;·&nbsp; 模型调用 ")
-                .append(com.enoch.docproof.trace.Trace.totalCalls() == 0
+                .append(Trace.totalCalls() == 0
                         ? String.valueOf(result.llmCalls())
-                        : String.valueOf(com.enoch.docproof.trace.Trace.totalCalls()))
+                        : String.valueOf(Trace.totalCalls()))
                 .append(" 次")
                 .append("</div>\n");
 
