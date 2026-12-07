@@ -33,7 +33,8 @@ public final class ReportJob {
      * @param violations 越界数
      */
     public record Summary(String docType, int pages, int values, long missing, long suspect,
-                          int violations, long elapsedMs) {
+                          int violations, long elapsedMs, boolean evidenceVerified,
+                          String evidenceSummary) {
     }
 
     private ReportJob() {
@@ -71,9 +72,16 @@ public final class ReportJob {
         Files.createDirectories(out.toAbsolutePath().getParent());
         Files.write(out, html.getBytes(StandardCharsets.UTF_8));
 
+        // 生成后立刻校验证据能不能回原文：改版式/换切片口径时，这里是第一道报警
+        ReportVerifier.Result verify = ReportVerifier.verify(out, parsed);
+        if (!verify.passed()) {
+            System.err.printf("[证据校验失败] %s → %s%n", pdf.getFileName(), verify.summary());
+            verify.failures().stream().limit(3).forEach(f -> System.err.println("    " + f));
+        }
+
         return new Summary(result.docType(), result.pages(), result.values().size(),
                 findings.stream().filter(f -> f.status() == MissingInvestigator.Status.MISSING).count(),
                 findings.stream().filter(f -> f.status() == MissingInvestigator.Status.SUSPECT).count(),
-                result.violations().size(), elapsedMs);
+                result.violations().size(), elapsedMs, verify.passed(), verify.summary());
     }
 }

@@ -124,8 +124,9 @@ public final class BatchReportMain {
                         calls, tokens, Instant.now().toString(),
                         s.docType(), s.pages(), s.values(), s.missing(), s.suspect(), s.violations()));
                 done++;
-                System.out.printf("  ✓ %-24s %s / %d 页 / 字段 %d / 缺失 %d / 疑似 %d / 调用 %d%n",
-                        name, s.docType(), s.pages(), s.values(), s.missing(), s.suspect(), calls);
+                System.out.printf("  ✓ %-24s %s / %d 页 / 字段 %d / 缺失 %d / 疑似 %d / 调用 %d / 证据 %s%n",
+                        name, s.docType(), s.pages(), s.values(), s.missing(), s.suspect(), calls,
+                        s.evidenceVerified() ? "✓" : "✗ " + s.evidenceSummary());
             } catch (Exception e) {
                 failed.add(name + " → " + e.getMessage());
                 System.out.printf("  ✗ %-24s %s%n", name, e.getMessage());
