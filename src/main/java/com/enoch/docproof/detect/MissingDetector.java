@@ -1,7 +1,7 @@
 package com.enoch.docproof.detect;
 
 import com.enoch.docproof.schema.DocSchema;
-import com.enoch.docproof.text.TextSearch;
+import com.enoch.docproof.parse.TextSearch;
 
 import java.util.ArrayList;
 import java.util.List;

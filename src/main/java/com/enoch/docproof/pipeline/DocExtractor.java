@@ -1,7 +1,7 @@
 package com.enoch.docproof.pipeline;
 
-import com.enoch.docproof.classify.DocTypeClassifier;
-import com.enoch.docproof.classify.DocTypeClassifier.Classification;
+import com.enoch.docproof.clause.DocTypeClassifier;
+import com.enoch.docproof.clause.DocTypeClassifier.Classification;
 import com.enoch.docproof.detect.ThresholdDetector;
 import com.enoch.docproof.detect.ThresholdDetector.Violation;
 import com.enoch.docproof.extract.FieldExtractor;

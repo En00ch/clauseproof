@@ -5,7 +5,7 @@ import com.enoch.docproof.llm.LlmClient;
 import com.enoch.docproof.retrieve.DocSearcher;
 import com.enoch.docproof.retrieve.DocSearcher.Hit;
 import com.enoch.docproof.schema.DocSchema;
-import com.enoch.docproof.verify.ClaimCheck;
+import com.enoch.docproof.missing.ClaimCheck;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

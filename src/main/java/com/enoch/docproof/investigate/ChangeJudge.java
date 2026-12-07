@@ -3,7 +3,7 @@ package com.enoch.docproof.investigate;
 import com.enoch.docproof.llm.Json;
 import com.enoch.docproof.llm.LlmClient;
 import com.enoch.docproof.retrieve.DocSearcher.Hit;
-import com.enoch.docproof.verify.ClaimCheck;
+import com.enoch.docproof.missing.ClaimCheck;
 
 import java.util.ArrayList;
 import java.util.List;

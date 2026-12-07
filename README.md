@@ -61,7 +61,7 @@ CP="target/classes;$(cat target/cp.txt)"   # Windows 下用分号
 ### 1. 解析报告（L1）
 
 ```bash
-java -cp "$CP" com.enoch.docproof.tools.ParseReportMain <样本目录> parse-report.csv
+java -cp "$CP" com.enoch.docproof.cli.dev.ParseReportMain <样本目录> parse-report.csv
 ```
 
 输出每份文档的页数、字符数、空白页、剔除的页眉行数、归一化自检结果。
@@ -69,7 +69,7 @@ java -cp "$CP" com.enoch.docproof.tools.ParseReportMain <样本目录> parse-rep
 ### 2. 类型识别 + 缺失检测
 
 ```bash
-java -cp "$CP" com.enoch.docproof.tools.CheckMain <样本目录> check-report.csv
+java -cp "$CP" com.enoch.docproof.cli.dev.CheckMain <样本目录> check-report.csv
 ```
 
 目录名即期望类型：`contract/` → CONTRACT，`notice/` → TRADE_NOTICE，`other/` → 应拒绝判定。
@@ -77,7 +77,7 @@ java -cp "$CP" com.enoch.docproof.tools.CheckMain <样本目录> check-report.cs
 ### 3. 字段抽取 + 越界检测
 
 ```bash
-java -cp "$CP" com.enoch.docproof.tools.ExtractMain <样本目录> out
+java -cp "$CP" com.enoch.docproof.cli.dev.ExtractMain <样本目录> out
 ```
 
 输出 `out-fields.csv`（字段值 + 原文引文 + 页面 + 偏移）和 `out-violations.csv`。
@@ -89,13 +89,13 @@ java -cp "$CP" com.enoch.docproof.tools.ExtractMain <样本目录> out
 ### 4. 关键词覆盖摸底
 
 ```bash
-java -cp "$CP" com.enoch.docproof.tools.KeywordAuditMain <样本目录> audit
+java -cp "$CP" com.enoch.docproof.cli.dev.KeywordAuditMain <样本目录> audit
 ```
 
 ### 5. 单页文本对照（调试用）
 
 ```bash
-java -cp "$CP" com.enoch.docproof.tools.PageDumpMain <pdf> <页码> [行数] [--raw]
+java -cp "$CP" com.enoch.docproof.cli.dev.PageDumpMain <pdf> <页码> [行数] [--raw]
 ```
 
 `--raw` 打印 PDFBox 原始输出，用于对比"重排/清洗"改了什么。
@@ -103,7 +103,7 @@ java -cp "$CP" com.enoch.docproof.tools.PageDumpMain <pdf> <页码> [行数] [--
 ### 6. 模型连通性
 
 ```bash
-java -cp "$CP" com.enoch.docproof.tools.LlmSmokeMain
+java -cp "$CP" com.enoch.docproof.cli.dev.LlmSmokeMain
 ```
 
 ## 目录结构
