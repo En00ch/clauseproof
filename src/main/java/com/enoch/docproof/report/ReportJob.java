@@ -74,6 +74,12 @@ public final class ReportJob {
 
         // 生成后立刻校验证据能不能回原文：改版式/换切片口径时，这里是第一道报警
         ReportVerifier.Result verify = ReportVerifier.verify(out, parsed);
+
+        // 同时落一份结构化结果：HTML 给人看，JSON 才是事实层（进库、出接口都靠它）
+        String version = System.getProperty("docproof.pipeline.version", "w7-1");
+        Path json = ResultJson.jsonPathFor(out);
+        Files.write(json, ResultJson.build(pdf, parsed, result, findings, verify, version, elapsedMs)
+                .getBytes(StandardCharsets.UTF_8));
         if (!verify.passed()) {
             System.err.printf("[证据校验失败] %s → %s%n", pdf.getFileName(), verify.summary());
             verify.failures().stream().limit(3).forEach(f -> System.err.println("    " + f));
