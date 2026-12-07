@@ -313,3 +313,5 @@ review(issue_id, action, reason_code, reviewer, ts)
 `chain_json` 存依据链——**这是唯一需要"富结构"的地方**，因为它是面试要展示的东西。
 
 ---
+
+# 决策与踩坑
