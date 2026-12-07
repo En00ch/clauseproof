@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>合同问题检查报告</title>
+<style>
+  :root{--ink:#1a1a1a;--muted:#6b7280;--line:#e5e7eb;--bg:#fafafa;
+        --red:#b91c1c;--amber:#b45309;--green:#15803d;--blue:#1d4ed8;}
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px;font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+       color:var(--ink);background:var(--bg)}
+  .wrap{max-width:960px;margin:0 auto;background:#fff;padding:40px 44px;
+        border:1px solid var(--line);border-radius:10px}
+  h1{font-size:24px;margin:0 0 6px}
+  h2{font-size:18px;margin:34px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+  .meta{color:var(--muted);font-size:13px}
+  .cards{display:flex;gap:14px;margin:22px 0 6px;flex-wrap:wrap}
+  .card{flex:1 1 150px;border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .card b{display:block;font-size:26px;line-height:1.2}
+  .card span{color:var(--muted);font-size:12px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
+  code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12.5px}
+  .q{color:#374151;font-size:12.5px}
+  .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;
+       border:1px solid currentColor;white-space:nowrap}
+  td:first-child{white-space:nowrap;width:1%}
+  .miss{color:var(--red)} .suspect{color:var(--amber)} .ok{color:var(--green)}
+  .kind{color:var(--blue)}
+  .note{color:var(--muted);font-size:12.5px;margin-top:8px}
+  footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:12px}
+</style></head><body><div class="wrap">
+<h1>合同问题检查报告</h1>
+<div class="meta">d33866ae3143daee4a4fcb5484baeea1d09620ea1a76c1363e86f302e858d20b.pdf &nbsp;·&nbsp; 3 页 &nbsp;·&nbsp; 类型 <code>CONTRACT</code> &nbsp;·&nbsp; 耗时 81.332 秒 &nbsp;·&nbsp; 模型调用 25 次</div>
+<div class="cards">
+<div class="card"><b>1</b><span>字段值</span></div>
+<div class="card"><b>0</b><span>缺失项</span></div>
+<div class="card"><b>1</b><span>疑似缺失</span></div>
+<div class="card"><b>0</b><span>越界</span></div>
+</div>
+<h2>缺失检查</h2>
+<table><tr><th>清单项</th><th>结论</th><th>依据 / 原文</th></tr>
+<tr><td>合同标的</td><td><span class="tag suspect">疑似缺失</span></td><td>仅见“采购标的”标题和商品信息表头，未填写具体货物名称、型号、数量等实质内容；第1句是质保期后的维修服务，并非对合同标的本身的实质约定。 <span class="note">(3/3)</span><div class="q">p2 [399,459] 质保期届满后，乙方对本合同项下货 物提供终身维修服务，且维修时只收取所需维修部件的成本费，服务内容应与质保期内的要求相一致</div><div class="q">p1 [186,191] 一、采购标的</div><div class="q">p1 [209,231] 商品名称 品牌 型号 配置要求 单位 成交单价</div></td></tr>
+<tr><td colspan="3" class="note">另有 6 项检查通过（原文已约定，未列出）</td></tr>
+</table>
+<h2>字段抽取</h2>
+<table><tr><th>字段</th><th>值</th><th>类型</th><th>状态</th><th>原文</th></tr>
+<tr><td><code>amount</code></td><td><b>8570.00</b></td><td><span class="kind">WRITTEN</span></td><td>OK</td><td class="q">p1 &nbsp;合同总价（元） 8570.00</td></tr>
+</table>
+<div class="note"><code>WRITTEN</code> = 原文写出的数值，可逐字核对；<code>DERIVED</code> = 从原文推断（如「余款」推 70%），不进入越界判定。</div>
+<h2>越界检查</h2>
+<div class="note">未发现越界。规则：2 条（penalty <= 0.3；payment == 1）。</div>
+<h2>成本归因</h2>
+<table><tr><th>阶段</th><th>调用</th><th>tokens</th><th>耗时(秒)</th></tr>
+<tr><td>other</td><td>4</td><td>3270</td><td>6.6</td></tr>
+<tr><td>missing:subject</td><td>3</td><td>2669</td><td>8.8</td></tr>
+<tr><td>missing:payment</td><td>3</td><td>7041</td><td>30.1</td></tr>
+<tr><td>missing:effect</td><td>3</td><td>2051</td><td>5.0</td></tr>
+<tr><td>missing:warranty</td><td>3</td><td>3093</td><td>9.5</td></tr>
+<tr><td>missing:penalty</td><td>3</td><td>4114</td><td>14.2</td></tr>
+<tr><td>missing:acceptance</td><td>3</td><td>1907</td><td>4.2</td></tr>
+<tr><td>missing:dispute</td><td>3</td><td>1178</td><td>2.4</td></tr>
+<tr><td><b>合计</b></td><td><b>25</b></td><td><b>25323</b></td><td><b>80.7</b></td></tr>
+</table>
+<div class="note">阶段名含义：<code>classify</code> 文本性质判定，<code>judge</code> 关系判定，<code>agent</code> 调查循环，<code>missing</code> 缺失检查；失败调用也计入（token 记 0）。</div>
+<footer>生成于 ClauseProof。报告中的每条结论都附原文片段与页码偏移，可直接回原 PDF 核对。<br>「疑似缺失」指原文提到该事项但未给出可执行内容（标准/主体/程序/后果）。</footer>
+</div></body></html>

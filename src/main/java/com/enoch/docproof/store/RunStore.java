@@ -128,6 +128,17 @@ public final class RunStore {
         }
     }
 
+    /** 读任务当前状态（没有则返回 null） */
+    public static String status(Connection conn, UUID taskId) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT status FROM task WHERE task_id = ?")) {
+            ps.setObject(1, taskId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString(1) : null;
+            }
+        }
+    }
+
     /** 调试用：任务里记了哪些步骤 */
     public static String stepsOf(Connection conn, UUID taskId) throws SQLException {
         StringBuilder sb = new StringBuilder();

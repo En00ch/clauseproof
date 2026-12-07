@@ -105,7 +105,7 @@ public final class IssueStore {
     public static List<Map<String, Object>> listByTask(Connection conn, UUID taskId) throws SQLException {
         List<Map<String, Object>> out = new ArrayList<>();
         try (PreparedStatement ps = conn.prepareStatement(
-                "SELECT item, label, tier, type, page, start_incl, end_incl, quote, votes, "
+                "SELECT item, label, tier, type, verdict, page, start_incl, end_incl, quote, votes, "
                         + "evidence_state, evidence_verified, review_state "
                         + "FROM issue WHERE task_id = ? ORDER BY tier, item")) {
             ps.setObject(1, taskId);
@@ -116,6 +116,7 @@ public final class IssueStore {
                     m.put("label", rs.getString("label"));
                     m.put("tier", rs.getString("tier"));
                     m.put("type", rs.getString("type"));
+                    m.put("verdict", rs.getString("verdict"));
                     m.put("page", rs.getObject("page"));
                     m.put("startIncl", rs.getObject("start_incl"));
                     m.put("endIncl", rs.getObject("end_incl"));
@@ -136,14 +137,15 @@ public final class IssueStore {
         int missing = 0;
         int suspect = 0;
         try (PreparedStatement ps = conn.prepareStatement(
-                "SELECT type, count(*) FROM issue WHERE task_id = ? GROUP BY type")) {
+                "SELECT verdict, count(*) FROM issue WHERE task_id = ? GROUP BY verdict")) {
             ps.setObject(1, taskId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    String type = rs.getString(1);
-                    if ("MISSING".equals(type)) {
+                    // 按 verdict 统计，不是 type：type 恒为 MISSING（问题类别），三档在 verdict
+                    String verdict = rs.getString(1);
+                    if ("MISSING".equals(verdict)) {
                         missing = rs.getInt(2);
-                    } else if ("SUSPECT".equals(type)) {
+                    } else if ("SUSPECT".equals(verdict)) {
                         suspect = rs.getInt(2);
                     }
                 }

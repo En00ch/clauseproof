@@ -1,0 +1,239 @@
+{
+  "doc" : {
+    "name" : "d33866ae3143daee4a4fcb5484baeea1d09620ea1a76c1363e86f302e858d20b.pdf",
+    "sha256" : "d33866ae3143daee4a4fcb5484baeea1d09620ea1a76c1363e86f302e858d20b",
+    "pages" : 3,
+    "docType" : "CONTRACT",
+    "warnings" : 1
+  },
+  "run" : {
+    "pipelineVersion" : "db8c75bf",
+    "elapsedMs" : 81332,
+    "calls" : 25,
+    "tokens" : 25323,
+    "llmMs" : 6686,
+    "evidenceVerified" : true
+  },
+  "values" : [ {
+    "field" : "amount",
+    "value" : "8570.00",
+    "kind" : "WRITTEN",
+    "status" : "OK",
+    "source" : "MODEL",
+    "page" : 1,
+    "startIncl" : 586,
+    "endIncl" : 600,
+    "quote" : "合同总价（元） 8570.00"
+  } ],
+  "findings" : [ {
+    "item" : "subject",
+    "label" : "合同标的",
+    "tier" : "core",
+    "verdict" : "SUSPECT",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "仅见“采购标的”标题和商品信息表头，未填写具体货物名称、型号、数量等实质内容；第1句是质保期后的维修服务，并非对合同标的本身的实质约定。",
+    "evidence" : [ {
+      "page" : 2,
+      "startIncl" : 399,
+      "endIncl" : 459,
+      "quote" : "质保期届满后，乙方对本合同项下货\n物提供终身维修服务，且维修时只收取所需维修部件的成本费，服务内容应与质保期内的要求相一致"
+    }, {
+      "page" : 1,
+      "startIncl" : 186,
+      "endIncl" : 191,
+      "quote" : "一、采购标的"
+    }, {
+      "page" : 1,
+      "startIncl" : 209,
+      "endIncl" : 231,
+      "quote" : "商品名称 品牌 型号 配置要求 单位 成交单价"
+    } ]
+  }, {
+    "item" : "payment",
+    "label" : "付款条件",
+    "tier" : "core",
+    "verdict" : "PRESENT",
+    "votes" : "2/3",
+    "stable" : false,
+    "reason" : "已明确约定未收到发票可不付款且不担责，并约定履约保证金在签约后3个工作日内按不超过合同总价2.5%支付，具备可执行的付款条件内容。",
+    "evidence" : [ {
+      "page" : 2,
+      "startIncl" : 269,
+      "endIncl" : 298,
+      "quote" : "甲方未收到发票的，有权不予支付相应款项，并不承担延迟付款责任"
+    }, {
+      "page" : 1,
+      "startIncl" : 709,
+      "endIncl" : 825,
+      "quote" : "\n二、支付与交付\n1、履约保证金（如有）\n是否需要缴纳保证金：   \n本合同签订后3个工作日内，乙方应向甲方支付不超过合同总价2.5%的履约保证金，作为乙方认真履行合同条款的保\n证，鼓励使用保险、保函等非现金形式代替现金缴纳履约保证金"
+    }, {
+      "page" : 2,
+      "startIncl" : 589,
+      "endIncl" : 634,
+      "quote" : "\n五、违约责任\n1、甲方逾期支付货款或无正当理由拒付货款的，应向乙方偿付合同总价 %的违约金"
+    }, {
+      "page" : 2,
+      "startIncl" : 196,
+      "endIncl" : 237,
+      "quote" : "\n4、货款结算\n验收项目验收合格后，乙方应向甲方开具等额有效的发票并在系统中上传发票"
+    } ]
+  }, {
+    "item" : "effect",
+    "label" : "合同生效",
+    "tier" : "core",
+    "verdict" : "PRESENT",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "第二句明确约定合同经甲乙双方加盖公章后生效，属于可执行的生效条件。",
+    "evidence" : [ {
+      "page" : 2,
+      "startIncl" : 822,
+      "endIncl" : 983,
+      "quote" : "\n六、合同生效及其他\n《中华人民共和国政府采购法》《中华人民共和国民法典》《安徽省政府采购“徽采云”电子卖场管理办法》《安徽省政\n府采购“徽采云”电子卖场网上超市供应商承诺书》《安徽省政府采购“徽采云”电子卖场网上超市商品管理要求》《安徽省电\n子卖场（网上超市）项目协议书》是本合同不可分割的组成部分，本合同未尽事宜从其规定"
+    }, {
+      "page" : 2,
+      "startIncl" : 985,
+      "endIncl" : 1026,
+      "quote" : "\n本合同一式2份，本合同经甲乙双方加盖公章后生效，甲乙双方各执1份，具有同等法律效力"
+    } ]
+  }, {
+    "item" : "warranty",
+    "label" : "质保",
+    "tier" : "core",
+    "verdict" : "PRESENT",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "第2句约定了终身维修及仅收成本费，第4句约定了甲方可委托第三方保修且费用由乙方承担，均有实质内容；但第1句的质保期只写了起算点，届满点又循环定义为“质保期届满”，未约定具体期限；第3句仅在费用清单中顺带提及保修费，二者均无实质约定。",
+    "evidence" : [ {
+      "page" : 2,
+      "startIncl" : 300,
+      "endIncl" : 341,
+      "quote" : "\n三、售后服务\n货物质保期自甲方收货之日起至质保期届满且经甲方确认无任何质量问题时止"
+    }, {
+      "page" : 2,
+      "startIncl" : 399,
+      "endIncl" : 459,
+      "quote" : "质保期届满后，乙方对本合同项下货\n物提供终身维修服务，且维修时只收取所需维修部件的成本费，服务内容应与质保期内的要求相一致"
+    }, {
+      "page" : 1,
+      "startIncl" : 681,
+      "endIncl" : 707,
+      "quote" : "险费、安装调试费、技术服务费、培训费以及保修费、税费等"
+    }, {
+      "page" : 2,
+      "startIncl" : 750,
+      "endIncl" : 820,
+      "quote" : "\n3、乙方违反本合同的有关质量保证和售后服务等的，甲方有权委托第三方进行保修，所产生的费用由乙方承担，同时\n乙方参照本条第2款约定承担违约责任"
+    } ]
+  }, {
+    "item" : "penalty",
+    "label" : "违约金",
+    "tier" : "core",
+    "verdict" : "PRESENT",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "第2、3句明确了逾期付款或逾期供货的触发情形及承担主体，具备违约金实质约定；虽比例空白，但触发情形已可判断是否违约。",
+    "evidence" : [ {
+      "page" : 1,
+      "startIncl" : 827,
+      "endIncl" : 903,
+      "quote" : "乙方没有履行本合同项下约定的责任和义务所需承担的\n违约金、赔偿金及其他费用，甲方有权直接从履约保证金中扣除，履约保证金中不足以扣除的，甲方有权从货款中扣除"
+    }, {
+      "page" : 2,
+      "startIncl" : 589,
+      "endIncl" : 634,
+      "quote" : "\n五、违约责任\n1、甲方逾期支付货款或无正当理由拒付货款的，应向乙方偿付合同总价 %的违约金"
+    }, {
+      "page" : 2,
+      "startIncl" : 636,
+      "endIncl" : 748,
+      "quote" : "\n2、乙方逾期供货的，自逾期之日起，应立即采取补救措施，并赔偿甲方合同总价款的 %作为违约金，该违约金不足以\n弥补甲方实际损失的，应赔偿甲方所有实际损失；乙方未在约定时间内完成安装调试 (如有) 的，参照前款约定承担违约责\n任"
+    } ]
+  }, {
+    "item" : "acceptance",
+    "label" : "验收",
+    "tier" : "core",
+    "verdict" : "PRESENT",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "第3句明确了验收主体（甲方）、程序（收到验收申请后5个工作日内）和验收标准依据（徽采云承诺书及项目协议书约定），第1句将验收合格作为履约保证金返还条件，属实质约定。",
+    "evidence" : [ {
+      "page" : 1,
+      "startIncl" : 905,
+      "endIncl" : 927,
+      "quote" : "\n项目验收合格后，履约保证金由甲方无息返还乙方"
+    }, {
+      "page" : 2,
+      "startIncl" : 13,
+      "endIncl" : 49,
+      "quote" : "\n3、安装与验收\n乙方在甲方指定的时间内，按照甲方的要求完成货物的安装调试"
+    }, {
+      "page" : 2,
+      "startIncl" : 107,
+      "endIncl" : 194,
+      "quote" : "甲方在收到验收申请后5个工作日内，按照\n《安徽省政府采购“徽采云”电子卖场网上超市供应商承诺书》《安徽省电子卖场（网上超市）项目协议书》约定的验收标准\n或质量要求对商品进行验收"
+    }, {
+      "page" : 2,
+      "startIncl" : 196,
+      "endIncl" : 237,
+      "quote" : "\n4、货款结算\n验收项目验收合格后，乙方应向甲方开具等额有效的发票并在系统中上传发票"
+    } ]
+  }, {
+    "item" : "dispute",
+    "label" : "争议解决",
+    "tier" : "core",
+    "verdict" : "PRESENT",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "明确约定了协商不成时的管辖法院为甲方所在地人民法院，具备可执行的争议解决实质内容。",
+    "evidence" : [ {
+      "page" : 2,
+      "startIncl" : 1089,
+      "endIncl" : 1108,
+      "quote" : "协商不成的，可向甲方所在地人民法院起\n诉"
+    } ]
+  } ],
+  "violations" : [ ],
+  "cost" : [ {
+    "stage" : "other",
+    "calls" : 4,
+    "tokens" : 3270,
+    "ms" : 6643
+  }, {
+    "stage" : "missing:subject",
+    "calls" : 3,
+    "tokens" : 2669,
+    "ms" : 8750
+  }, {
+    "stage" : "missing:payment",
+    "calls" : 3,
+    "tokens" : 7041,
+    "ms" : 30136
+  }, {
+    "stage" : "missing:effect",
+    "calls" : 3,
+    "tokens" : 2051,
+    "ms" : 4963
+  }, {
+    "stage" : "missing:warranty",
+    "calls" : 3,
+    "tokens" : 3093,
+    "ms" : 9478
+  }, {
+    "stage" : "missing:penalty",
+    "calls" : 3,
+    "tokens" : 4114,
+    "ms" : 14192
+  }, {
+    "stage" : "missing:acceptance",
+    "calls" : 3,
+    "tokens" : 1907,
+    "ms" : 4166
+  }, {
+    "stage" : "missing:dispute",
+    "calls" : 3,
+    "tokens" : 1178,
+    "ms" : 2366
+  } ]
+}
