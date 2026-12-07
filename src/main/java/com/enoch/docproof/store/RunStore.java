@@ -139,6 +139,36 @@ public final class RunStore {
         }
     }
 
+    /**
+     * 建配对任务：doc_ids 里放两份文档（主合同 + 补充协议）。
+     * <p>task.doc_ids 本来就是数组，配对不需要新表。
+     */
+    public static UUID createOrGetPair(Connection conn, UUID mainDoc, UUID suppDoc, String version)
+            throws SQLException {
+        UUID[] ids = new UUID[]{mainDoc, suppDoc};
+        try (PreparedStatement find = conn.prepareStatement(
+                "SELECT task_id FROM task WHERE doc_ids = ? AND pipeline_version = ? "
+                        + "AND kind = 'PAIR' AND status <> 'FAILED'")) {
+            find.setArray(1, conn.createArrayOf("uuid", ids));
+            find.setString(2, version);
+            try (ResultSet rs = find.executeQuery()) {
+                if (rs.next()) {
+                    return (UUID) rs.getObject(1);
+                }
+            }
+        }
+        try (PreparedStatement ins = conn.prepareStatement(
+                "INSERT INTO task (task_id, status, doc_ids, pipeline_version, kind) "
+                        + "VALUES (gen_random_uuid(), 'QUEUED', ?, ?, 'PAIR') RETURNING task_id")) {
+            ins.setArray(1, conn.createArrayOf("uuid", ids));
+            ins.setString(2, version);
+            try (ResultSet rs = ins.executeQuery()) {
+                rs.next();
+                return (UUID) rs.getObject(1);
+            }
+        }
+    }
+
     /** 任务的成本与耗时（给页面显示"这次跑了多久、花了多少"） */
     public static double[] costOf(Connection conn, UUID taskId) throws SQLException {
         try (PreparedStatement ps = conn.prepareStatement(

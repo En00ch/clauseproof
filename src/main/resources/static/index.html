@@ -33,6 +33,7 @@
      border-left:3px solid var(--line);padding:8px 10px;border-radius:0 6px 6px 0}
   mark{background:#fef08a;padding:0 2px;border-radius:3px}
   .note{color:var(--muted);font-size:12.5px}
+  .pick{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
   details summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin-top:14px}
   table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
   th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -54,7 +55,21 @@
     <div class="note" id="status"></div>
   </div>
 
+  <div id="pair">
+    <h2 style="margin-top:26px">或者：配对审查（主合同 + 补充协议）</h2>
+    <div class="note">两份一起传，看补充协议改了什么、改完之后主合同还有哪些条款没跟着改。</div>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+      <label class="pick">主合同 <input type="file" id="mainFile" accept="application/pdf"></label>
+      <label class="pick">补充协议 <input type="file" id="suppFile" accept="application/pdf"></label>
+      <button id="pairBtn" style="padding:8px 18px;border-radius:8px;border:1px solid #1d4ed8;
+              background:#1d4ed8;color:#fff;cursor:pointer">开始比对</button>
+    </div>
+    <div class="bar"><i id="pairBar"></i></div>
+    <div class="note" id="pairStatus"></div>
+  </div>
+
   <div id="result" hidden></div>
+  <div id="pairResult" hidden></div>
 
   <footer>
     结论都附页码与字符偏移，可回原 PDF 核对；报告生成后会自动回验一遍证据。
@@ -71,6 +86,11 @@ if (params.get("taskId")) {
   $("upload").hidden = true;
   show(params.get("taskId"));
 }
+if (params.get("pairTaskId")) {
+  $("upload").hidden = true;
+  $("pair").hidden = true;
+  showPair(params.get("pairTaskId"));
+}
 
 $("drop").onclick = () => $("file").click();
 $("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("on"); };
@@ -80,6 +100,70 @@ $("drop").ondrop = (e) => {
   if (e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]);
 };
 $("file").onchange = (e) => { if (e.target.files[0]) upload(e.target.files[0]); };
+
+// ── 配对审查 ─────────────────────────────────────────────
+$("pairBtn").onclick = () => {
+  const a = $("mainFile").files[0], b = $("suppFile").files[0];
+  if (!a || !b) { $("pairStatus").textContent = "请选择两份 PDF"; return; }
+  pairUpload(a, b);
+};
+
+async function pairUpload(a, b) {
+  $("pairStatus").textContent = "上传中…";
+  const fd = new FormData();
+  fd.append("main", a); fd.append("supp", b);
+  const r = await fetch("/api/pairs", { method: "POST", body: fd });
+  const j = await r.json();
+  if (!r.ok) { $("pairStatus").textContent = "失败：" + (j.error || r.status); return; }
+  $("pairStatus").textContent = "已入队，正在逐主题比对…";
+  pollPair(j.jobId);
+}
+
+async function pollPair(jobId) {
+  const r = await fetch("/api/pairs/jobs/" + jobId);
+  const j = await r.json();
+  $("pairBar").style.width = Math.round((j.progress || 0) * 100) + "%";
+  $("pairStatus").textContent = j.message || j.status;
+  if (j.status === "DONE") { showPair(j.taskId); return; }
+  if (j.status === "FAILED") { $("pairStatus").textContent = "失败：" + (j.error || ""); return; }
+  setTimeout(() => pollPair(jobId), 1500);
+}
+
+const VERDICT = { CONFLICT: ["矛盾", "miss"], MODIFIED: ["变更", "suspect"],
+                  NEW: ["新增", "ok"], IRRELEVANT: ["无关", ""] };
+
+async function showPair(taskId) {
+  const r = await fetch("/api/pairs/" + taskId);
+  const d = await r.json();
+  const html = [];
+  html.push(`<h2>变更审查：${esc(d.mainDoc || "")} → ${esc(d.suppDoc || "")}</h2>`);
+  const changed = d.topics.filter(t => t.verdict !== "IRRELEVANT");
+  html.push(`<div class="note">共比对 ${d.topics.length} 个主题，${changed.length} 个有变化；`
+    + `模型调用 ${d.calls} 次。</div>`);
+  for (const t of d.topics) {
+    if (t.verdict === "IRRELEVANT") continue;
+    const v = VERDICT[t.verdict] || [t.verdict, ""];
+    html.push(`<div class="finding">
+      <div class="head"><b>${esc(t.topic)}</b>
+        <span class="tag ${v[1]}">${v[0]}</span>
+        <span class="note">三票 ${esc(t.votes || "")}${t.unanimous === false ? "（不稳定）" : ""}</span></div>`);
+    if (t.reason) html.push(`<div class="q">${esc(t.reason)}</div>`);
+    if (t.risk) html.push(`<div class="q" style="border-left-color:#b45309">⚠ 残留风险：${esc(t.risk)}</div>`);
+    for (const e of (t.mainEvidence || []).slice(0, 2)) {
+      html.push(`<div class="q"><span class="note">主合同 p${e.page}</span> ${esc((e.quote || "").slice(0, 90))}</div>`);
+    }
+    for (const e of (t.suppEvidence || []).slice(0, 2)) {
+      html.push(`<div class="q"><span class="note">补充协议 p${e.page}</span> ${esc((e.quote || "").slice(0, 90))}</div>`);
+    }
+    html.push(`</div>`);
+  }
+  const same = d.topics.length - changed.length;
+  if (same > 0) html.push(`<div class="note">另有 ${same} 个主题判为无关（命中的句子不是在约定同一件事），未列出。</div>`);
+  $("pairResult").innerHTML = html.join("");
+  $("pairResult").hidden = false;
+  $("upload").hidden = true;
+  $("pair").hidden = true;
+}
 
 async function upload(file) {
   $("status").textContent = "上传中…";
