@@ -126,7 +126,20 @@ async function show(taskId) {
       <div class="card"><b>${d.missing}</b><span>缺失项</span></div>
       <div class="card"><b>${d.suspect}</b><span>疑似缺失</span></div>
       <div class="card"><b>${present}</b><span>已约定</span></div>
+      ${d.cost ? `<div class="card"><b>${d.cost.calls}</b><span>模型调用</span></div>
+      <div class="card"><b>${(d.cost.elapsedMs / 1000).toFixed(0)}s</b><span>耗时</span></div>` : ""}
     </div>`);
+
+  if (d.values && d.values.length) {
+    html.push(`<h2>抽到的关键字段</h2>
+      <table><tr><th>字段</th><th>值</th><th>类型</th><th>第几页</th><th>原文</th></tr>`);
+    for (const v of d.values) {
+      html.push(`<tr><td><code>${esc(v.field)}</code></td><td><b>${esc(v.value)}</b></td>
+        <td>${esc(v.kind)}</td><td>${v.page ?? "-"}</td>
+        <td class="q">${esc((v.quote || "").slice(0, 60))}</td></tr>`);
+    }
+    html.push(`</table>`);
+  }
 
   html.push(`<h2>需要你确认</h2>`);
   if (!problems.length) {

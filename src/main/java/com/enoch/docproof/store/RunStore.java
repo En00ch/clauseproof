@@ -139,6 +139,20 @@ public final class RunStore {
         }
     }
 
+    /** 任务的成本与耗时（给页面显示"这次跑了多久、花了多少"） */
+    public static double[] costOf(Connection conn, UUID taskId) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT calls, tokens, elapsed_ms FROM task WHERE task_id = ?")) {
+            ps.setObject(1, taskId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return new double[]{0, 0, 0};
+                }
+                return new double[]{rs.getInt(1), rs.getInt(2), rs.getInt(3)};
+            }
+        }
+    }
+
     /** 读任务当前状态（没有则返回 null） */
     public static String status(Connection conn, UUID taskId) throws SQLException {
         try (PreparedStatement ps = conn.prepareStatement(

@@ -245,6 +245,12 @@ public class JobService {
             out.put("findings", list);
             out.put("missing", c[0]);
             out.put("suspect", c[1]);
+            double[] cost = RunStore.costOf(conn, taskId);
+            Map<String, Object> costMap = new java.util.LinkedHashMap<>();
+            costMap.put("calls", (int) cost[0]);
+            costMap.put("tokens", (int) cost[1]);
+            costMap.put("elapsedMs", (int) cost[2]);
+            out.put("cost", costMap);
             return out;
         }
     }
