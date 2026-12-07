@@ -128,6 +128,17 @@ public final class RunStore {
         }
     }
 
+    /** 任务关联的文档 id（单文档任务取第一个） */
+    public static UUID docIdOf(Connection conn, UUID taskId) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT doc_ids[1] FROM task WHERE task_id = ?")) {
+            ps.setObject(1, taskId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? (UUID) rs.getObject(1) : null;
+            }
+        }
+    }
+
     /** 读任务当前状态（没有则返回 null） */
     public static String status(Connection conn, UUID taskId) throws SQLException {
         try (PreparedStatement ps = conn.prepareStatement(

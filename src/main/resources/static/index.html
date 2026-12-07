@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClauseProof · 合同问题检查</title>
+<style>
+  :root{--ink:#1a1a1a;--muted:#6b7280;--line:#e5e7eb;--bg:#f7f7f8;
+        --red:#b91c1c;--amber:#b45309;--green:#15803d;--blue:#1d4ed8}
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px;font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+       color:var(--ink);background:var(--bg)}
+  .wrap{max-width:960px;margin:0 auto;background:#fff;padding:36px 40px;
+        border:1px solid var(--line);border-radius:12px}
+  h1{font-size:23px;margin:0 0 6px}
+  h2{font-size:17px;margin:30px 0 10px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+  .meta{color:var(--muted);font-size:13px}
+  .drop{border:2px dashed var(--line);border-radius:10px;padding:36px;text-align:center;
+        color:var(--muted);cursor:pointer;transition:.15s}
+  .drop:hover,.drop.on{border-color:var(--blue);color:var(--blue);background:#f8fbff}
+  .cards{display:flex;gap:14px;margin:20px 0 4px;flex-wrap:wrap}
+  .card{flex:1 1 140px;border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+  .card b{display:block;font-size:25px;line-height:1.2}
+  .card span{color:var(--muted);font-size:12px}
+  ul.guide{margin:6px 0 0;padding-left:20px}
+  ul.guide li{margin:3px 0}
+  .finding{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:10px 0}
+  .finding .head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .tag{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;
+       border:1px solid currentColor;white-space:nowrap}
+  .miss{color:var(--red)} .suspect{color:var(--amber)} .ok{color:var(--green)}
+  .q{color:#374151;font-size:13px;margin-top:8px;background:#fbfbfc;
+     border-left:3px solid var(--line);padding:8px 10px;border-radius:0 6px 6px 0}
+  mark{background:#fef08a;padding:0 2px;border-radius:3px}
+  .note{color:var(--muted);font-size:12.5px}
+  details summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin-top:14px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-size:12px;white-space:nowrap}
+  .bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:14px}
+  .bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .4s}
+  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ClauseProof · 合同问题检查</h1>
+  <div class="meta" id="meta">上传一份 PDF，检查缺失 / 矛盾 / 越界；每条结论都带原文位置。</div>
+
+  <div id="upload">
+    <div class="drop" id="drop">把 PDF 拖到这里，或点击选择文件</div>
+    <input type="file" id="file" accept="application/pdf" hidden>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="note" id="status"></div>
+  </div>
+
+  <div id="result" hidden></div>
+
+  <footer>
+    结论都附页码与字符偏移，可回原 PDF 核对；报告生成后会自动回验一遍证据。
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// 支持 ?taskId= 直接看某次结果（刷新页面不丢、也方便截图）
+const params = new URLSearchParams(location.search);
+if (params.get("taskId")) {
+  $("upload").hidden = true;
+  show(params.get("taskId"));
+}
+
+$("drop").onclick = () => $("file").click();
+$("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("on"); };
+$("drop").ondragleave = () => $("drop").classList.remove("on");
+$("drop").ondrop = (e) => {
+  e.preventDefault(); $("drop").classList.remove("on");
+  if (e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]);
+};
+$("file").onchange = (e) => { if (e.target.files[0]) upload(e.target.files[0]); };
+
+async function upload(file) {
+  $("status").textContent = "上传中…";
+  const fd = new FormData();
+  fd.append("file", file);
+  const r = await fetch("/api/reports", { method: "POST", body: fd });
+  const j = await r.json();
+  if (!r.ok) { $("status").textContent = "失败：" + (j.error || r.status); return; }
+  $("status").textContent = "已入队，正在检查…";
+  poll(j.jobId);
+}
+
+async function poll(jobId) {
+  const r = await fetch("/api/jobs/" + jobId);
+  const j = await r.json();
+  $("bar").style.width = Math.round((j.progress || 0) * 100) + "%";
+  $("status").textContent = j.message || j.status;
+  if (j.status === "DONE") { show(j.taskId); return; }
+  if (j.status === "FAILED") { $("status").textContent = "失败：" + (j.error || ""); return; }
+  setTimeout(() => poll(jobId), 1500);
+}
+
+async function show(taskId) {
+  const r = await fetch("/api/reports/" + taskId);
+  const d = await r.json();
+  const html = [];
+  const val = {};
+  for (const v of (d.values || [])) val[v.field] = v.value;
+  const labels = { amount: ["金额", "元"], payment: ["付款分期", ""], term: ["期限", ""],
+                   signDate: ["签署日期", ""], penalty: ["违约金", ""] };
+  const present = d.findings.filter(f => f.verdict === "PRESENT").length;
+  const problems = d.findings.filter(f => f.verdict !== "PRESENT");
+
+  html.push(`<h2>这份合同在说什么</h2><ul class="guide">`);
+  for (const k of ["amount", "payment", "term", "signDate", "penalty"]) {
+    if (!val[k]) continue;
+    const v = k === "payment" ? val[k].split(",").join(" / ") : val[k];
+    html.push(`<li>${labels[k][0]}：<b>${esc(v)}</b>${labels[k][1] ? " " + labels[k][1] : ""}</li>`);
+  }
+  html.push(`<li>检查了 <b>${d.findings.length}</b> 项：${problems.length} 项需确认、${present} 项已约定</li>`);
+  html.push(`</ul>`);
+
+  html.push(`<div class="cards">
+      <div class="card"><b>${d.missing}</b><span>缺失项</span></div>
+      <div class="card"><b>${d.suspect}</b><span>疑似缺失</span></div>
+      <div class="card"><b>${present}</b><span>已约定</span></div>
+    </div>`);
+
+  html.push(`<h2>需要你确认</h2>`);
+  if (!problems.length) {
+    html.push(`<div class="note">没有发现问题：${d.findings.length} 项检查项均已约定。</div>`);
+  }
+  for (const f of problems) {
+    const cls = f.verdict === "MISSING" ? "miss" : "suspect";
+    const label = f.verdict === "MISSING" ? "缺失" : "疑似缺失";
+    html.push(`<div class="finding">
+      <div class="head"><b>${esc(f.label || f.item)}</b>
+        <span class="tag ${cls}">${label}</span>
+        <span class="note">${esc(f.tier || "")} · 第 ${f.page ?? "-"} 页</span></div>`);
+    if (f.pre !== undefined) {
+      html.push(`<div class="q">${esc(f.pre)}<mark>${esc(f.hit)}</mark>${esc(f.post)}</div>`);
+    } else if (f.quote) {
+      html.push(`<div class="q">${esc(f.quote)}</div>`);
+    }
+    if (f.votes) {
+      html.push(`<div class="note">三票 ${esc(f.votes)}${f.stable === false ? "（不稳定）" : ""}</div>`);
+    }
+    html.push(`</div>`);
+  }
+  html.push(`<details><summary>技术细节（证据状态 / 复核状态）</summary>
+    <table><tr><th>清单项</th><th>判定</th><th>证据状态</th><th>复核</th></tr>`);
+  for (const f of d.findings) {
+    html.push(`<tr><td>${esc(f.item)}</td><td>${esc(f.verdict)}</td>
+      <td>${esc(f.evidenceState)}${f.evidenceVerified ? " ✓" : ""}</td>
+      <td>${esc(f.reviewState)}</td></tr>`);
+  }
+  html.push(`</table></details>`);
+  $("result").innerHTML = html.join("");
+  $("result").hidden = false;
+  $("upload").hidden = true;
+}
+</script>
+</body>
+</html>

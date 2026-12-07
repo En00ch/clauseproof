@@ -10,6 +10,7 @@ import com.enoch.docproof.store.Db;
 import com.enoch.docproof.store.DocumentStore;
 import com.enoch.docproof.store.IssueStore;
 import com.enoch.docproof.store.RunStore;
+import com.enoch.docproof.store.ValueStore;
 import com.enoch.docproof.trace.Trace;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
@@ -142,11 +143,23 @@ public class JobService {
             if (doc == null) {
                 throw new IllegalStateException("文档未入库: " + sha);
             }
+            // 字段值先入库：页面要靠它说清"金额多少、怎么付款"
+            java.util.List<ValueStore.Value> vals = new java.util.ArrayList<>();
+            for (JsonNode v : root.path("values")) {
+                vals.add(new ValueStore.Value(v.path("field").asString(), v.path("value").asString(),
+                        v.path("kind").asString(), v.path("status").asString(),
+                        v.path("source").asString(),
+                        v.hasNonNull("page") ? v.path("page").asInt() : null,
+                        v.hasNonNull("startIncl") ? v.path("startIncl").asInt() : null,
+                        v.hasNonNull("endIncl") ? v.path("endIncl").asInt() : null,
+                        v.path("quote").asString()));
+            }
+            ValueStore.replace(conn, doc.id(), vals);
+
             for (JsonNode f : root.path("findings")) {
                 String verdict = f.path("verdict").asString();
-                if ("PRESENT".equals(verdict)) {
-                    continue;
-                }
+                // PRESENT 也要入库：页面要能说"7 项里 6 项已约定"，
+                // 否则干净合同看起来像"什么都没查"
                 JsonNode ev = f.path("evidence").isArray() && f.path("evidence").size() > 0
                         ? f.path("evidence").get(0) : null;
                 IssueStore.insert(conn, taskId, doc.id(), new IssueStore.NewIssue(
@@ -183,14 +196,71 @@ public class JobService {
         return jobs.get(jobId);
     }
 
-    /** 结果：从库里读，不依赖内存——进程重启也能查历史 */
+    /**
+     * 结果：从库里读，不依赖内存——进程重启也能查历史。
+     *
+     * <p>每条结论额外带 {@code pre/hit/post} 三段：服务端按偏移从 page 表切好，
+     * 前端只负责显示。**偏移换算只留在一处**，免得前后端各算一套、迟早对不上。
+     */
     public Map<String, Object> result(UUID taskId) throws Exception {
         try (Connection conn = Db.open()) {
-            conn.setAutoCommit(false);   // 显式事务：JDBC 默认 autocommit=true，直接 commit() 会报错
-            var list = IssueStore.listByTask(conn, taskId);
+            conn.setAutoCommit(false);   // 显式事务：JDBC 默认 autocommit=true
+            List<Map<String, Object>> list = IssueStore.listByTask(conn, taskId);
             int[] c = IssueStore.counts(conn, taskId);
-            return Map.of("taskId", taskId.toString(), "findings", list,
-                    "missing", c[0], "suspect", c[1]);
+            UUID docId = RunStore.docIdOf(conn, taskId);
+            java.util.Map<Integer, String> pageCache = new java.util.HashMap<>();
+            if (docId != null) {
+                for (Map<String, Object> f : list) {
+                    Object pageObj = f.get("page");
+                    Object startObj = f.get("startIncl");
+                    Object endObj = f.get("endIncl");
+                    if (!(pageObj instanceof Number p) || !(startObj instanceof Number s)
+                            || !(endObj instanceof Number e)) {
+                        continue;
+                    }
+                    int page = p.intValue();
+                    int start = s.intValue();
+                    int end = e.intValue();
+                    String text = pageCache.computeIfAbsent(page, pn -> {
+                        try {
+                            return pageText(conn, docId, pn);
+                        } catch (Exception ex) {
+                            return "";
+                        }
+                    });
+                    if (text == null || text.isEmpty() || end + 1 > text.length()
+                            || start < 0 || start >= text.length()) {
+                        continue;
+                    }
+                    f.put("pre", flat(text.substring(Math.max(0, start - 60), start)));
+                    f.put("hit", flat(text.substring(start, end + 1)));
+                    f.put("post", flat(text.substring(end + 1, Math.min(text.length(), end + 41))));
+                }
+            }
+            java.util.List<Map<String, Object>> values = docId == null
+                    ? java.util.List.of() : ValueStore.list(conn, docId);
+            Map<String, Object> out = new java.util.LinkedHashMap<>();
+            out.put("taskId", taskId.toString());
+            out.put("values", values);
+            out.put("findings", list);
+            out.put("missing", c[0]);
+            out.put("suspect", c[1]);
+            return out;
         }
+    }
+
+    private static String pageText(Connection conn, UUID docId, int pageNo) throws Exception {
+        try (var ps = conn.prepareStatement(
+                "SELECT text FROM page WHERE doc_id = ? AND page_no = ?")) {
+            ps.setObject(1, docId);
+            ps.setInt(2, pageNo);
+            try (var rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString(1) : "";
+            }
+        }
+    }
+
+    private static String flat(String s) {
+        return s.replace("\n", " ").replace("\r", " ");
     }
 }

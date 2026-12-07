@@ -1,0 +1,254 @@
+{
+  "doc" : {
+    "name" : "8915134d300eb2ff8dbed59f3567019f66af4a79c6c4d3db735d8f0b49a33518.pdf",
+    "sha256" : "8915134d300eb2ff8dbed59f3567019f66af4a79c6c4d3db735d8f0b49a33518",
+    "pages" : 2,
+    "docType" : "CONTRACT",
+    "warnings" : 0
+  },
+  "run" : {
+    "pipelineVersion" : "f5a29992",
+    "elapsedMs" : 71754,
+    "calls" : 24,
+    "tokens" : 24277,
+    "llmMs" : 10927,
+    "evidenceVerified" : true
+  },
+  "values" : [ {
+    "field" : "amount",
+    "value" : "19600.00",
+    "kind" : "WRITTEN",
+    "status" : "OK",
+    "source" : "MODEL",
+    "page" : 1,
+    "startIncl" : 321,
+    "endIncl" : 334,
+    "quote" : "合同总价（元） 19600元"
+  }, {
+    "field" : "penalty",
+    "value" : "0.01",
+    "kind" : "WRITTEN",
+    "status" : "OK",
+    "source" : "MODEL",
+    "page" : 2,
+    "startIncl" : 315,
+    "endIncl" : 330,
+    "quote" : "应向乙方偿付合同总价1%的违约金"
+  }, {
+    "field" : "signDate",
+    "value" : "2025",
+    "kind" : "WRITTEN",
+    "status" : "OK",
+    "source" : "RULE",
+    "page" : 2,
+    "startIncl" : 1017,
+    "endIncl" : 1027,
+    "quote" : "2025年7月 2 日"
+  } ],
+  "findings" : [ {
+    "item" : "subject",
+    "label" : "合同标的",
+    "tier" : "core",
+    "verdict" : "PRESENT",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "已明确采购标的的名称、品牌型号、配置、数量、单价及总价，并约定质保期后终身维修的服务范围与收费方式，具备可执行判断标准。",
+    "evidence" : [ {
+      "page" : 2,
+      "startIncl" : 94,
+      "endIncl" : 155,
+      "quote" : "质保期届满后，乙方对本合同\n项下货 物提供终身维修服务，且维修时只收取所需维修部件的成本费，服务内容应与质保期内的要求相一致"
+    }, {
+      "page" : 1,
+      "startIncl" : 176,
+      "endIncl" : 435,
+      "quote" : "\n一、采购标的\n二、金额单位：元\n序 号 采购计划文号 商品名称 品牌 型号 配置要求 数量 单位 成交单价\nJCSC34122 中科可控天阔T40海光\n天阔\n1 120250224 国产台式计算机 中科可控 C86-3G，2G独立显 4 台 4900\nT40\n号 卡，23.8英寸显示器\n合同总价（元） 19600元\n合同总价（大写） 壹万玖仟陆佰元整\n注：\n合同总价包含商品到达甲方并能正常使用所需的一切费用，包括但不限于商品购置费、包装费、运输费、装卸费、保\n险费、安装调试费、技术服务费、培训费以及保修费、税费等"
+    } ]
+  }, {
+    "item" : "payment",
+    "label" : "付款条件",
+    "tier" : "core",
+    "verdict" : "PRESENT",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "文本具体约定了发票前置与拒付后果、履约保证金比例/期限/形式、逾期付款违约金计算标准及验收合格后开票结算程序，具备可执行内容。",
+    "evidence" : [ {
+      "page" : 1,
+      "startIncl" : 1044,
+      "endIncl" : 1074,
+      "quote" : " 甲方未收到发票的，有权不予支付相应款项，并不承担延迟付款责任"
+    }, {
+      "page" : 1,
+      "startIncl" : 437,
+      "endIncl" : 549,
+      "quote" : "\n二、支付与交付\n1、履约保证金（无）\n是否需要缴纳保证金无\n本合同签订后3个工作日内，乙方应向甲方支付不超过合同总价0.1%的履约保证金，作为乙方认真履行合同条款的保\n证，鼓励使用保险、保函等非现金形式代替现金缴纳履约保证金"
+    }, {
+      "page" : 2,
+      "startIncl" : 285,
+      "endIncl" : 330,
+      "quote" : "\n五、违约责任\n1、甲方逾期支付货款或无正当理由拒付货款的，应向乙方偿付合同总价1%的违约金"
+    }, {
+      "page" : 1,
+      "startIncl" : 972,
+      "endIncl" : 1013,
+      "quote" : "\n4、货款结算\n验收项目验收合格后，乙方应向甲方开具等额有效的发票并在系统中上传发票"
+    } ]
+  }, {
+    "item" : "effect",
+    "label" : "合同生效",
+    "tier" : "core",
+    "verdict" : "PRESENT",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "第2句明确约定了合同经甲乙双方加盖公章后生效，属于可执行的生效条件，具备实质内容。",
+    "evidence" : [ {
+      "page" : 2,
+      "startIncl" : 524,
+      "endIncl" : 685,
+      "quote" : "\n六、合同生效及其他\n《中华人民共和国政府采购法》《中华人民共和国民法典》《安徽省政府采购“徽采云”电子卖场管理办法》《安徽省政\n府采购“徽采云”电子卖场网上超市供应商承诺书》《安徽省政府采购“徽采云”电子卖场网上超市商品管理要求》《安徽省电\n子卖场（网上超市）项目协议书》是本合同不可分割的组成部分，本合同未尽事宜从其规定"
+    }, {
+      "page" : 2,
+      "startIncl" : 687,
+      "endIncl" : 728,
+      "quote" : "\n本合同一式2份，本合同经甲乙双方加盖公章后生效，甲乙双方各执1份，具有同等法律效力"
+    } ]
+  }, {
+    "item" : "warranty",
+    "label" : "质保",
+    "tier" : "core",
+    "verdict" : "PRESENT",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "第1句明确质保期起止，第2句约定质保期后终身维修及收费，第4句约定质量保证违约时第三方保修费用由乙方承担，具备实质内容。",
+    "evidence" : [ {
+      "page" : 2,
+      "startIncl" : 0,
+      "endIncl" : 35,
+      "quote" : "货物质保期自甲方收货之日起至原厂质保期届满且经甲方确认无任何质量问题时止"
+    }, {
+      "page" : 2,
+      "startIncl" : 94,
+      "endIncl" : 155,
+      "quote" : "质保期届满后，乙方对本合同\n项下货 物提供终身维修服务，且维修时只收取所需维修部件的成本费，服务内容应与质保期内的要求相一致"
+    }, {
+      "page" : 1,
+      "startIncl" : 176,
+      "endIncl" : 435,
+      "quote" : "\n一、采购标的\n二、金额单位：元\n序 号 采购计划文号 商品名称 品牌 型号 配置要求 数量 单位 成交单价\nJCSC34122 中科可控天阔T40海光\n天阔\n1 120250224 国产台式计算机 中科可控 C86-3G，2G独立显 4 台 4900\nT40\n号 卡，23.8英寸显示器\n合同总价（元） 19600元\n合同总价（大写） 壹万玖仟陆佰元整\n注：\n合同总价包含商品到达甲方并能正常使用所需的一切费用，包括但不限于商品购置费、包装费、运输费、装卸费、保\n险费、安装调试费、技术服务费、培训费以及保修费、税费等"
+    }, {
+      "page" : 2,
+      "startIncl" : 452,
+      "endIncl" : 522,
+      "quote" : "\n3、乙方违反本合同的有关质量保证和售后服务等的，甲方有权委托第三方进行保修，所产生的费用由乙方承担，同时\n乙方参照本条第2款约定承担违约责任"
+    } ]
+  }, {
+    "item" : "penalty",
+    "label" : "违约金",
+    "tier" : "core",
+    "verdict" : "PRESENT",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "三句都含有实质内容：第1句明确了违约金由乙方承担，并从履约保证金和货款中扣除，包含支付主体和强制执行程序；第2句明确了逾期付款的触发情形，以及按合同总价1%计算违约金的标准；第3句明确了逾期供货和未按时安装调试的触发情形，以及按0.01%计算违约金的标准和损失补足责任。",
+    "evidence" : [ {
+      "page" : 1,
+      "startIncl" : 551,
+      "endIncl" : 629,
+      "quote" : "乙方没有履行本合同项下约定的责任和义务所需承担的\n违约金、赔偿金及其他费用， 甲方有权直接从履约保证金中扣除，履约保证金中不足以扣除的，甲方有权从货款中扣\n除"
+    }, {
+      "page" : 2,
+      "startIncl" : 285,
+      "endIncl" : 330,
+      "quote" : "\n五、违约责任\n1、甲方逾期支付货款或无正当理由拒付货款的，应向乙方偿付合同总价1%的违约金"
+    }, {
+      "page" : 2,
+      "startIncl" : 332,
+      "endIncl" : 450,
+      "quote" : "\n2、乙方逾期供货的， 自逾期之日起，应立即采取补救措施，并赔偿甲方合同总价款的0.01%作为违约金，该违约金\n不足 以弥补甲方实际损失的，应赔偿甲方所有实际损失；乙方未在约定时间内完成安装调试 (如有) 的，参照前款约定承\n担违约 责任"
+    } ]
+  }, {
+    "item" : "acceptance",
+    "label" : "验收",
+    "tier" : "core",
+    "verdict" : "PRESENT",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "第3句明确约定了验收主体（甲方）、验收期限（收到申请后5个工作日内）和验收标准依据，具备可执行实质内容。",
+    "evidence" : [ {
+      "page" : 1,
+      "startIncl" : 631,
+      "endIncl" : 652,
+      "quote" : "项目验收合格后，履约保证金由甲方无息返还乙方"
+    }, {
+      "page" : 1,
+      "startIncl" : 789,
+      "endIncl" : 825,
+      "quote" : "\n3、安装与验收\n乙方在甲方指定的时间内，按照甲方的要求完成货物的安装调试"
+    }, {
+      "page" : 1,
+      "startIncl" : 883,
+      "endIncl" : 970,
+      "quote" : "甲方在收到验收申请后5个工作日内，按照\n《安徽省政府采购“徽采云”电子卖场网上超市供应商承诺书》《安徽省电子卖场（网上超市）项目协议书》约定的验收标准\n或质量要求对商品进行验收"
+    }, {
+      "page" : 1,
+      "startIncl" : 972,
+      "endIncl" : 1013,
+      "quote" : "\n4、货款结算\n验收项目验收合格后，乙方应向甲方开具等额有效的发票并在系统中上传发票"
+    } ]
+  }, {
+    "item" : "dispute",
+    "label" : "争议解决",
+    "tier" : "core",
+    "verdict" : "PRESENT",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "明确约定了管辖法院为甲方所在地人民法院，属于可执行的争议解决实质内容。",
+    "evidence" : [ {
+      "page" : 2,
+      "startIncl" : 791,
+      "endIncl" : 808,
+      "quote" : "协商不成的，可向甲方所在地人民法院诉"
+    } ]
+  } ],
+  "violations" : [ ],
+  "cost" : [ {
+    "stage" : "other",
+    "calls" : 3,
+    "tokens" : 4480,
+    "ms" : 10896
+  }, {
+    "stage" : "missing:subject",
+    "calls" : 3,
+    "tokens" : 2697,
+    "ms" : 7061
+  }, {
+    "stage" : "missing:payment",
+    "calls" : 3,
+    "tokens" : 4873,
+    "ms" : 18832
+  }, {
+    "stage" : "missing:effect",
+    "calls" : 3,
+    "tokens" : 1961,
+    "ms" : 4739
+  }, {
+    "stage" : "missing:warranty",
+    "calls" : 3,
+    "tokens" : 4018,
+    "ms" : 11871
+  }, {
+    "stage" : "missing:penalty",
+    "calls" : 3,
+    "tokens" : 2411,
+    "ms" : 6549
+  }, {
+    "stage" : "missing:acceptance",
+    "calls" : 3,
+    "tokens" : 2597,
+    "ms" : 8740
+  }, {
+    "stage" : "missing:dispute",
+    "calls" : 3,
+    "tokens" : 1240,
+    "ms" : 2475
+  } ]
+}
