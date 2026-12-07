@@ -50,6 +50,15 @@ public final class ReportVerifier {
     private static final Pattern OFFSET_EVIDENCE = Pattern.compile(
             "<div class=\"q\">p(\\d+)\\s*\\[(\\d+),(\\d+)\\]\\s?(.*?)</div>", Pattern.DOTALL);
 
+    /**
+     * 高亮版证据：{@code <div class="q" data-page="2" data-start="626" data-end="656">…<mark>命中</mark>…</div>}
+     * <p>新版报告用它代替"[start,end] 原文"的纯文本写法：人要看上下文，机器要偏移。
+     * 校验方式是"<mark> 里的内容必须逐字等于原文 [start,end] 切片"。
+     */
+    private static final Pattern HIGHLIGHT_EVIDENCE = Pattern.compile(
+            "<div class=\"q\" data-page=\"(\\d+)\" data-start=\"(\\d+)\" data-end=\"(\\d+)\"[^>]*>(.*?)</div>",
+            Pattern.DOTALL);
+
     /** 只有页码的证据：<td class="q">p4 &nbsp;…</td> */
     private static final Pattern PAGE_EVIDENCE = Pattern.compile(
             "<td class=\"q\">p(\\d+)\\s*(?:&nbsp;)?\\s*(.*?)</td>", Pattern.DOTALL);
@@ -108,6 +117,29 @@ public final class ReportVerifier {
                 whitespaceOnly++;
             } else {
                 failures.add("p" + page + " [" + start + "," + end + "]\n      报告: " + clip(shown)
+                        + "\n      原文: " + clip(actual));
+            }
+        }
+
+        Matcher hm = HIGHLIGHT_EVIDENCE.matcher(content);
+        while (hm.find()) {
+            offsetTotal++;
+            int page = Integer.parseInt(hm.group(1));
+            int start = Integer.parseInt(hm.group(2));
+            int end = Integer.parseInt(hm.group(3));
+            String inner = hm.group(4);
+            Matcher mk = Pattern.compile("<mark>(.*?)</mark>", Pattern.DOTALL).matcher(inner);
+            String shown = mk.find() ? unescape(mk.group(1)).strip() : "";
+            String text = pageText(parsed, page);
+            if (text == null || end + 1 > text.length()) {
+                failures.add("p" + page + " 偏移越界");
+                continue;
+            }
+            String actual = text.substring(start, end + 1).strip();
+            if (squash(actual).equals(squash(shown))) {
+                offsetOk++;
+            } else {
+                failures.add("p" + page + " 高亮片段与原文不符\n      报告: " + clip(shown)
                         + "\n      原文: " + clip(actual));
             }
         }

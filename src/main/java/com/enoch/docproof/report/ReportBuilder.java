@@ -6,7 +6,9 @@ import com.enoch.docproof.parse.PageText;
 import com.enoch.docproof.parse.ParseResult;
 import com.enoch.docproof.pipeline.DocExtractor;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import com.enoch.docproof.trace.Trace;
 
 /**
@@ -58,6 +60,9 @@ public final class ReportBuilder {
                   th{color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
                   code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12.5px}
                   .q{color:#374151;font-size:12.5px}
+  .guide{margin:6px 0 0;padding-left:20px}
+  .guide li{margin:3px 0}
+  mark{background:#fef08a;padding:0 2px;border-radius:3px}
                   .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;
                        border:1px solid currentColor;white-space:nowrap}
                   td:first-child{white-space:nowrap;width:1%}
@@ -92,10 +97,14 @@ public final class ReportBuilder {
         card(html, String.valueOf(result.violations().size()), "越界");
         html.append("</div>\n");
 
-        appendMissing(html, findings);
+        appendGuide(html, parsed, result, missing, suspect);
+        appendMissing(html, parsed, findings);
         appendFields(html, result);
         appendViolations(html, result);
-        html.append(CostTable.render());
+        // 成本归因是开发者信息：默认折叠，不占用户的视线
+        html.append("<details><summary class=\"note\">运行详情（成本归因）</summary>\n")
+                .append(CostTable.render())
+                .append("</details>\n");
 
         html.append("<footer>生成于 ClauseProof。报告中的每条结论都附原文片段与页码偏移，"
                 + "可直接回原 PDF 核对。<br>"
@@ -109,8 +118,85 @@ public final class ReportBuilder {
                 .append(esc(label)).append("</span></div>\n");
     }
 
+    /**
+     * 导读：把合同翻成"谁、多少钱、怎么付、出问题怎么办"。
+     *
+     * <p><b>为什么放最前面</b>：用户读一份合同最先想知道的是这笔生意长什么样，
+     * 而不是"第 7 项清单缺失"。缺少这一段，报告就只是开发者的证据底稿。
+     *
+     * <p>数据全部来自已抽取的字段，不额外调用模型。
+     */
+    private static void appendGuide(StringBuilder html, ParseResult parsed, DocExtractor.Result result,
+                                    long missing, long suspect) {
+        Map<String, String> byField = new LinkedHashMap<>();
+        for (DocExtractor.FieldValue v : result.values()) {
+            byField.putIfAbsent(v.field(), v.value());
+        }
+        html.append("<h2>这份合同在说什么</h2>\n<ul class=\"guide\">\n");
+        item(html, "金额", byField.get("amount"), "元");
+        String pay = byField.get("payment");
+        if (pay != null && !pay.isBlank()) {
+            item(html, "付款分期", pay.replace(",", " / "), "按各期比例");
+        }
+        item(html, "期限", byField.get("term"), "");
+        item(html, "签署日期", byField.get("signDate"), "");
+        String penalty = byField.get("penalty");
+        if (penalty != null && !penalty.isBlank()) {
+            item(html, "违约金", penalty.replace(",", " / "), "");
+        }
+        html.append("<li>需要你确认：<b>").append(missing).append("</b> 项缺失、<b>")
+                .append(suspect).append("</b> 项疑似缺失</li>\n");
+        html.append("</ul>\n");
+    }
+
+    private static void item(StringBuilder html, String label, String value, String note) {
+        if (value == null || value.isBlank()) {
+            return;
+        }
+        html.append("<li>").append(esc(label)).append("：<b>").append(esc(value)).append("</b>");
+        if (note != null && !note.isBlank()) {
+            html.append(" <span class=\"note\">").append(esc(note)).append("</span>");
+        }
+        html.append("</li>\n");
+    }
+
+    /**
+     * 证据块：把命中片段放回原文上下文里高亮。
+     *
+     * <p><b>为什么用 data-* 而不是把偏移写进文本</b>：偏移是给机器校验的，
+     * 人要看的是"这句话在原文里长什么样"。
+     * {@code ReportVerifier} 会按 data-page/start/end 回原文核对，
+     * 所以高亮标记不能破坏可验证性。
+     */
+    private static void appendEvidence(StringBuilder html, ParseResult parsed, int page, int start, int end) {
+        String text = page < 1 || page > parsed.pages().size() ? "" : parsed.pages().get(page - 1).text();
+        int ctxBefore = 60;
+        int ctxAfter = 40;
+        String pre = "";
+        String hit = "";
+        String post = "";
+        if (!text.isEmpty() && end + 1 <= text.length()) {
+            int from = Math.max(0, start - ctxBefore);
+            pre = text.substring(from, Math.max(from, start));
+            hit = text.substring(start, end + 1);
+            post = text.substring(end + 1, Math.min(text.length(), end + 1 + ctxAfter));
+        }
+        html.append("<div class=\"q\" data-page=\"").append(page)
+                .append("\" data-start=\"").append(start)
+                .append("\" data-end=\"").append(end).append("\">p").append(page).append(" ")
+                .append(esc(flat(pre)))
+                .append("<mark>").append(esc(flat(hit))).append("</mark>")
+                .append(esc(flat(post)))
+                .append("</div>");
+    }
+
+    private static String flat(String s) {
+        return s.replace("\n", " ").replace("\r", " ");
+    }
+
     /** 缺失检查：只展示需要人看的（缺失 / 疑似缺失），已约定的折叠成一行 */
-    private static void appendMissing(StringBuilder html, List<MissingInvestigator.Finding> findings) {
+    private static void appendMissing(StringBuilder html, ParseResult parsed,
+                                      List<MissingInvestigator.Finding> findings) {
         if (findings.isEmpty()) {
             return;
         }
@@ -132,9 +218,7 @@ public final class ReportBuilder {
                         .append("\">(").append(esc(f.votes())).append(")</span>");
             }
             for (var h : f.evidence()) {
-                html.append("<div class=\"q\">p").append(h.page())
-                        .append(" [").append(h.startIncl()).append(",").append(h.endIncl()).append("] ")
-                        .append(esc(clip(h.quote(), 120))).append("</div>");
+                appendEvidence(html, parsed, h.page(), h.startIncl(), h.endIncl());
             }
             html.append("</td></tr>\n");
         }
