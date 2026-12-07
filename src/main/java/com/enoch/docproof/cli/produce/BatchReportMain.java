@@ -1,6 +1,7 @@
 package com.enoch.docproof.cli.produce;
 
 import com.enoch.docproof.checkpoint.FileCheckpoint;
+import com.enoch.docproof.config.Version;
 import com.enoch.docproof.report.ReportJob;
 import com.enoch.docproof.trace.Trace;
 
@@ -28,8 +29,8 @@ import java.util.stream.Stream;
  */
 public final class BatchReportMain {
 
-    /** 流水线版本：改了 prompt / schema / 解析逻辑就 bump，旧报告自动失效 */
-    private static final String PIPELINE_VERSION = "w6-1";
+    /** 流水线版本：用编译产物指纹，改了代码自动变——不靠人记得 bump */
+    private static final String PIPELINE_VERSION = Version.pipeline();
 
     /** 汇总页：按"缺失+疑似"降序，有问题的排前面 */
     private static String indexHtml(FileCheckpoint ckpt) {

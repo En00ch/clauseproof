@@ -7,11 +7,13 @@ import com.enoch.docproof.parse.ParseResult;
 import com.enoch.docproof.parse.PdfParser;
 import com.enoch.docproof.pipeline.DocExtractor;
 import com.enoch.docproof.retrieve.DocSearcher;
+import com.enoch.docproof.config.Version;
 import com.enoch.docproof.schema.DocSchema;
 import com.enoch.docproof.schema.SchemaLoader;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,7 +49,7 @@ public final class ReportJob {
      * @param out        输出 HTML
      * @param schemaName schema 资源名
      */
-    public static Summary run(Path pdf, Path out, String schemaName) throws Exception {
+    public static Summary run(Path pdf, Path out, String schemaName) throws IOException {
         long t0 = System.nanoTime();
         ParseResult parsed = PdfParser.parse(pdf);
 
@@ -76,7 +78,7 @@ public final class ReportJob {
         ReportVerifier.Result verify = ReportVerifier.verify(out, parsed);
 
         // 同时落一份结构化结果：HTML 给人看，JSON 才是事实层（进库、出接口都靠它）
-        String version = System.getProperty("docproof.pipeline.version", "w7-1");
+        String version = Version.pipeline();
         Path json = ResultJson.jsonPathFor(out);
         Files.write(json, ResultJson.build(pdf, parsed, result, findings, verify, version, elapsedMs)
                 .getBytes(StandardCharsets.UTF_8));
