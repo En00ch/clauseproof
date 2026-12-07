@@ -890,6 +890,13 @@ B: 付款方式 = 一次性，  合同 p10 §8.3，「全部服务费用由甲�
 <tr><td><strong>批量 + 汇总</strong></td><td><code>BatchReportMain &lt;pdf目录&gt; &lt;输出目录&gt;</code></td><td>19 份 18 分钟；幂等；自动生成 <code>index.html</code></td></tr>
 <tr><td><strong>复核闭环</strong></td><td><code>ReviewServerMain &lt;报告目录&gt;</code></td><td>浏览器点「接受/驳回」，驳回须选真值；<code>ReviewExportMain</code> 回流成标注</td></tr>
 </tbody></table></div>
+<p><strong>可验证性：从"承诺"变成一条能跑的测试</strong></p>
+<p><code>ReportVerifyMain &lt;报告.html&gt; &lt;对应pdf&gt;</code> 把报告里每条证据拿回原文核对：</p>
+<div class="codewrap"><span class="lang">text</span><pre><code>带偏移的证据：按 [startIncl, endIncl] 回原文切出，逐字比对
+只有页码的证据：在该页里找这句话</code></pre></div>
+<p>判定分三档——严格一致 / 仅空白差异（PDF 换行在 HTML 里变成空格）/ 被截断（<code>clip()</code> 加了省略号）。 后两类不是错误，是渲染形态差异。</p>
+<p><strong>首轮结果：19 份报告 19 份通过。</strong> 过程中查出一个真口径问题： <code>Hit.endIncl</code> 是<strong>闭区间</strong>（<code>addHit</code> 里写的是 <code>substring(ts, te + 1)</code>）， 校验器一开始按开区间切，导致每条都少一个字。</p>
+<blockquote><p>这个工具的价值不在"证明对"，而在<strong>改版式时立刻发现错</strong>。 报告一旦重新组织呈现，偏移失配会是第一批冒出来的问题。</p></blockquote>
 <p><strong>四个设计决定，每个都是踩出来的</strong></p>
 <div class="tablewrap"><table>
 <thead><tr><th>决定</th><th>为什么</th></tr></thead>
