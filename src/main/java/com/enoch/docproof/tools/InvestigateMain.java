@@ -23,6 +23,7 @@ import java.util.List;
 public final class InvestigateMain {
 
     public static void main(String[] args) throws Exception {
+        args = new String[]{"F:\\workspace-dsh\\docproof\\samples-final\\pair",  "pair-05",  "租赁",  "5",  "1"};
         if (args.length < 3) {
             System.out.println("用法: InvestigateMain <pair目录> <pair编号> <主题> [最大步数=5]");
             return;
