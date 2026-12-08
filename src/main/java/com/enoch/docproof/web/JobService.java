@@ -312,11 +312,25 @@ public class JobService {
             evidence.put("total", withAnchor);
             out.put("evidence", evidence);
             double[] cost = RunStore.costOf(conn, taskId);
+            // 成本估算：用配置的混合单价，不假装精确，页面显示"约 ¥x"
+            double pricePerM = parseDouble(com.enoch.docproof.config.AppConfig.get()
+                    .get("llm.price-per-1m-tokens", "2.0"), 2.0);
             Map<String, Object> costMap = new java.util.LinkedHashMap<>();
             costMap.put("calls", (int) cost[0]);
             costMap.put("tokens", (int) cost[1]);
             costMap.put("elapsedMs", (int) cost[2]);
+            costMap.put("cny", ((int) cost[1]) / 1_000_000.0 * pricePerM);
             out.put("cost", costMap);
+
+            // 页数：右侧面板的"第 n 页 / 共 m 页"要用
+            try (var ps = conn.prepareStatement("select page_count from doc where doc_id = ?")) {
+                ps.setObject(1, docId);
+                try (var rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        out.put("pages", rs.getInt(1));
+                    }
+                }
+            }
             return out;
         }
     }
@@ -339,6 +353,14 @@ public class JobService {
             out.put("page", pageNo);
             out.put("text", text);
             return out;
+        }
+    }
+
+    private static double parseDouble(String s, double dflt) {
+        try {
+            return Double.parseDouble(s.trim());
+        } catch (Exception e) {
+            return dflt;
         }
     }
 

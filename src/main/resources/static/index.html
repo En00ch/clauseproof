@@ -90,6 +90,9 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&l
 
 // 当前单文档任务，供右侧原文面板取页
 let CURRENT_TASK = null;
+let WINDOW_PAGES = 0;        // 总页数（来自结果接口）
+let CURRENT_PAGE = 1;
+let CURRENT_HL = [null, null];
 
 const params = new URLSearchParams(location.search);
 if (params.get("taskId")) {
@@ -173,9 +176,24 @@ async function openPage(page, start, end) {
   } else {
     body = esc(t);
   }
-  box.innerHTML = `<div class="note" style="margin-bottom:6px">第 ${page} 页</div>
-                   <div class="pt">${body}</div>`;
+  const total = WINDOW_PAGES || "?";
+  box.innerHTML = `<div class="note" style="margin-bottom:6px;display:flex;gap:10px;align-items:center">
+      <button onclick="stepPage(-1)" ${page <= 1 ? "disabled" : ""}
+        style="padding:0 8px;border:1px solid var(--line);border-radius:5px;background:#fff;cursor:pointer">‹</button>
+      第 ${page} 页 / 共 ${total} 页
+      <button onclick="stepPage(1)" ${WINDOW_PAGES && page >= WINDOW_PAGES ? "disabled" : ""}
+        style="padding:0 8px;border:1px solid var(--line);border-radius:5px;background:#fff;cursor:pointer">›</button>
+    </div>
+    <div class="pt">${body}</div>`;
+  CURRENT_PAGE = page;
+  CURRENT_HL = [start, end];
   box.scrollTop = 0;
+}
+
+function stepPage(delta) {
+  const next = CURRENT_PAGE + delta;
+  if (next < 1 || (WINDOW_PAGES && next > WINDOW_PAGES)) return;
+  openPage(next, null, null);   // 翻页时不带高亮：高亮属于具体结论
 }
 
 function bindRows() {
@@ -193,8 +211,10 @@ function bindRows() {
 // ── 单文档结果 ─────────────────────────────────────────
 async function show(taskId) {
   CURRENT_TASK = taskId;
+  WINDOW_PAGES = 0;
   const r = await fetch("/api/reports/" + taskId);
   const d = await r.json();
+  WINDOW_PAGES = d.pages || 0;
   const val = {};
   for (const v of (d.values || [])) val[v.field] = v;
   const labels = { amount: ["金额", "元"], payment: ["付款分期", ""], term: ["期限", ""],
@@ -219,7 +239,8 @@ async function show(taskId) {
       ${d.evidence && d.evidence.total ? `<div class="card"><b>${d.evidence.verified}/${d.evidence.total}</b>
         <span>出处命中</span></div>` : ""}
       ${d.cost ? `<div class="card"><b>${d.cost.calls}</b><span>模型调用</span></div>
-      <div class="card"><b>${(d.cost.elapsedMs / 1000).toFixed(0)}s</b><span>耗时</span></div>` : ""}
+      <div class="card"><b>${(d.cost.elapsedMs / 1000).toFixed(0)}s</b><span>耗时</span></div>
+      <div class="card"><b>≈¥${(d.cost.cny || 0).toFixed(3)}</b><span>单份成本</span></div>` : ""}
     </div>`);
 
   if (conflicts.length) {
