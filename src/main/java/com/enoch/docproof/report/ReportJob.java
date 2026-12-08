@@ -9,6 +9,8 @@ import com.enoch.docproof.pipeline.DocExtractor;
 import com.enoch.docproof.retrieve.DocSearcher;
 import com.enoch.docproof.config.Version;
 import com.enoch.docproof.detect.ConflictDetector;
+import com.enoch.docproof.detect.SemanticConflictFinder;
+import com.enoch.docproof.detect.SemanticConflictJudge;
 import com.enoch.docproof.schema.DocSchema;
 import com.enoch.docproof.schema.SchemaLoader;
 
@@ -71,9 +73,21 @@ public final class ReportJob {
         }
 
         long elapsedMs = (System.nanoTime() - t0) / 1_000_000L;
-        // 矛盾检测：纯规则、不花模型调用。19 份真实样本里 0 条，
-        // 但不代表规则没用——只是这些合同确实没有金额/付款合计冲突。
-        List<ConflictDetector.Conflict> conflicts = ConflictDetector.detect(parsed);
+        // 矛盾检测：先规则（金额/付款合计），再"规则找候选 + 模型判断"的语义矛盾。
+        // 语义候选最多判 2 对：再多就不是矛盾，而是文档写得乱。
+        List<ConflictDetector.Conflict> conflicts = new ArrayList<>(ConflictDetector.detect(parsed));
+        List<SemanticConflictFinder.Candidate> candidates = SemanticConflictFinder.find(parsed);
+        if (!candidates.isEmpty()) {
+            SemanticConflictJudge judge = new SemanticConflictJudge(LlmClient.fromConfig(), new int[1]);
+            for (var c : candidates.subList(0, Math.min(2, candidates.size()))) {
+                SemanticConflictJudge.Verdict v = judge.judge(c);
+                if (v.conflict()) {
+                    conflicts.add(new ConflictDetector.Conflict("SEMANTIC", c.keyword(),
+                            v.reason(), c.pageA(), c.startA(), c.endA(), c.aText(),
+                            c.pageB(), c.startB(), c.endB(), c.bText()));
+                }
+            }
+        }
         String html = ReportBuilder.build(parsed, result, findings, elapsedMs);
         Files.createDirectories(out.toAbsolutePath().getParent());
         Files.write(out, html.getBytes(StandardCharsets.UTF_8));
