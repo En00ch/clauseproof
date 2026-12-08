@@ -72,7 +72,7 @@ public final class ValueStore {
     public static List<Map<String, Object>> list(Connection conn, UUID docId) throws SQLException {
         List<Map<String, Object>> out = new ArrayList<>();
         try (PreparedStatement ps = conn.prepareStatement(
-                "SELECT field, value, kind, status, source, page, quote FROM doc_value "
+                "SELECT field, value, kind, status, source, page, start_incl, end_incl, quote FROM doc_value "
                         + "WHERE doc_id = ? ORDER BY value_id")) {
             ps.setObject(1, docId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -84,6 +84,8 @@ public final class ValueStore {
                     m.put("status", rs.getString("status"));
                     m.put("source", rs.getString("source"));
                     m.put("page", rs.getObject("page"));
+                    m.put("startIncl", rs.getObject("start_incl"));
+                    m.put("endIncl", rs.getObject("end_incl"));
                     m.put("quote", rs.getString("quote"));
                     out.add(m);
                 }

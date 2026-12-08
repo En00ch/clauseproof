@@ -304,6 +304,27 @@ public class JobService {
         }
     }
 
+    /**
+     * 某一页的原文。右侧原文面板用：整页文本 + 页号，
+     * 高亮区间由结论里的 start/end 提供（同一套坐标，不在前端重算）。
+     */
+    public Map<String, Object> pageText(UUID taskId, int pageNo) throws Exception {
+        try (Connection conn = Db.open()) {
+            UUID docId = RunStore.docIdOf(conn, taskId);
+            if (docId == null) {
+                throw new IllegalStateException("任务不存在或没有关联文档");
+            }
+            String text = pageText(conn, docId, pageNo);
+            if (text == null || text.isEmpty()) {
+                throw new IllegalStateException("第 " + pageNo + " 页没有文本");
+            }
+            Map<String, Object> out = new java.util.LinkedHashMap<>();
+            out.put("page", pageNo);
+            out.put("text", text);
+            return out;
+        }
+    }
+
     private static String pageText(Connection conn, UUID docId, int pageNo) throws Exception {
         try (var ps = conn.prepareStatement(
                 "SELECT text FROM page WHERE doc_id = ? AND page_no = ?")) {

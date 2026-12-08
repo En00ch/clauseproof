@@ -8,66 +8,70 @@
   :root{--ink:#1a1a1a;--muted:#6b7280;--line:#e5e7eb;--bg:#f7f7f8;
         --red:#b91c1c;--amber:#b45309;--green:#15803d;--blue:#1d4ed8}
   *{box-sizing:border-box}
-  body{margin:0;padding:32px;font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  body{margin:0;padding:28px;font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
        color:var(--ink);background:var(--bg)}
-  .wrap{max-width:960px;margin:0 auto;background:#fff;padding:36px 40px;
+  .wrap{max-width:1180px;margin:0 auto;background:#fff;padding:32px 36px;
         border:1px solid var(--line);border-radius:12px}
   h1{font-size:23px;margin:0 0 6px}
-  h2{font-size:17px;margin:30px 0 10px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+  h2{font-size:17px;margin:26px 0 10px;padding-bottom:8px;border-bottom:2px solid var(--line)}
   .meta{color:var(--muted);font-size:13px}
-  .drop{border:2px dashed var(--line);border-radius:10px;padding:36px;text-align:center;
+  .drop{border:2px dashed var(--line);border-radius:10px;padding:28px;text-align:center;
         color:var(--muted);cursor:pointer;transition:.15s}
   .drop:hover,.drop.on{border-color:var(--blue);color:var(--blue);background:#f8fbff}
-  .cards{display:flex;gap:14px;margin:20px 0 4px;flex-wrap:wrap}
-  .card{flex:1 1 140px;border:1px solid var(--line);border-radius:8px;padding:12px 16px}
-  .card b{display:block;font-size:25px;line-height:1.2}
+  .cards{display:flex;gap:12px;margin:18px 0 4px;flex-wrap:wrap}
+  .card{flex:1 1 120px;border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+  .card b{display:block;font-size:22px;line-height:1.2}
   .card span{color:var(--muted);font-size:12px}
   ul.guide{margin:6px 0 0;padding-left:20px}
   ul.guide li{margin:3px 0}
-  .finding{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:10px 0}
-  .finding .head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:8px}
+  @media (max-width:980px){.cols{grid-template-columns:1fr}}
+  .finding{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;cursor:pointer}
+  .finding:hover{border-color:#c7d2fe;background:#fafbff}
+  .head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .tag{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;
        border:1px solid currentColor;white-space:nowrap}
   .miss{color:var(--red)} .suspect{color:var(--amber)} .ok{color:var(--green)}
-  .q{color:#374151;font-size:13px;margin-top:8px;background:#fbfbfc;
-     border-left:3px solid var(--line);padding:8px 10px;border-radius:0 6px 6px 0}
-  mark{background:#fef08a;padding:0 2px;border-radius:3px}
   .note{color:var(--muted);font-size:12.5px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-size:12px;white-space:nowrap}
+  tr.row{cursor:pointer} tr.row:hover{background:#fafbff}
+  .viewer{position:sticky;top:16px;border:1px solid var(--line);border-radius:10px;
+          background:#fcfcfd;padding:12px 14px;max-height:78vh;overflow:auto}
+  .viewer .pt{white-space:pre-wrap;font-size:13px;line-height:1.75;color:#374151}
+  mark{background:#fef08a;padding:0 2px;border-radius:3px}
   .rv{margin-top:8px;display:flex;gap:8px;align-items:center}
   .rv button{padding:2px 12px;border-radius:6px;border:1px solid var(--line);
              background:#fff;cursor:pointer;font-size:12.5px}
   .rv button.ok{border-color:#15803d;color:#15803d}
   .rv button.no{border-color:#b91c1c;color:#b91c1c}
   .rv button:disabled{opacity:.45;cursor:default}
-  .pick{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
-  details summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin-top:14px}
-  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
-  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
-  th{color:var(--muted);font-size:12px;white-space:nowrap}
-  .bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:14px}
+  .bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:12px}
   .bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .4s}
-  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+  details summary{cursor:pointer;color:var(--muted);font-size:12.5px}
+  footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>ClauseProof · 合同问题检查</h1>
-  <div class="meta" id="meta">上传一份 PDF，检查缺失 / 矛盾 / 越界；每条结论都带原文位置。</div>
+  <div class="meta">上传 PDF，检查缺失 / 矛盾 / 越界；每条结论都能回原文核对。</div>
 
   <div id="upload">
-    <div class="drop" id="drop">把 PDF 拖到这里，或点击选择文件</div>
+    <div class="drop" id="drop" style="margin-top:18px">把 PDF 拖到这里，或点击选择文件</div>
     <input type="file" id="file" accept="application/pdf" hidden>
     <div class="bar"><i id="bar"></i></div>
     <div class="note" id="status"></div>
   </div>
 
   <div id="pair">
-    <h2 style="margin-top:26px">或者：配对审查（主合同 + 补充协议）</h2>
+    <h2>或者：配对审查（主合同 + 补充协议）</h2>
     <div class="note">两份一起传，看补充协议改了什么、改完之后主合同还有哪些条款没跟着改。</div>
-    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
-      <label class="pick">主合同 <input type="file" id="mainFile" accept="application/pdf"></label>
-      <label class="pick">补充协议 <input type="file" id="suppFile" accept="application/pdf"></label>
-      <button id="pairBtn" style="padding:8px 18px;border-radius:8px;border:1px solid #1d4ed8;
+    <div style="display:flex;gap:12px;margin-top:10px;flex-wrap:wrap;align-items:center">
+      <label class="note">主合同 <input type="file" id="mainFile" accept="application/pdf"></label>
+      <label class="note">补充协议 <input type="file" id="suppFile" accept="application/pdf"></label>
+      <button id="pairBtn" style="padding:7px 16px;border-radius:8px;border:1px solid #1d4ed8;
               background:#1d4ed8;color:#fff;cursor:pointer">开始比对</button>
     </div>
     <div class="bar"><i id="pairBar"></i></div>
@@ -77,28 +81,25 @@
   <div id="result" hidden></div>
   <div id="pairResult" hidden></div>
 
-  <footer>
-    结论都附页码与字符偏移，可回原 PDF 核对；报告生成后会自动回验一遍证据。
-  </footer>
+  <footer>结论都附页码与字符偏移，可回原 PDF 核对；报告生成后会自动回验一遍证据。</footer>
 </div>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-// 支持 ?taskId= 直接看某次结果（刷新页面不丢、也方便截图）
+// 当前单文档任务，供右侧原文面板取页
+let CURRENT_TASK = null;
+
 const params = new URLSearchParams(location.search);
 if (params.get("taskId")) {
-  $("upload").hidden = true;
-  $("pair").hidden = true;
-  show(params.get("taskId"));
+  $("upload").hidden = true; $("pair").hidden = true; show(params.get("taskId"));
 }
 if (params.get("pairTaskId")) {
-  $("upload").hidden = true;
-  $("pair").hidden = true;
-  showPair(params.get("pairTaskId"));
+  $("upload").hidden = true; $("pair").hidden = true; showPair(params.get("pairTaskId"));
 }
 
+// ── 单文档上传 ─────────────────────────────────────────
 $("drop").onclick = () => $("file").click();
 $("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("on"); };
 $("drop").ondragleave = () => $("drop").classList.remove("on");
@@ -108,96 +109,9 @@ $("drop").ondrop = (e) => {
 };
 $("file").onchange = (e) => { if (e.target.files[0]) upload(e.target.files[0]); };
 
-// ── 配对审查 ─────────────────────────────────────────────
-$("pairBtn").onclick = () => {
-  const a = $("mainFile").files[0], b = $("suppFile").files[0];
-  if (!a || !b) { $("pairStatus").textContent = "请选择两份 PDF"; return; }
-  pairUpload(a, b);
-};
-
-async function pairUpload(a, b) {
-  $("pairStatus").textContent = "上传中…";
-  const fd = new FormData();
-  fd.append("main", a); fd.append("supp", b);
-  const r = await fetch("/api/pairs", { method: "POST", body: fd });
-  const j = await r.json();
-  if (!r.ok) { $("pairStatus").textContent = "失败：" + (j.error || r.status); return; }
-  $("pairStatus").textContent = "已入队，正在逐主题比对…";
-  pollPair(j.jobId);
-}
-
-async function pollPair(jobId) {
-  const r = await fetch("/api/pairs/jobs/" + jobId);
-  const j = await r.json();
-  $("pairBar").style.width = Math.round((j.progress || 0) * 100) + "%";
-  $("pairStatus").textContent = j.message || j.status;
-  if (j.status === "DONE") { showPair(j.taskId); return; }
-  if (j.status === "FAILED") { $("pairStatus").textContent = "失败：" + (j.error || ""); return; }
-  setTimeout(() => pollPair(jobId), 1500);
-}
-
-const VERDICT = { CONFLICT: ["矛盾", "miss"], MODIFIED: ["变更", "suspect"],
-                  NEW: ["新增", "ok"], IRRELEVANT: ["无关", ""] };
-
-async function showPair(taskId) {
-  const r = await fetch("/api/pairs/" + taskId);
-  const d = await r.json();
-  const html = [];
-  html.push(`<h2>变更审查：${esc(d.mainDoc || "")} → ${esc(d.suppDoc || "")}</h2>`);
-  const changed = d.topics.filter(t => t.verdict !== "IRRELEVANT");
-  html.push(`<div class="note">共比对 ${d.topics.length} 个主题，${changed.length} 个有变化；`
-    + `模型调用 ${d.calls} 次。</div>`);
-  for (const t of d.topics) {
-    if (t.verdict === "IRRELEVANT") continue;
-    const v = VERDICT[t.verdict] || [t.verdict, ""];
-    html.push(`<div class="finding">
-      <div class="head"><b>${esc(t.topic)}</b>
-        <span class="tag ${v[1]}">${v[0]}</span>
-        <span class="note">三票 ${esc(t.votes || "")}${t.unanimous === false ? "（不稳定）" : ""}</span></div>`);
-    if (t.reason) html.push(`<div class="q">${esc(t.reason)}</div>`);
-    if (t.risk) html.push(`<div class="q" style="border-left-color:#b45309">⚠ 残留风险：${esc(t.risk)}</div>`);
-    for (const e of (t.mainEvidence || []).slice(0, 2)) {
-      html.push(`<div class="q"><span class="note">主合同 p${e.page}</span> ${esc((e.quote || "").slice(0, 90))}</div>`);
-    }
-    for (const e of (t.suppEvidence || []).slice(0, 2)) {
-      html.push(`<div class="q"><span class="note">补充协议 p${e.page}</span> ${esc((e.quote || "").slice(0, 90))}</div>`);
-    }
-    html.push(`</div>`);
-  }
-  const same = d.topics.length - changed.length;
-  if (same > 0) html.push(`<div class="note">另有 ${same} 个主题判为无关（命中的句子不是在约定同一件事），未列出。</div>`);
-  $("pairResult").innerHTML = html.join("");
-  $("pairResult").hidden = false;
-  $("upload").hidden = true;
-  $("pair").hidden = true;
-}
-
-// 复核：接受 / 驳回（驳回必须写理由，理由会回流成标注）
-async function review(btn, decision) {
-  const box = btn.closest(".rv");
-  const issueId = box.dataset.issue;
-  if (!issueId) return;
-  let reason = "";
-  if (decision === "REJECT") {
-    reason = prompt("驳回理由（会回流成标注）") || "";
-    if (!reason.trim()) return;
-  }
-  const r = await fetch(`/api/issues/${issueId}/review`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ decision, reason })
-  });
-  const j = await r.json();
-  if (!r.ok) { box.querySelector(".note").textContent = "失败：" + (j.error || r.status); return; }
-  box.querySelectorAll("button").forEach(b => b.disabled = true);
-  box.dataset.state = j.reviewState;
-  box.querySelector(".note").textContent = "已复核：" + j.reviewState;
-}
-
 async function upload(file) {
   $("status").textContent = "上传中…";
-  const fd = new FormData();
-  fd.append("file", file);
+  const fd = new FormData(); fd.append("file", file);
   const r = await fetch("/api/reports", { method: "POST", body: fd });
   const j = await r.json();
   if (!r.ok) { $("status").textContent = "失败：" + (j.error || r.status); return; }
@@ -215,108 +129,228 @@ async function poll(jobId) {
   setTimeout(() => poll(jobId), 1500);
 }
 
+// ── 配对审查 ───────────────────────────────────────────
+$("pairBtn").onclick = () => {
+  const a = $("mainFile").files[0], b = $("suppFile").files[0];
+  if (!a || !b) { $("pairStatus").textContent = "请选择两份 PDF"; return; }
+  pairUpload(a, b);
+};
+
+async function pairUpload(a, b) {
+  $("pairStatus").textContent = "上传中…";
+  const fd = new FormData(); fd.append("main", a); fd.append("supp", b);
+  const r = await fetch("/api/pairs", { method: "POST", body: fd });
+  const j = await r.json();
+  if (!r.ok) { $("pairStatus").textContent = "失败：" + (j.error || r.status); return; }
+  $("pairStatus").textContent = "已入队，正在逐主题比对…";
+  pollPair(j.jobId);
+}
+
+async function pollPair(jobId) {
+  const r = await fetch("/api/pairs/jobs/" + jobId);
+  const j = await r.json();
+  $("pairBar").style.width = Math.round((j.progress || 0) * 100) + "%";
+  $("pairStatus").textContent = j.message || j.status;
+  if (j.status === "DONE") { showPair(j.taskId); return; }
+  if (j.status === "FAILED") { $("pairStatus").textContent = "失败：" + (j.error || ""); return; }
+  setTimeout(() => pollPair(jobId), 1500);
+}
+
+// ── 右侧原文面板 ───────────────────────────────────────
+async function openPage(page, start, end) {
+  if (!CURRENT_TASK) return;
+  const box = $("viewer");
+  box.innerHTML = `<div class="note">正在载入第 ${page} 页…</div>`;
+  const r = await fetch(`/api/tasks/${CURRENT_TASK}/pages/${page}`);
+  const j = await r.json();
+  if (!r.ok) { box.innerHTML = `<div class="note">载入失败：${esc(j.error || r.status)}</div>`; return; }
+  const t = j.text || "";
+  let body;
+  if (start !== null && start !== undefined && end !== null && end !== undefined
+      && end + 1 <= t.length) {
+    body = esc(t.slice(0, start)) + "<mark>" + esc(t.slice(start, end + 1)) + "</mark>"
+         + esc(t.slice(end + 1));
+  } else {
+    body = esc(t);
+  }
+  box.innerHTML = `<div class="note" style="margin-bottom:6px">第 ${page} 页</div>
+                   <div class="pt">${body}</div>`;
+  box.scrollTop = 0;
+}
+
+function bindRows() {
+  document.querySelectorAll("[data-page]").forEach(el => {
+    el.onclick = (e) => {
+      if (e.target.tagName === "BUTTON") return;   // 按钮别触发跳转
+      const p = +el.dataset.page;
+      const s = el.dataset.start === "" ? null : +el.dataset.start;
+      const t = el.dataset.end === "" ? null : +el.dataset.end;
+      openPage(p, s, t);
+    };
+  });
+}
+
+// ── 单文档结果 ─────────────────────────────────────────
 async function show(taskId) {
+  CURRENT_TASK = taskId;
   const r = await fetch("/api/reports/" + taskId);
   const d = await r.json();
-  const html = [];
   const val = {};
-  for (const v of (d.values || [])) val[v.field] = v.value;
+  for (const v of (d.values || [])) val[v.field] = v;
   const labels = { amount: ["金额", "元"], payment: ["付款分期", ""], term: ["期限", ""],
                    signDate: ["签署日期", ""], penalty: ["违约金", ""] };
   const present = d.findings.filter(f => f.verdict === "PRESENT").length;
   const conflicts = d.findings.filter(f => f.type === "CONFLICT");
   const problems = d.findings.filter(f => f.verdict !== "PRESENT" && f.type !== "CONFLICT");
 
-  html.push(`<h2>这份合同在说什么</h2><ul class="guide">`);
+  const left = [];
+  left.push(`<h2>这份合同在说什么</h2><ul class="guide">`);
   for (const k of ["amount", "payment", "term", "signDate", "penalty"]) {
     if (!val[k]) continue;
-    const v = k === "payment" ? val[k].split(",").join(" / ") : val[k];
-    html.push(`<li>${labels[k][0]}：<b>${esc(v)}</b>${labels[k][1] ? " " + labels[k][1] : ""}</li>`);
+    const v = k === "payment" ? val[k].value.split(",").join(" / ") : val[k].value;
+    left.push(`<li>${labels[k][0]}：<b>${esc(v)}</b>${labels[k][1] ? " " + labels[k][1] : ""}</li>`);
   }
-  html.push(`<li>检查了 <b>${d.findings.length}</b> 项：${problems.length} 项需确认、${present} 项已约定</li>`);
-  html.push(`</ul>`);
+  left.push(`<li>检查了 <b>${d.findings.length}</b> 项：${problems.length} 项需确认、${present} 项已约定</li></ul>`);
 
-  html.push(`<div class="cards">
-      <div class="card"><b>${d.missing}</b><span>缺失项</span></div>
+  left.push(`<div class="cards">
+      <div class="card"><b>${d.missing}</b><span>缺失</span></div>
       <div class="card"><b>${d.suspect}</b><span>疑似缺失</span></div>
       <div class="card"><b>${present}</b><span>已约定</span></div>
       ${d.cost ? `<div class="card"><b>${d.cost.calls}</b><span>模型调用</span></div>
       <div class="card"><b>${(d.cost.elapsedMs / 1000).toFixed(0)}s</b><span>耗时</span></div>` : ""}
     </div>`);
 
-  if (d.values && d.values.length) {
-    html.push(`<h2>抽到的关键字段</h2>
-      <table><tr><th>字段</th><th>值</th><th>类型</th><th>第几页</th><th>原文</th></tr>`);
-    for (const v of d.values) {
-      html.push(`<tr><td><code>${esc(v.field)}</code></td><td><b>${esc(v.value)}</b></td>
-        <td>${esc(v.kind)}</td><td>${v.page ?? "-"}</td>
-        <td class="q">${esc((v.quote || "").slice(0, 60))}</td></tr>`);
+  if (conflicts.length) {
+    left.push(`<h2>矛盾</h2>`);
+    for (const c of conflicts) {
+      left.push(`<div class="finding" data-page="${c.page ?? ""}"
+          data-start="${c.startIncl ?? ""}" data-end="${c.endIncl ?? ""}">
+        <div class="head"><b>${esc(c.label || "矛盾")}</b>
+          <span class="tag miss">矛盾</span></div>
+        <div class="note">${esc(c.reason || "")}</div>
+        ${c.quote ? `<div class="note">p${c.page}：${esc((c.quote || "").slice(0, 90))}</div>` : ""}
+      </div>`);
     }
-    html.push(`</table>`);
   }
 
-  html.push(`<h2>需要你确认</h2>`);
-  if (conflicts.length) {
-    html.push(`<div class="finding" style="border-color:#fca5a5">
-      <div class="head"><b>发现 ${conflicts.length} 处矛盾</b>
-        <span class="tag miss">矛盾</span>
-        <span class="note">同一事实在文档里出现了两种说法</span></div>`);
-    for (const c of conflicts) {
-      html.push(`<div class="q" style="border-left-color:#b91c1c">
-        ${esc(c.reason || "")}
-        <div class="note">p${c.page}：${esc((c.quote || "").slice(0, 110))}</div></div>`);
-    }
-    html.push(`</div>`);
-  }
-  if (!problems.length && !conflicts.length) {
-    html.push(`<div class="note">没有发现问题：${d.findings.length} 项检查项均已约定。</div>`);
+  left.push(`<h2>需要你确认</h2>`);
+  if (!problems.length) {
+    left.push(`<div class="note">没有发现问题：${d.findings.length} 项检查项均已约定。</div>`);
   }
   for (const f of problems) {
     const cls = f.verdict === "MISSING" ? "miss" : "suspect";
     const label = f.verdict === "MISSING" ? "缺失" : "疑似缺失";
-    html.push(`<div class="finding">
+    left.push(`<div class="finding" data-page="${f.page ?? ""}"
+        data-start="${f.startIncl ?? ""}" data-end="${f.endIncl ?? ""}">
       <div class="head"><b>${esc(f.label || f.item)}</b>
         <span class="tag ${cls}">${label}</span>
-        <span class="note">${esc(f.tier || "")} · 第 ${f.page ?? "-"} 页</span></div>`);
-    if (f.pre !== undefined) {
-      html.push(`<div class="q">${esc(f.pre)}<mark>${esc(f.hit)}</mark>${esc(f.post)}</div>`);
-    } else if (f.quote) {
-      html.push(`<div class="q">${esc(f.quote)}</div>`);
-    }
-    if (f.reason) {
-      html.push(`<div class="note" style="margin-top:6px">判断依据：${esc(f.reason)}</div>`);
-    }
-    if (f.ambiguities && f.ambiguities.length) {
-      html.push(`<details style="margin-top:6px"><summary class="note">
-        这段文字有 ${f.ambiguities.length} 种读法（点开看影响）</summary>`);
-      f.ambiguities.forEach((a, i) => {
-        html.push(`<div class="q" style="border-left-color:#b45309">
-          <b>读法${i + 1}</b>：${esc(a.reading)}
-          <div class="note">影响：${esc(a.impact)}</div></div>`);
-      });
-      html.push(`</details>`);
-    }
-    if (f.votes) {
-      html.push(`<div class="note">三票 ${esc(f.votes)}${f.stable === false ? "（不稳定）" : ""}</div>`);
-    }
-    html.push(`<div class="rv" data-issue="${esc(f.issueId || "")}" data-state="${esc(f.reviewState || "")}">
-      <button class="ok" onclick="review(this,'ACCEPT')">接受</button>
-      <button class="no" onclick="review(this,'REJECT')">驳回</button>
-      <span class="note">${f.reviewState === "PENDING" ? "" : "已复核：" + esc(f.reviewState)}</span>
+        <span class="note">${esc(f.tier || "")} · 第 ${f.page ?? "-"} 页</span></div>
+      ${f.reason ? `<div class="note" style="margin-top:6px">判断依据：${esc(f.reason)}</div>` : ""}
+      ${f.quote ? `<div class="note">${esc((f.quote || "").slice(0, 90))}</div>` : ""}
+      ${f.votes ? `<div class="note">三票 ${esc(f.votes)}${f.stable === false ? "（不稳定）" : ""}</div>` : ""}
+      ${(f.ambiguities && f.ambiguities.length) ? `<details style="margin-top:6px">
+        <summary class="note">这段文字有 ${f.ambiguities.length} 种读法（点开看影响）</summary>
+        ${f.ambiguities.map((a, i) => `<div class="note" style="margin-top:6px">
+          <b>读法${i + 1}</b>：${esc(a.reading)}<br>影响：${esc(a.impact)}</div>`).join("")}
+      </details>` : ""}
+      <div class="rv" data-issue="${esc(f.issueId || "")}">
+        <button class="ok" onclick="review(this,'ACCEPT')">接受</button>
+        <button class="no" onclick="review(this,'REJECT')">驳回</button>
+        <span class="note">${f.reviewState === "PENDING" ? "" : "已复核：" + esc(f.reviewState)}</span>
+      </div>
     </div>`);
-    html.push(`</div>`);
   }
-  html.push(`<details><summary>技术细节（证据状态 / 复核状态）</summary>
-    <table><tr><th>清单项</th><th>判定</th><th>证据状态</th><th>复核</th></tr>`);
-  for (const f of d.findings) {
-    html.push(`<tr><td>${esc(f.item)}</td><td>${esc(f.verdict)}</td>
-      <td>${esc(f.evidenceState)}${f.evidenceVerified ? " ✓" : ""}</td>
-      <td>${esc(f.reviewState)}</td></tr>`);
+
+  if (d.values && d.values.length) {
+    left.push(`<h2>抽到的关键字段</h2>
+      <table><tr><th>字段</th><th>值</th><th>类型</th><th>页</th></tr>`);
+    for (const v of d.values) {
+      left.push(`<tr class="row" data-page="${v.page ?? ""}" data-start="${v.startIncl ?? ""}"
+        data-end="${v.endIncl ?? ""}"><td><code>${esc(v.field)}</code></td>
+        <td><b>${esc(v.value)}</b></td><td>${esc(v.kind)}</td><td>${v.page ?? "-"}</td></tr>`);
+    }
+    left.push(`</table>`);
   }
-  html.push(`</table></details>`);
-  $("result").innerHTML = html.join("");
+
+  $("result").innerHTML = `
+    <div class="cols">
+      <div>${left.join("")}</div>
+      <div>
+        <div class="viewer" id="viewer">
+          <div class="note">← 点左侧任意一条结论或字段，这里显示它所在的原文并高亮。</div>
+        </div>
+      </div>
+    </div>`;
   $("result").hidden = false;
   $("upload").hidden = true;
+  $("pair").hidden = true;
+  bindRows();
+  const first = document.querySelector("[data-page]");
+  if (first && first.dataset.page) {
+    openPage(+first.dataset.page,
+      first.dataset.start === "" ? null : +first.dataset.start,
+      first.dataset.end === "" ? null : +first.dataset.end);
+  }
+}
+
+// 复核：接受 / 驳回（驳回必须写理由）
+async function review(btn, decision) {
+  const box = btn.closest(".rv");
+  const issueId = box.dataset.issue;
+  if (!issueId) return;
+  let reason = "";
+  if (decision === "REJECT") {
+    reason = prompt("驳回理由（会回流成标注）") || "";
+    if (!reason.trim()) return;
+  }
+  const r = await fetch(`/api/issues/${issueId}/review`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ decision, reason })
+  });
+  const j = await r.json();
+  if (!r.ok) { box.querySelector(".note").textContent = "失败：" + (j.error || r.status); return; }
+  box.querySelectorAll("button").forEach(b => b.disabled = true);
+  box.querySelector(".note").textContent = "已复核：" + j.reviewState;
+}
+
+// ── 配对结果 ───────────────────────────────────────────
+const VERDICT = { CONFLICT: ["矛盾", "miss"], MODIFIED: ["变更", "suspect"],
+                  NEW: ["新增", "ok"], IRRELEVANT: ["无关", ""] };
+
+async function showPair(taskId) {
+  const r = await fetch("/api/pairs/" + taskId);
+  const d = await r.json();
+  const html = [];
+  html.push(`<h2>变更审查：${esc(d.mainDoc || "")} → ${esc(d.suppDoc || "")}</h2>`);
+  const changed = d.topics.filter(t => t.verdict !== "IRRELEVANT");
+  html.push(`<div class="note">共比对 ${d.topics.length} 个主题，${changed.length} 个有变化；模型调用 ${d.calls} 次。</div>`);
+  for (const t of d.topics) {
+    if (t.verdict === "IRRELEVANT") continue;
+    const v = VERDICT[t.verdict] || [t.verdict, ""];
+    html.push(`<div class="finding" style="cursor:default">
+      <div class="head"><b>${esc(t.topic)}</b>
+        <span class="tag ${v[1]}">${v[0]}</span>
+        <span class="note">三票 ${esc(t.votes || "")}${t.unanimous === false ? "（不稳定）" : ""}</span></div>`);
+    if (t.reason) html.push(`<div class="note" style="margin-top:6px">${esc(t.reason)}</div>`);
+    if (t.risk) html.push(`<div class="note" style="color:#b45309;margin-top:6px">⚠ 残留风险：${esc(t.risk)}</div>`);
+    if (t.agentAnswer) html.push(`<details style="margin-top:6px"><summary class="note">
+        调查循环（${t.agentSteps} 步）：${esc(t.agentTrigger || "")}</summary>
+        <div class="note">${esc(t.agentAnswer)}</div></details>`);
+    for (const e of (t.mainEvidence || []).slice(0, 2)) {
+      html.push(`<div class="note">主合同 p${e.page}：${esc((e.quote || "").slice(0, 90))}</div>`);
+    }
+    for (const e of (t.suppEvidence || []).slice(0, 2)) {
+      html.push(`<div class="note">补充协议 p${e.page}：${esc((e.quote || "").slice(0, 90))}</div>`);
+    }
+    html.push(`</div>`);
+  }
+  const same = d.topics.length - changed.length;
+  if (same > 0) html.push(`<div class="note">另有 ${same} 个主题判为无关，未列出。</div>`);
+  $("pairResult").innerHTML = html.join("");
+  $("pairResult").hidden = false;
+  $("upload").hidden = true;
+  $("pair").hidden = true;
 }
 </script>
 </body>
