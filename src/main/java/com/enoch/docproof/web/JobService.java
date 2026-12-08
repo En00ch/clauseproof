@@ -44,6 +44,9 @@ import java.util.concurrent.Executors;
 @Service
 public class JobService {
 
+    private static final org.slf4j.Logger log =
+            org.slf4j.LoggerFactory.getLogger(JobService.class);
+
     /** 任务在内存里的实时状态（只用于展示，事实来源是 task 表） */
     public record JobState(String jobId, UUID taskId, String status, double progress,
                            String message, String error) {
@@ -104,6 +107,7 @@ public class JobService {
     private void run(String jobId, UUID taskId, Path pdf, String name, String version) {
         update(jobId, taskId, RunStore.Status.PARSING, 0.1, "解析与抽取", null);
         Trace.reset();
+        log.info("任务开始 jobId={} taskId={} file={}", jobId, taskId, name);
         try {
             Path out = reportRoot.resolve(name.replaceAll("\\.pdf$", "") + "-report.html");
             Files.createDirectories(out.toAbsolutePath().getParent());
@@ -121,6 +125,9 @@ public class JobService {
                 conn.commit();
             }
             update(jobId, taskId, RunStore.Status.DONE, 1, summary.evidenceSummary(), null);
+            log.info("任务完成 jobId={} taskId={} 类型={} 页数={} 调用={} tokens={} 耗时={}ms {}",
+                    jobId, taskId, summary.docType(), summary.pages(),
+                    Trace.totalCalls(), Trace.totalTokens(), elapsed, summary.evidenceSummary());
         } catch (Exception e) {
             try (Connection conn = Db.open()) {
             conn.setAutoCommit(false);   // 显式事务：JDBC 默认 autocommit=true，直接 commit() 会报错
@@ -129,6 +136,8 @@ public class JobService {
             } catch (Exception ignore) {
                 // 写库也失败时，至少让内存状态反映失败
             }
+            // 必须打栈：只存 message 的话，线上排查只能看到一句 "replacement is null"
+            log.error("任务失败 jobId={} taskId={} file={}", jobId, taskId, name, e);
             update(jobId, taskId, RunStore.Status.FAILED, 1, "失败", e.getMessage());
         }
     }

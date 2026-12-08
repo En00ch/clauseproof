@@ -44,6 +44,9 @@ import java.util.concurrent.Executors;
 @Service
 public class PairJobService {
 
+    private static final org.slf4j.Logger log =
+            org.slf4j.LoggerFactory.getLogger(PairJobService.class);
+
     /** 任务状态（内存，事实来源是 task 表） */
     public record PairState(String jobId, UUID taskId, String status, double progress,
                             String message, String error) {
@@ -100,6 +103,8 @@ public class PairJobService {
                      String version) {
         update(jobId, taskId, RunStore.Status.INVESTIGATING, 0.2, "逐主题比对", null);
         Trace.reset();
+        log.info("配对任务开始 jobId={} taskId={} main={} supp={}",
+                jobId, taskId, main.originalName(), supp.originalName());
         try {
             // 两份文件按各自哈希存在不同分片目录，而检索器要求同一目录：
             // 每对任务建一个工作目录，把两份复制成 main.pdf / supp.pdf
@@ -188,6 +193,8 @@ public class PairJobService {
                 conn.commit();
             }
             update(jobId, taskId, RunStore.Status.DONE, 1, "完成", null);
+            log.info("配对任务完成 jobId={} taskId={} 主题={} 调用={} tokens={}",
+                    jobId, taskId, results.size(), Trace.totalCalls(), Trace.totalTokens());
         } catch (Exception e) {
             try (Connection conn = Db.open()) {
                 conn.setAutoCommit(false);
@@ -196,6 +203,7 @@ public class PairJobService {
             } catch (Exception ignore) {
                 // 写库失败也要让内存状态反映失败
             }
+            log.error("配对任务失败 jobId={} taskId={}", jobId, taskId, e);
             update(jobId, taskId, RunStore.Status.FAILED, 1, "失败", String.valueOf(e.getMessage()));
         }
     }

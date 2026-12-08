@@ -1,8 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  日志配置：控制台 + 滚动文件。
+
+  为什么要有文件：之前只有控制台，服务被 kill 或重定向丢失后，
+  出问题只剩库里一句 error message——没有任何栈可查（实测排查一次 NPE 花了 20 分钟）。
+-->
 <configuration>
+    <property name="LOG_DIR" value="${LOG_DIR:-logs}"/>
+    <property name="PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"/>
+
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>%d{HH:mm:ss} %-5level %logger{20} - %msg%n</pattern>
+            <pattern>${PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 滚动：按天切、单文件 20MB、保留 7 天。本地开发不心疼磁盘，但也不能无限涨 -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/docproof.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/docproof.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>20MB</maxFileSize>
+            <maxHistory>7</maxHistory>
+            <totalSizeCap>200MB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${PATTERN}</pattern>
         </encoder>
     </appender>
 
@@ -10,7 +34,11 @@
     <logger name="org.apache.pdfbox" level="ERROR"/>
     <logger name="org.apache.fontbox" level="ERROR"/>
 
-    <root level="WARN">
+    <!-- 自己的代码开 INFO：任务开始/结束、成本、失败原因都要能看到 -->
+    <logger name="com.enoch.docproof" level="INFO"/>
+
+    <root level="INFO">
         <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
     </root>
 </configuration>

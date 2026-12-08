@@ -17,15 +17,7 @@ import java.util.UUID;
 /**
  * 配对接口：主合同 + 补充协议 → 变更审查。
  *
- * <pre>
- * POST /api/pairs              两个文件（main, supp） -> 202 {jobId, taskId}
- * GET  /api/pairs/jobs/{jobId}                        -> {status, progress, message}
- * GET  /api/pairs/{taskId}                            -> {topics[], calls, tokens}
- * </pre>
- *
- * <p><b>为什么不用单文档那套接口</b>：单文档的结论是"某清单项缺不缺"，
- * 配对的结论是"某主题改没改、改完还剩什么风险"，两者结构不同，
- * 混在一个端点里会让前端到处 if。
+ * <p>异常不在这里 catch，统一交给 {@link ApiExceptionHandler}（它会打栈）。
  */
 @RestController
 @RequestMapping("/api/pairs")
@@ -40,20 +32,13 @@ public class PairController {
     @PostMapping
     public ResponseEntity<Map<String, Object>> submit(
             @RequestParam("main") MultipartFile main,
-            @RequestParam("supp") MultipartFile supp) {
-        try {
-            PairJobService.PairState s = jobs.submit(main, supp);
-            Map<String, Object> body = new LinkedHashMap<>();
-            body.put("jobId", s.jobId());
-            body.put("taskId", s.taskId().toString());
-            body.put("status", s.status());
-            return ResponseEntity.status(HttpStatus.ACCEPTED).body(body);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", String.valueOf(e.getMessage())));
-        }
+            @RequestParam("supp") MultipartFile supp) throws Exception {
+        PairJobService.PairState s = jobs.submit(main, supp);
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("jobId", s.jobId());
+        body.put("taskId", s.taskId().toString());
+        body.put("status", s.status());
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(body);
     }
 
     @GetMapping("/jobs/{jobId}")
@@ -75,14 +60,7 @@ public class PairController {
     }
 
     @GetMapping("/{taskId}")
-    public ResponseEntity<Map<String, Object>> result(@PathVariable String taskId) {
-        try {
-            return ResponseEntity.ok(jobs.result(UUID.fromString(taskId)));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", "taskId 不是合法 UUID"));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", String.valueOf(e.getMessage())));
-        }
+    public Map<String, Object> result(@PathVariable String taskId) throws Exception {
+        return jobs.result(UUID.fromString(taskId));
     }
 }
