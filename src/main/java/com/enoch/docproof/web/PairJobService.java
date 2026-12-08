@@ -114,10 +114,13 @@ public class PairJobService {
             LlmClient llm = LlmClient.fromConfig();
             List<String> topics = List.of("金额", "付款", "期限", "验收", "违约", "主体", "租赁", "质保");
             int[] calls = new int[1];
+            // 调查循环：只在"证据不足"或"判为无关但两侧都有命中"时触发（见 PairReportBuilder）
+            com.enoch.docproof.investigate.InvestigationAgent agent =
+                    new com.enoch.docproof.investigate.InvestigationAgent(llm, searcher, mainName, suppName);
             List<PairReportBuilder.TopicResult> results = PairReportBuilder.collect(
                     searcher, new ClauseType(llm), new ChangeJudge(llm),
                     mainName, suppName,
-                    topics, 3, calls);
+                    topics, 3, calls, agent);
 
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("taskId", taskId.toString());
@@ -142,6 +145,10 @@ public class PairJobService {
                 }
                 m.put("mainEvidence", mainEv);
                 m.put("suppEvidence", suppEv);
+                // 调查循环的结论单独放：它是多步推断，证据等级低于上面的判定
+                m.put("agentAnswer", r.agentAnswer());
+                m.put("agentTrigger", r.agentTrigger());
+                m.put("agentSteps", r.agentSteps() == null ? 0 : r.agentSteps().size());
                 items.add(m);
             }
             out.put("topics", items);

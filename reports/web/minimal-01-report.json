@@ -7,16 +7,16 @@
     "warnings" : 0
   },
   "run" : {
-    "pipelineVersion" : "f5a29992",
-    "elapsedMs" : 71754,
+    "pipelineVersion" : "f694336d",
+    "elapsedMs" : 103955,
     "calls" : 24,
-    "tokens" : 24277,
-    "llmMs" : 10927,
+    "tokens" : 26531,
+    "llmMs" : 15853,
     "evidenceVerified" : true
   },
   "values" : [ {
     "field" : "amount",
-    "value" : "19600.00",
+    "value" : "19600",
     "kind" : "WRITTEN",
     "status" : "OK",
     "source" : "MODEL",
@@ -31,9 +31,9 @@
     "status" : "OK",
     "source" : "MODEL",
     "page" : 2,
-    "startIncl" : 315,
-    "endIncl" : 330,
-    "quote" : "应向乙方偿付合同总价1%的违约金"
+    "startIncl" : 295,
+    "endIncl" : 331,
+    "quote" : "甲方逾期支付货款或无正当理由拒付货款的，应向乙方偿付合同总价1%的违约金。"
   }, {
     "field" : "signDate",
     "value" : "2025",
@@ -52,7 +52,7 @@
     "verdict" : "PRESENT",
     "votes" : "3/3",
     "stable" : true,
-    "reason" : "已明确采购标的的名称、品牌型号、配置、数量、单价及总价，并约定质保期后终身维修的服务范围与收费方式，具备可执行判断标准。",
+    "reason" : "合同以表格明确约定了采购货物的名称、品牌型号、配置、数量、单价及总价，并对质保期后终身维修的服务内容和收费方式作了实质约定，可据此判断履行标准。",
     "evidence" : [ {
       "page" : 2,
       "startIncl" : 94,
@@ -69,9 +69,9 @@
     "label" : "付款条件",
     "tier" : "core",
     "verdict" : "PRESENT",
-    "votes" : "3/3",
-    "stable" : true,
-    "reason" : "文本具体约定了发票前置与拒付后果、履约保证金比例/期限/形式、逾期付款违约金计算标准及验收合格后开票结算程序，具备可执行内容。",
+    "votes" : "2/3",
+    "stable" : false,
+    "reason" : "句1约定未收到发票可拒付且不担迟延责任、句2约定保证金比例0.1%及3个工作日缴纳期限和形式、句3约定逾期付款按合同总价1%计违约金、句4约定验收合格后开票结算的程序，均属可据以判断是否履约的实质付款内容。",
     "evidence" : [ {
       "page" : 1,
       "startIncl" : 1044,
@@ -100,7 +100,7 @@
     "verdict" : "PRESENT",
     "votes" : "3/3",
     "stable" : true,
-    "reason" : "第2句明确约定了合同经甲乙双方加盖公章后生效，属于可执行的生效条件，具备实质内容。",
+    "reason" : "第2句明确约定“经甲乙双方加盖公章后生效”，具备可执行的生效条件；第1句仅为标题及附件条款，不构成实质生效约定。",
     "evidence" : [ {
       "page" : 2,
       "startIncl" : 524,
@@ -119,7 +119,7 @@
     "verdict" : "PRESENT",
     "votes" : "3/3",
     "stable" : true,
-    "reason" : "第1句明确质保期起止，第2句约定质保期后终身维修及收费，第4句约定质量保证违约时第三方保修费用由乙方承担，具备实质内容。",
+    "reason" : "已明确质保期起止、质保期后终身维修及违约保修费用承担，具备可执行的实质约定。",
     "evidence" : [ {
       "page" : 2,
       "startIncl" : 0,
@@ -148,7 +148,7 @@
     "verdict" : "PRESENT",
     "votes" : "3/3",
     "stable" : true,
-    "reason" : "三句都含有实质内容：第1句明确了违约金由乙方承担，并从履约保证金和货款中扣除，包含支付主体和强制执行程序；第2句明确了逾期付款的触发情形，以及按合同总价1%计算违约金的标准；第3句明确了逾期供货和未按时安装调试的触发情形，以及按0.01%计算违约金的标准和损失补足责任。",
+    "reason" : "三句均含实质约定：第1句明确了乙方违约时甲方可从履约保证金及货款中直接扣除违约金和赔偿金；第2、3句分别明确了逾期付款（合同总价1%）与逾期供货（合同总价款0.01%）的违约金触发情形、计算标准和支付主体，执行时能据此判断是否违约。",
     "evidence" : [ {
       "page" : 1,
       "startIncl" : 551,
@@ -172,7 +172,7 @@
     "verdict" : "PRESENT",
     "votes" : "3/3",
     "stable" : true,
-    "reason" : "第3句明确约定了验收主体（甲方）、验收期限（收到申请后5个工作日内）和验收标准依据，具备可执行实质内容。",
+    "reason" : "第3句明确约定了验收主体（甲方）、验收期限（收到验收申请后5个工作日内）及验收标准依据（采购承诺书及项目协议书约定），构成可执行的验收条款。",
     "evidence" : [ {
       "page" : 1,
       "startIncl" : 631,
@@ -201,7 +201,7 @@
     "verdict" : "PRESENT",
     "votes" : "3/3",
     "stable" : true,
-    "reason" : "明确约定了管辖法院为甲方所在地人民法院，属于可执行的争议解决实质内容。",
+    "reason" : "明确约定争议解决方式为诉讼并指定管辖法院为甲方所在地人民法院，具备可执行的实质内容。",
     "evidence" : [ {
       "page" : 2,
       "startIncl" : 791,
@@ -209,46 +209,47 @@
       "quote" : "协商不成的，可向甲方所在地人民法院诉"
     } ]
   } ],
+  "conflicts" : [ ],
   "violations" : [ ],
   "cost" : [ {
     "stage" : "other",
     "calls" : 3,
-    "tokens" : 4480,
-    "ms" : 10896
+    "tokens" : 4764,
+    "ms" : 15821
   }, {
     "stage" : "missing:subject",
     "calls" : 3,
-    "tokens" : 2697,
-    "ms" : 7061
+    "tokens" : 2438,
+    "ms" : 7183
   }, {
     "stage" : "missing:payment",
     "calls" : 3,
-    "tokens" : 4873,
-    "ms" : 18832
+    "tokens" : 6805,
+    "ms" : 34310
   }, {
     "stage" : "missing:effect",
     "calls" : 3,
-    "tokens" : 1961,
-    "ms" : 4739
+    "tokens" : 2077,
+    "ms" : 7778
   }, {
     "stage" : "missing:warranty",
     "calls" : 3,
-    "tokens" : 4018,
-    "ms" : 11871
+    "tokens" : 2820,
+    "ms" : 7616
   }, {
     "stage" : "missing:penalty",
     "calls" : 3,
-    "tokens" : 2411,
-    "ms" : 6549
+    "tokens" : 2164,
+    "ms" : 7220
   }, {
     "stage" : "missing:acceptance",
     "calls" : 3,
-    "tokens" : 2597,
-    "ms" : 8740
+    "tokens" : 4212,
+    "ms" : 19389
   }, {
     "stage" : "missing:dispute",
     "calls" : 3,
-    "tokens" : 1240,
-    "ms" : 2475
+    "tokens" : 1251,
+    "ms" : 4084
   } ]
 }

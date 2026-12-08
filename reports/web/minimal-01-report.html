@@ -34,7 +34,7 @@ mark{background:#fef08a;padding:0 2px;border-radius:3px}
                        color:var(--muted);font-size:12px}
               </style></head><body><div class="wrap">
 <h1>合同问题检查报告</h1>
-<div class="meta">8915134d300eb2ff8dbed59f3567019f66af4a79c6c4d3db735d8f0b49a33518.pdf &nbsp;·&nbsp; 2 页 &nbsp;·&nbsp; 类型 <code>CONTRACT</code> &nbsp;·&nbsp; 耗时 71.754 秒 &nbsp;·&nbsp; 模型调用 24 次</div>
+<div class="meta">8915134d300eb2ff8dbed59f3567019f66af4a79c6c4d3db735d8f0b49a33518.pdf &nbsp;·&nbsp; 2 页 &nbsp;·&nbsp; 类型 <code>CONTRACT</code> &nbsp;·&nbsp; 耗时 103.955 秒 &nbsp;·&nbsp; 模型调用 24 次</div>
 <div class="cards">
 <div class="card"><b>3</b><span>字段值</span></div>
 <div class="card"><b>0</b><span>缺失项</span></div>
@@ -43,7 +43,7 @@ mark{background:#fef08a;padding:0 2px;border-radius:3px}
 </div>
 <h2>这份合同在说什么</h2>
 <ul class="guide">
-<li>金额：<b>19600.00</b> <span class="note">元</span></li>
+<li>金额：<b>19600</b> <span class="note">元</span></li>
 <li>签署日期：<b>2025</b></li>
 <li>违约金：<b>0.01</b></li>
 <li>需要你确认：<b>0</b> 项缺失、<b>0</b> 项疑似缺失</li>
@@ -54,8 +54,8 @@ mark{background:#fef08a;padding:0 2px;border-radius:3px}
 </table>
 <h2>字段抽取</h2>
 <table><tr><th>字段</th><th>值</th><th>类型</th><th>状态</th><th>原文</th></tr>
-<tr><td><code>amount</code></td><td><b>19600.00</b></td><td><span class="kind">WRITTEN</span></td><td>OK</td><td class="q">p1 &nbsp;合同总价（元） 19600元</td></tr>
-<tr><td><code>penalty</code></td><td><b>0.01</b></td><td><span class="kind">WRITTEN</span></td><td>OK</td><td class="q">p2 &nbsp;应向乙方偿付合同总价1%的违约金</td></tr>
+<tr><td><code>amount</code></td><td><b>19600</b></td><td><span class="kind">WRITTEN</span></td><td>OK</td><td class="q">p1 &nbsp;合同总价（元） 19600元</td></tr>
+<tr><td><code>penalty</code></td><td><b>0.01</b></td><td><span class="kind">WRITTEN</span></td><td>OK</td><td class="q">p2 &nbsp;甲方逾期支付货款或无正当理由拒付货款的，应向乙方偿付合同总价1%的违约金。</td></tr>
 <tr><td><code>signDate</code></td><td><b>2025</b></td><td><span class="kind">WRITTEN</span></td><td>OK</td><td class="q">p2 &nbsp;2025年7月 2 日</td></tr>
 </table>
 <div class="note"><code>WRITTEN</code> = 原文写出的数值，可逐字核对；<code>DERIVED</code> = 从原文推断（如「余款」推 70%），不进入越界判定。</div>
@@ -64,15 +64,15 @@ mark{background:#fef08a;padding:0 2px;border-radius:3px}
 <details><summary class="note">运行详情（成本归因）</summary>
 <h2>成本归因</h2>
 <table><tr><th>阶段</th><th>调用</th><th>tokens</th><th>耗时(秒)</th></tr>
-<tr><td>other</td><td>3</td><td>4480</td><td>10.9</td></tr>
-<tr><td>missing:subject</td><td>3</td><td>2697</td><td>7.1</td></tr>
-<tr><td>missing:payment</td><td>3</td><td>4873</td><td>18.8</td></tr>
-<tr><td>missing:effect</td><td>3</td><td>1961</td><td>4.7</td></tr>
-<tr><td>missing:warranty</td><td>3</td><td>4018</td><td>11.9</td></tr>
-<tr><td>missing:penalty</td><td>3</td><td>2411</td><td>6.5</td></tr>
-<tr><td>missing:acceptance</td><td>3</td><td>2597</td><td>8.7</td></tr>
-<tr><td>missing:dispute</td><td>3</td><td>1240</td><td>2.5</td></tr>
-<tr><td><b>合计</b></td><td><b>24</b></td><td><b>24277</b></td><td><b>71.2</b></td></tr>
+<tr><td>other</td><td>3</td><td>4764</td><td>15.8</td></tr>
+<tr><td>missing:subject</td><td>3</td><td>2438</td><td>7.2</td></tr>
+<tr><td>missing:payment</td><td>3</td><td>6805</td><td>34.3</td></tr>
+<tr><td>missing:effect</td><td>3</td><td>2077</td><td>7.8</td></tr>
+<tr><td>missing:warranty</td><td>3</td><td>2820</td><td>7.6</td></tr>
+<tr><td>missing:penalty</td><td>3</td><td>2164</td><td>7.2</td></tr>
+<tr><td>missing:acceptance</td><td>3</td><td>4212</td><td>19.4</td></tr>
+<tr><td>missing:dispute</td><td>3</td><td>1251</td><td>4.1</td></tr>
+<tr><td><b>合计</b></td><td><b>24</b></td><td><b>26531</b></td><td><b>103.4</b></td></tr>
 </table>
 <div class="note">阶段名含义：<code>classify</code> 文本性质判定，<code>judge</code> 关系判定，<code>agent</code> 调查循环，<code>missing</code> 缺失检查；失败调用也计入（token 记 0）。</div>
 </details>

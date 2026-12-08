@@ -72,15 +72,42 @@ public final class LlmClient {
      * @param user     用户内容
      * @param jsonMode 是否要求模型只输出 JSON（response_format=json_object）
      */
+    /**
+     * 调模型；<b>失败自动重试</b>。
+     *
+     * <p><b>为什么必须重试</b>：一次报告要 20+ 次串行调用，任何一次网络抖动
+     * 都会让整份文档失败——真实网络下这是常态，不重试等于不可用。
+     *
+     * <p><b>为什么 4xx 不重试</b>：参数错误、鉴权失败重试一百次也一样，只会拖长失败。
+     *
+     * <p>失败的调用也记账（token 记 0），否则"合计调用"会少算，让人误以为很省。
+     */
     public Reply chat(String system, String user, boolean jsonMode) throws IOException, InterruptedException {
-        // 失败的调用也要记账（token 记 0）：否则报告里的"合计调用"会比实际少，
-        // 让人误以为很省。成本归因必须把失败计进去，那才是真实开销。
-        try {
-            return chat0(system, user, jsonMode);
-        } catch (IOException | InterruptedException | RuntimeException e) {
-            Trace.record(0, 0);
-            throw e;
+        int attempts = 3;
+        IOException last = null;
+        for (int i = 1; i <= attempts; i++) {
+            try {
+                return chat0(system, user, jsonMode);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+                throw ie;
+            } catch (IOException e) {
+                Trace.record(0, 0);
+                last = e;
+                if (String.valueOf(e.getMessage()).contains("HTTP 4")) {
+                    throw e;   // 4xx 重试无意义
+                }
+                if (i < attempts) {
+                    try {
+                        Thread.sleep(800L * i);   // 0.8s、1.6s 退避
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        throw ie;
+                    }
+                }
+            }
         }
+        throw last == null ? new IOException("调用失败") : last;
     }
 
     private Reply chat0(String system, String user, boolean jsonMode) throws IOException, InterruptedException {
