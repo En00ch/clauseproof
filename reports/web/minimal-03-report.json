@@ -7,11 +7,11 @@
     "warnings" : 1
   },
   "run" : {
-    "pipelineVersion" : "43597077",
-    "elapsedMs" : 79871,
+    "pipelineVersion" : "fe0099b4",
+    "elapsedMs" : 94114,
     "calls" : 25,
-    "tokens" : 24197,
-    "llmMs" : 5265,
+    "tokens" : 25344,
+    "llmMs" : 7087,
     "evidenceVerified" : true
   },
   "values" : [ {
@@ -30,9 +30,9 @@
     "label" : "合同标的",
     "tier" : "core",
     "verdict" : "SUSPECT",
-    "votes" : "3/3",
-    "stable" : true,
-    "reason" : "仅有“采购标的”标题、商品信息表头和质保期后维修条款，未具体列明商品/服务的名称、规格、数量、单价等标的实质内容。",
+    "votes" : "2/3",
+    "stable" : false,
+    "reason" : "第2条仅是\"采购标的\"标题，第3条只是商品名称、品牌、型号等表格表头，未填具体货物信息，均未实质约定标的；第1条讲的是质保期届满后的终身维修及收费方式，属质保事项而非对合同标的本身的约定。",
     "evidence" : [ {
       "page" : 2,
       "startIncl" : 399,
@@ -53,10 +53,10 @@
     "item" : "payment",
     "label" : "付款条件",
     "tier" : "core",
-    "verdict" : "PRESENT",
+    "verdict" : "SUSPECT",
     "votes" : "2/3",
     "stable" : false,
-    "reason" : "已明确约定收到发票作为付款前提、履约保证金比例及缴纳期限、验收合格后开票结算等可执行内容。",
+    "reason" : "仅零散提及发票前置、履约保证金及空白违约金比例，未约定合同价款的具体付款节点、比例、期限或支付方式，无法据此执行付款条件。",
     "evidence" : [ {
       "page" : 2,
       "startIncl" : 269,
@@ -85,7 +85,7 @@
     "verdict" : "PRESENT",
     "votes" : "3/3",
     "stable" : true,
-    "reason" : "第2句明确约定双方加盖公章后生效，属于可执行的生效条件；第1句虽仅为标题及组成部分说明，但不影响整体已有实质生效约定。",
+    "reason" : "第2句明确约定合同经甲乙双方加盖公章后生效，属于可执行的生效条件；第1句仅为标题及组成部分说明，未单独构成实质约定。",
     "evidence" : [ {
       "page" : 2,
       "startIncl" : 822,
@@ -102,9 +102,9 @@
     "label" : "质保",
     "tier" : "core",
     "verdict" : "PRESENT",
-    "votes" : "2/3",
-    "stable" : false,
-    "reason" : "第4句明确约定乙方违反质量保证时，甲方可委托第三方保修且费用由乙方承担，属于质保责任承担方式的实质内容。",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "第4句明确约定了乙方违反质量保证及售后服务时，甲方可委托第三方保修且费用由乙方承担，属于质保责任承担方式，具有可执行后果。",
     "evidence" : [ {
       "page" : 2,
       "startIncl" : 300,
@@ -133,7 +133,7 @@
     "verdict" : "PRESENT",
     "votes" : "3/3",
     "stable" : true,
-    "reason" : "该句明确了违约金、赔偿金的支付主体是乙方，触发情形是乙方未履行合同责任义务，并约定了执行程序，即先从履约保证金中扣除，不足时再从货款中扣除；审阅时能据此判断相关条件是否满足。",
+    "reason" : "明确乙方不履行义务需承担违约金、赔偿金，并约定甲方可从履约保证金或货款中直接扣除，触发情形与支付主体可据以判断。",
     "evidence" : [ {
       "page" : 1,
       "startIncl" : 827,
@@ -157,7 +157,7 @@
     "verdict" : "PRESENT",
     "votes" : "3/3",
     "stable" : true,
-    "reason" : "第3句明确了验收主体（甲方）、验收期限（5个工作日）及验收标准（引用相关协议约定），具备可执行的实质内容。",
+    "reason" : "第3句明确约定了验收主体（甲方）、验收程序（收到验收申请后5个工作日内）、验收标准依据（“徽采云”电子卖场供应商承诺书及项目协议书约定的验收标准），并另行结合“验收合格后返还履约保证金、方可开票结算”的后果约定，执行时可据此判断是否完成验收。",
     "evidence" : [ {
       "page" : 1,
       "startIncl" : 905,
@@ -186,7 +186,7 @@
     "verdict" : "PRESENT",
     "votes" : "3/3",
     "stable" : true,
-    "reason" : "明确约定了协商不成时的管辖法院为甲方所在地人民法院，属于可执行的争议解决约定。",
+    "reason" : "明确约定了争议解决方式为诉讼，并指明管辖法院为甲方所在地人民法院，执行时可直接据此确定管辖。",
     "evidence" : [ {
       "page" : 2,
       "startIncl" : 1089,
@@ -199,42 +199,42 @@
   "cost" : [ {
     "stage" : "other",
     "calls" : 4,
-    "tokens" : 3131,
-    "ms" : 5149
+    "tokens" : 3328,
+    "ms" : 7031
   }, {
     "stage" : "missing:subject",
     "calls" : 3,
-    "tokens" : 2359,
-    "ms" : 7647
+    "tokens" : 2947,
+    "ms" : 10178
   }, {
     "stage" : "missing:payment",
     "calls" : 3,
-    "tokens" : 3271,
-    "ms" : 10879
+    "tokens" : 4601,
+    "ms" : 24368
   }, {
     "stage" : "missing:effect",
     "calls" : 3,
-    "tokens" : 2057,
-    "ms" : 5493
+    "tokens" : 2015,
+    "ms" : 4986
   }, {
     "stage" : "missing:warranty",
     "calls" : 3,
-    "tokens" : 3559,
-    "ms" : 12457
+    "tokens" : 3580,
+    "ms" : 14906
   }, {
     "stage" : "missing:penalty",
     "calls" : 3,
-    "tokens" : 4947,
-    "ms" : 22321
+    "tokens" : 4902,
+    "ms" : 20334
   }, {
     "stage" : "missing:acceptance",
     "calls" : 3,
-    "tokens" : 3597,
-    "ms" : 12311
+    "tokens" : 2725,
+    "ms" : 9284
   }, {
     "stage" : "missing:dispute",
     "calls" : 3,
-    "tokens" : 1276,
-    "ms" : 2853
+    "tokens" : 1246,
+    "ms" : 2660
   } ]
 }

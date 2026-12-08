@@ -286,6 +286,16 @@ async function show(taskId) {
     if (f.reason) {
       html.push(`<div class="note" style="margin-top:6px">判断依据：${esc(f.reason)}</div>`);
     }
+    if (f.ambiguities && f.ambiguities.length) {
+      html.push(`<details style="margin-top:6px"><summary class="note">
+        这段文字有 ${f.ambiguities.length} 种读法（点开看影响）</summary>`);
+      f.ambiguities.forEach((a, i) => {
+        html.push(`<div class="q" style="border-left-color:#b45309">
+          <b>读法${i + 1}</b>：${esc(a.reading)}
+          <div class="note">影响：${esc(a.impact)}</div></div>`);
+      });
+      html.push(`</details>`);
+    }
     if (f.votes) {
       html.push(`<div class="note">三票 ${esc(f.votes)}${f.stable === false ? "（不稳定）" : ""}</div>`);
     }

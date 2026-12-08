@@ -103,11 +103,50 @@ public final class IssueStore {
         }
     }
 
+    /**
+     * 把 chain_json 里的"歧义读法"解析出来。
+     * <p>空/非法 JSON 一律当作"没有歧义"，不让一条坏数据毁掉整个列表。
+     */
+    private static List<Map<String, Object>> parseAmbiguities(String json) {
+        if (json == null || json.isBlank()) {
+            return List.of();
+        }
+        try {
+            var node = tools.jackson.databind.json.JsonMapper.builder().build().readTree(json);
+            var arr = node.path("readings");
+            if (!arr.isArray()) {
+                return List.of();
+            }
+            List<Map<String, Object>> out = new ArrayList<>();
+            for (var r : arr) {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("reading", r.path("reading").asString());
+                m.put("impact", r.path("impact").asString());
+                out.add(m);
+            }
+            return out;
+        } catch (Exception e) {
+            return List.of();
+        }
+    }
+
+    /** 把歧义读法写进 chain_json（这列之前一直空着） */
+    public static void saveAmbiguities(Connection conn, UUID taskId, String item, String json)
+            throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "UPDATE issue SET chain_json = ?::jsonb WHERE task_id = ? AND item = ?")) {
+            ps.setString(1, json);
+            ps.setObject(2, taskId);
+            ps.setString(3, item);
+            ps.executeUpdate();
+        }
+    }
+
     /** 读一个任务的全部结论（给接口/页面用） */
     public static List<Map<String, Object>> listByTask(Connection conn, UUID taskId) throws SQLException {
         List<Map<String, Object>> out = new ArrayList<>();
         try (PreparedStatement ps = conn.prepareStatement(
-                "SELECT issue_id, item, label, tier, type, verdict, page, start_incl, end_incl, quote, votes, reason, "
+                "SELECT issue_id, item, label, tier, type, verdict, page, start_incl, end_incl, quote, votes, reason, chain_json, "
                         + "evidence_state, evidence_verified, review_state "
                         + "FROM issue WHERE task_id = ? ORDER BY tier, item")) {
             ps.setObject(1, taskId);
@@ -126,6 +165,7 @@ public final class IssueStore {
                     m.put("quote", rs.getString("quote"));
                     m.put("votes", rs.getString("votes"));
                     m.put("reason", rs.getString("reason"));
+                    m.put("ambiguities", parseAmbiguities(rs.getString("chain_json")));
                     m.put("evidenceState", rs.getString("evidence_state"));
                     m.put("evidenceVerified", rs.getBoolean("evidence_verified"));
                     m.put("reviewState", rs.getString("review_state"));

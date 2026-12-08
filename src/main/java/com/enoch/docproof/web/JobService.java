@@ -186,6 +186,42 @@ public class JobService {
                         a.path("text").asString(), null, true, c.path("note").asString()));
             }
 
+            // 歧义列举：只对"疑似缺失"跑（通常 1-2 条）。
+            // 为什么只对疑似：确定缺失/已约定没有"两种读法"可列，跑了是浪费。
+            com.enoch.docproof.ambiguity.AmbiguityLister lister =
+                    new com.enoch.docproof.ambiguity.AmbiguityLister(
+                            com.enoch.docproof.llm.LlmClient.fromConfig(), new int[1]);
+            java.util.Set<String> done = new java.util.HashSet<>();
+            for (JsonNode f : root.path("findings")) {
+                if (!"SUSPECT".equals(f.path("verdict").asString())) {
+                    continue;
+                }
+                String item = f.path("item").asString();
+                if (!done.add(item)) {
+                    continue;
+                }
+                JsonNode ev = f.path("evidence").isArray() && f.path("evidence").size() > 0
+                        ? f.path("evidence").get(0) : null;
+                String quote = ev == null ? null : ev.path("quote").asString();
+                if (quote == null || quote.isBlank()) {
+                    continue;
+                }
+                Trace.stage("ambiguity:" + item);
+                var listing = lister.list(quote);
+                if (!listing.ambiguous()) {
+                    continue;
+                }
+                List<Map<String, Object>> readings = new ArrayList<>();
+                for (var r : listing.readings()) {
+                    Map<String, Object> m = new java.util.LinkedHashMap<>();
+                    m.put("reading", r.reading());
+                    m.put("impact", r.impact());
+                    readings.add(m);
+                }
+                IssueStore.saveAmbiguities(conn, taskId, item,
+                        MAPPER.writeValueAsString(Map.of("readings", readings)));
+            }
+
             RunStore.step(conn, taskId, 1, "parse", doc.id() + ":parse", "{}", 0);
             RunStore.step(conn, taskId, 2, "extract", doc.id() + ":extract", "{}", 0);
             RunStore.step(conn, taskId, 3, "missing", doc.id() + ":missing", "{}", 0);
