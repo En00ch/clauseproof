@@ -216,6 +216,8 @@ async function show(taskId) {
       <div class="card"><b>${d.missing}</b><span>缺失</span></div>
       <div class="card"><b>${d.suspect}</b><span>疑似缺失</span></div>
       <div class="card"><b>${present}</b><span>已约定</span></div>
+      ${d.evidence && d.evidence.total ? `<div class="card"><b>${d.evidence.verified}/${d.evidence.total}</b>
+        <span>出处命中</span></div>` : ""}
       ${d.cost ? `<div class="card"><b>${d.cost.calls}</b><span>模型调用</span></div>
       <div class="card"><b>${(d.cost.elapsedMs / 1000).toFixed(0)}s</b><span>耗时</span></div>` : ""}
     </div>`);
@@ -321,37 +323,76 @@ const VERDICT = { CONFLICT: ["矛盾", "miss"], MODIFIED: ["变更", "suspect"],
 async function showPair(taskId) {
   const r = await fetch("/api/pairs/" + taskId);
   const d = await r.json();
-  const html = [];
-  html.push(`<h2>变更审查：${esc(d.mainDoc || "")} → ${esc(d.suppDoc || "")}</h2>`);
   const changed = d.topics.filter(t => t.verdict !== "IRRELEVANT");
-  html.push(`<div class="note">共比对 ${d.topics.length} 个主题，${changed.length} 个有变化；模型调用 ${d.calls} 次。</div>`);
-  for (const t of d.topics) {
-    if (t.verdict === "IRRELEVANT") continue;
+
+  const left = [];
+  left.push(`<h2>变更审查</h2>`);
+  left.push(`<div class="note">${esc(d.mainDoc || "")} → ${esc(d.suppDoc || "")}</div>`);
+  left.push(`<div class="cards">
+      <div class="card"><b>${d.topics.length}</b><span>比对主题</span></div>
+      <div class="card"><b>${changed.length}</b><span>有变化</span></div>
+      ${d.calls ? `<div class="card"><b>${d.calls}</b><span>模型调用</span></div>` : ""}
+    </div>`);
+  left.push(`<h2>改了哪些主题</h2>`);
+  changed.forEach((t, i) => {
     const v = VERDICT[t.verdict] || [t.verdict, ""];
-    html.push(`<div class="finding" style="cursor:default">
+    left.push(`<div class="finding" data-topic="${i}">
       <div class="head"><b>${esc(t.topic)}</b>
         <span class="tag ${v[1]}">${v[0]}</span>
-        <span class="note">三票 ${esc(t.votes || "")}${t.unanimous === false ? "（不稳定）" : ""}</span></div>`);
-    if (t.reason) html.push(`<div class="note" style="margin-top:6px">${esc(t.reason)}</div>`);
-    if (t.risk) html.push(`<div class="note" style="color:#b45309;margin-top:6px">⚠ 残留风险：${esc(t.risk)}</div>`);
-    if (t.agentAnswer) html.push(`<details style="margin-top:6px"><summary class="note">
-        调查循环（${t.agentSteps} 步）：${esc(t.agentTrigger || "")}</summary>
-        <div class="note">${esc(t.agentAnswer)}</div></details>`);
-    for (const e of (t.mainEvidence || []).slice(0, 2)) {
-      html.push(`<div class="note">主合同 p${e.page}：${esc((e.quote || "").slice(0, 90))}</div>`);
-    }
-    for (const e of (t.suppEvidence || []).slice(0, 2)) {
-      html.push(`<div class="note">补充协议 p${e.page}：${esc((e.quote || "").slice(0, 90))}</div>`);
-    }
-    html.push(`</div>`);
-  }
+        <span class="note">三票 ${esc(t.votes || "")}${t.unanimous === false ? "（不稳定）" : ""}</span></div>
+      ${t.risk ? `<div class="note" style="color:#b45309">⚠ 有残留风险</div>` : ""}
+    </div>`);
+  });
   const same = d.topics.length - changed.length;
-  if (same > 0) html.push(`<div class="note">另有 ${same} 个主题判为无关，未列出。</div>`);
-  $("pairResult").innerHTML = html.join("");
+  if (same > 0) left.push(`<div class="note">另有 ${same} 个主题判为无关，未列出。</div>`);
+
+  $("pairResult").innerHTML = `
+    <div class="cols">
+      <div>${left.join("")}</div>
+      <div><div class="viewer" id="pairViewer">
+        <div class="note">← 点左侧任意主题，这里对照两边的原文。</div>
+      </div></div>
+    </div>`;
   $("pairResult").hidden = false;
   $("upload").hidden = true;
   $("pair").hidden = true;
+
+  const showTopic = (i) => {
+    const t = changed[i];
+    if (!t) return;
+    const v = VERDICT[t.verdict] || [t.verdict, ""];
+    const box = $("pairViewer");
+    const parts = [];
+    parts.push(`<div class="head" style="margin-bottom:8px"><b>${esc(t.topic)}</b>
+      <span class="tag ${v[1]}">${v[0]}</span>
+      <span class="note">三票 ${esc(t.votes || "")}</span></div>`);
+    if (t.reason) parts.push(`<div class="note" style="margin-bottom:8px">${esc(t.reason)}</div>`);
+    if (t.risk) parts.push(`<div class="note" style="color:#b45309;margin-bottom:10px">
+      ⚠ 残留风险：${esc(t.risk)}</div>`);
+    const block = (title, list) => {
+      if (!list || !list.length) return "";
+      return `<div class="note" style="font-weight:600;margin:8px 0 2px">${title}</div>`
+        + list.slice(0, 3).map(e => `<div class="q" style="margin:4px 0;padding:6px 10px;
+            background:#fbfbfc;border-left:3px solid var(--line)">
+            <span class="note">p${e.page}</span> ${esc((e.quote || "").slice(0, 160))}</div>`).join("");
+    };
+    parts.push(block("主合同", t.mainEvidence));
+    parts.push(block("补充协议", t.suppEvidence));
+    if (t.agentAnswer) {
+      parts.push(`<details style="margin-top:10px"><summary class="note">
+        调查循环（${t.agentSteps} 步）${esc(t.agentTrigger || "")}</summary>
+        <div class="note">${esc(t.agentAnswer)}</div></details>`);
+    }
+    box.innerHTML = parts.join("");
+    box.scrollTop = 0;
+  };
+
+  document.querySelectorAll("[data-topic]").forEach(el => {
+    el.onclick = () => showTopic(+el.dataset.topic);
+  });
+  if (changed.length) showTopic(0);
 }
+
 </script>
 </body>
 </html>

@@ -294,6 +294,23 @@ public class JobService {
             out.put("findings", list);
             out.put("missing", c[0]);
             out.put("suspect", c[1]);
+            // 出处命中：带锚点的结论里，证据能回原文的比例。
+            // 只统计"有锚点"的结论——没有引文的结论谈不上命中，不能算进分母。
+            int withAnchor = 0;
+            int verified = 0;
+            for (Map<String, Object> f : list) {
+                if (f.get("page") == null) {
+                    continue;
+                }
+                withAnchor++;
+                if (Boolean.TRUE.equals(f.get("evidenceVerified"))) {
+                    verified++;
+                }
+            }
+            Map<String, Object> evidence = new java.util.LinkedHashMap<>();
+            evidence.put("verified", verified);
+            evidence.put("total", withAnchor);
+            out.put("evidence", evidence);
             double[] cost = RunStore.costOf(conn, taskId);
             Map<String, Object> costMap = new java.util.LinkedHashMap<>();
             costMap.put("calls", (int) cost[0]);
