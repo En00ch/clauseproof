@@ -84,6 +84,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&l
 const params = new URLSearchParams(location.search);
 if (params.get("taskId")) {
   $("upload").hidden = true;
+  $("pair").hidden = true;
   show(params.get("taskId"));
 }
 if (params.get("pairTaskId")) {
@@ -253,6 +254,9 @@ async function show(taskId) {
       html.push(`<div class="q">${esc(f.pre)}<mark>${esc(f.hit)}</mark>${esc(f.post)}</div>`);
     } else if (f.quote) {
       html.push(`<div class="q">${esc(f.quote)}</div>`);
+    }
+    if (f.reason) {
+      html.push(`<div class="note" style="margin-top:6px">判断依据：${esc(f.reason)}</div>`);
     }
     if (f.votes) {
       html.push(`<div class="note">三票 ${esc(f.votes)}${f.stable === false ? "（不稳定）" : ""}</div>`);

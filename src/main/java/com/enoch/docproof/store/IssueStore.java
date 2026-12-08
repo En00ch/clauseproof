@@ -40,8 +40,9 @@ public final class IssueStore {
         String sql = """
                 INSERT INTO issue (issue_id, task_id, doc_id, type, field, item, label, tier,
                                    page, start_incl, end_incl, quote, votes, evidence_state,
-                                   evidence_verified, review_state, verdict)
-                VALUES (gen_random_uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?)
+                                   evidence_verified, review_state, verdict, reason)
+                VALUES (gen_random_uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                        ?, 'PENDING', ?, ?)
                 ON CONFLICT (task_id, item) DO NOTHING
                 """;
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
