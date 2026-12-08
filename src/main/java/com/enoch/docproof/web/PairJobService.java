@@ -12,6 +12,7 @@ import com.enoch.docproof.retrieve.DocSearcher;
 import com.enoch.docproof.store.Db;
 import com.enoch.docproof.store.DocumentStore;
 import com.enoch.docproof.store.RunStore;
+import com.enoch.docproof.store.PairTopicStore;
 import com.enoch.docproof.trace.Trace;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
@@ -155,6 +156,25 @@ public class PairJobService {
             out.put("calls", Trace.totalCalls());
             out.put("tokens", Trace.totalTokens());
 
+            // 入库：DB 才是事实来源（可查历史、可统计），JSON 只是留档
+            List<PairTopicStore.Row> rows = new ArrayList<>();
+            for (PairReportBuilder.TopicResult r : results) {
+                var me = r.main().isEmpty() ? null : r.main().get(0);
+                var se = r.supp().isEmpty() ? null : r.supp().get(0);
+                rows.add(new PairTopicStore.Row(r.topic(), String.valueOf(r.verdict()),
+                        r.reason(), r.risk(), r.caveat(), r.votes(), r.unanimous(),
+                        r.main().size(), r.supp().size(),
+                        me == null ? null : me.page(), me == null ? null : me.quote(),
+                        se == null ? null : se.page(), se == null ? null : se.quote(),
+                        r.agentAnswer(), r.agentTrigger(),
+                        r.agentSteps() == null ? 0 : r.agentSteps().size()));
+            }
+            try (Connection dbc = Db.open()) {
+                dbc.setAutoCommit(false);
+                PairTopicStore.replace(dbc, taskId, rows);
+                dbc.commit();
+            }
+
             Path json = reportRoot.resolve("pair-" + taskId + ".json");
             Files.createDirectories(json.toAbsolutePath().getParent());
             Files.writeString(json, MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(out),
@@ -196,15 +216,40 @@ public class PairJobService {
         return jobs.get(jobId);
     }
 
-    /** 读结果 JSON（文件即事实，重跑会覆盖） */
+    /**
+     * 读配对结果：<b>从库里读</b>。
+     * <p>文件只是留档，进程重启或换机器后库里还能查——这正是把结果入库的目的。
+     */
     public Map<String, Object> result(UUID taskId) throws Exception {
-        Path json = reportRoot.resolve("pair-" + taskId + ".json");
-        if (!Files.exists(json)) {
-            throw new IllegalStateException("结果还没生成");
+        try (Connection conn = Db.open()) {
+            conn.setAutoCommit(false);
+            List<Map<String, Object>> topics = PairTopicStore.list(conn, taskId);
+            if (topics.isEmpty()) {
+                throw new IllegalStateException("结果还没生成");
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("taskId", taskId.toString());
+            // 两份文档名：从 task.doc_ids 按数组顺序取（[1] 主合同、[2] 补充协议）
+            try (var ps = conn.prepareStatement(
+                    "select d.file_name from task t "
+                            + "join lateral unnest(t.doc_ids) with ordinality as x(doc_id, ord) on true "
+                            + "join doc d on d.doc_id = x.doc_id "
+                            + "where t.task_id = ? order by x.ord")) {
+                ps.setObject(1, taskId);
+                try (var rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        out.put("mainDoc", rs.getString(1));
+                    }
+                    if (rs.next()) {
+                        out.put("suppDoc", rs.getString(1));
+                    }
+                }
+            }
+            out.put("topics", topics);
+            double[] cost = RunStore.costOf(conn, taskId);
+            out.put("calls", (int) cost[0]);
+            out.put("tokens", (int) cost[1]);
+            return out;
         }
-        @SuppressWarnings("unchecked")
-        Map<String, Object> m = MAPPER.readValue(Files.readString(json, StandardCharsets.UTF_8),
-                Map.class);
-        return m;
     }
 }
