@@ -208,167 +208,176 @@ font-size:18px;cursor:pointer;z-index:70}
 </ul>
 </li>
 <li class="t1"><a href="#h94">18. 当前完成度（2026-12 更新）</a></li>
-<li class="t1"><a href="#h96">15. 端到端走查：一份最小 PDF 的完整旅程</a>
+<li class="t1"><a href="#h95">19. 变更审查的评测现状（如实记录）</a>
 <ul>
-<li class="t2"><a href="#h97">写作约定（三条，缺一条就算没写清）</a></li>
-<li class="t2"><a href="#h98">15.0 最小样本（一个文件埋三类问题）</a></li>
-<li class="t2"><a href="#h99">15.1 L1 解析层：PDF → 带偏移的文本</a>
-<ul>
-<li class="t3"><a href="#h100">15.1.1 前提：PDF 里没有"文字"</a></li>
-<li class="t3"><a href="#h101">15.1.2 这一层产出三样东西，用途完全不同</a></li>
-<li class="t3"><a href="#h102">15.1.3 start / end 到底是什么：逐字符走一遍</a></li>
-<li class="t3"><a href="#h103">15.1.4 归一化与偏移表</a>
-<ul>
-<li class="t4"><a href="#h104">A. 为什么必须归一化</a></li>
-<li class="t4"><a href="#h105">B. 怎么做：逐字符扫描，不是正则替换</a></li>
-<li class="t4"><a href="#h106">C. 偏移表是什么：数组，不是 Map</a></li>
-<li class="t4"><a href="#h107">D. 只存"删除点"时的正确算法（重点，这里最容易写错）</a></li>
-<li class="t4"><a href="#h108">E. 区间换算：内部统一用闭区间</a></li>
-<li class="t4"><a href="#h109">F. 要不要再 equals 校验一次</a></li>
-<li class="t4"><a href="#h110">G. 三种存法，结论：不存</a></li>
+<li class="t2"><a href="#h96">19.1 样本情况</a></li>
+<li class="t2"><a href="#h97">19.2 唯一真实样本的人工核验</a></li>
+<li class="t2"><a href="#h98">19.3 过程中修掉的真实缺陷</a></li>
+<li class="t2"><a href="#h99">19.4 两次"虚警"复盘（评测方法学）</a></li>
+<li class="t2"><a href="#h100">19.5 要补什么才能出数字</a></li>
 </ul>
 </li>
-<li class="t3"><a href="#h111">15.1.5 四个必坏的坑</a>
+<li class="t1"><a href="#h102">15. 端到端走查：一份最小 PDF 的完整旅程</a>
 <ul>
-<li class="t4"><a href="#h112">页眉页脚：为什么不能一把刀切</a></li>
+<li class="t2"><a href="#h103">写作约定（三条，缺一条就算没写清）</a></li>
+<li class="t2"><a href="#h104">15.0 最小样本（一个文件埋三类问题）</a></li>
+<li class="t2"><a href="#h105">15.1 L1 解析层：PDF → 带偏移的文本</a>
+<ul>
+<li class="t3"><a href="#h106">15.1.1 前提：PDF 里没有"文字"</a></li>
+<li class="t3"><a href="#h107">15.1.2 这一层产出三样东西，用途完全不同</a></li>
+<li class="t3"><a href="#h108">15.1.3 start / end 到底是什么：逐字符走一遍</a></li>
+<li class="t3"><a href="#h109">15.1.4 归一化与偏移表</a>
+<ul>
+<li class="t4"><a href="#h110">A. 为什么必须归一化</a></li>
+<li class="t4"><a href="#h111">B. 怎么做：逐字符扫描，不是正则替换</a></li>
+<li class="t4"><a href="#h112">C. 偏移表是什么：数组，不是 Map</a></li>
+<li class="t4"><a href="#h113">D. 只存"删除点"时的正确算法（重点，这里最容易写错）</a></li>
+<li class="t4"><a href="#h114">E. 区间换算：内部统一用闭区间</a></li>
+<li class="t4"><a href="#h115">F. 要不要再 equals 校验一次</a></li>
+<li class="t4"><a href="#h116">G. 三种存法，结论：不存</a></li>
 </ul>
 </li>
-<li class="t3"><a href="#h113">15.1.6 存哪三层：磁盘 / DB / 内存</a></li>
-<li class="t3"><a href="#h114">15.1.7 怎么验证做对了（三条断言）</a></li>
-<li class="t3"><a href="#h115">15.1.8 为什么说它最容易翻车</a></li>
-<li class="t3"><a href="#h116">15.1.9 L1 的产物清单</a>
+<li class="t3"><a href="#h117">15.1.5 四个必坏的坑</a>
 <ul>
-<li class="t4"><a href="#h117">A. 落库：两张表</a></li>
-<li class="t4"><a href="#h118">B. 内存：DocContext</a></li>
-<li class="t4"><a href="#h119">C. 一次性分析产物：parse-report.csv</a></li>
-<li class="t4"><a href="#h120">D. 一条原则：冗余 vs 派生</a></li>
-<li class="t4"><a href="#h121">E. 一条约定：引用必须 per-page</a></li>
-<li class="t4"><a href="#h122">F. L1 明确不产出什么</a></li>
-<li class="t4"><a href="#h123">G. W1 完成的标准</a></li>
+<li class="t4"><a href="#h118">页眉页脚：为什么不能一把刀切</a></li>
 </ul>
 </li>
-<li class="t3"><a href="#h124">15.1.10 文本保真的三条硬规矩</a>
+<li class="t3"><a href="#h119">15.1.6 存哪三层：磁盘 / DB / 内存</a></li>
+<li class="t3"><a href="#h120">15.1.7 怎么验证做对了（三条断言）</a></li>
+<li class="t3"><a href="#h121">15.1.8 为什么说它最容易翻车</a></li>
+<li class="t3"><a href="#h122">15.1.9 L1 的产物清单</a>
 <ul>
-<li class="t4"><a href="#h125">A. 三条硬规矩</a></li>
-<li class="t4"><a href="#h126">B. 为什么 NUL 必须早早处理</a></li>
-<li class="t4"><a href="#h127">C. 代理对：一个"字"可能是两个 char</a></li>
-<li class="t4"><a href="#h128">D. \u2028 / \u2029</a></li>
-<li class="t4"><a href="#h129">E. 一条断言兜住全部</a></li>
+<li class="t4"><a href="#h123">A. 落库：两张表</a></li>
+<li class="t4"><a href="#h124">B. 内存：DocContext</a></li>
+<li class="t4"><a href="#h125">C. 一次性分析产物：parse-report.csv</a></li>
+<li class="t4"><a href="#h126">D. 一条原则：冗余 vs 派生</a></li>
+<li class="t4"><a href="#h127">E. 一条约定：引用必须 per-page</a></li>
+<li class="t4"><a href="#h128">F. L1 明确不产出什么</a></li>
+<li class="t4"><a href="#h129">G. W1 完成的标准</a></li>
 </ul>
 </li>
-</ul>
-</li>
-<li class="t2"><a href="#h130">15.2 L2 识别层：找到值，并且记住它在哪</a>
+<li class="t3"><a href="#h130">15.1.10 文本保真的三条硬规矩</a>
 <ul>
-<li class="t3"><a href="#h131">15.2.1 先分清四个词（这是最容易糊的地方）</a></li>
-<li class="t3"><a href="#h132">15.2.2 本层的五步（总览）</a></li>
-<li class="t3"><a href="#h133">15.2.3 第一步：判类型（整篇打分一次）</a>
-<ul>
-<li class="t4"><a href="#h134">定清单：模板打底 + 模型增补（每份都跑）</a></li>
-</ul>
-</li>
-<li class="t3"><a href="#h135">15.2.4 第二步：定位（关键词 → 段落）</a></li>
-<li class="t3"><a href="#h136">15.2.5 第三步：抽取（先规则，后模型）</a>
-<ul>
-<li class="t4"><a href="#h137">先分清：关键词只用在上一步，这一步不再用</a></li>
-<li class="t4"><a href="#h138">抽取的函数契约</a></li>
-<li class="t4"><a href="#h139">档 1：有 pattern（金额）—— 全程不调模型</a></li>
-<li class="t4"><a href="#h140">档 2：无 pattern（违约金）—— 调一次模型</a></li>
-<li class="t4"><a href="#h141">两档对比</a></li>
-</ul>
-</li>
-<li class="t3"><a href="#h142">15.2.6 第四步：定位引文（三级尝试，两边都归一化）</a>
-<ul>
-<li class="t4"><a href="#h143">这套逻辑不是 L2 独有的</a></li>
-</ul>
-</li>
-<li class="t3"><a href="#h144">15.2.7 第五步：出状态（不用"置信度"）</a>
-<ul>
-<li class="t4"><a href="#h145">本层最终产物（完整）</a></li>
-</ul>
-</li>
-<li class="t3"><a href="#h146">15.2.8 走一遍完整例子（用 15.0 的 minimal.pdf）</a></li>
-<li class="t3"><a href="#h147">15.2.9 L2 的边界</a></li>
-<li class="t3"><a href="#h148">15.2.10 附录：一个完整的 schema 长什么样</a></li>
-</ul>
-</li>
-<li class="t2"><a href="#h149">15.3 L3 检测层：三类问题分别怎么判</a>
-<ul>
-<li class="t3"><a href="#h150">15.3.1 这一层只做一件事：把"可疑"找出来</a></li>
-<li class="t3"><a href="#h151">15.3.2 缺失检测</a></li>
-<li class="t3"><a href="#h152">15.3.3 越界检测</a></li>
-<li class="t3"><a href="#h153">15.3.4 矛盾收集</a></li>
-<li class="t3"><a href="#h154">15.3.5 本层产物汇总</a></li>
-</ul>
-</li>
-<li class="t2"><a href="#h155">15.4 L4 检索层：找证据的服务</a>
-<ul>
-<li class="t3"><a href="#h156">15.4.1 它是服务：三个调用方，各要各的</a></li>
-<li class="t3"><a href="#h157">15.4.2 检索范围：当前任务的"文档包"</a></li>
-<li class="t3"><a href="#h158">15.4.3 函数契约：两个方法</a></li>
-<li class="t3"><a href="#h159">15.4.4 两路召回 + 合并</a></li>
-<li class="t3"><a href="#h160">15.4.5 chunk 表（做向量才需要）</a></li>
-<li class="t3"><a href="#h161">15.4.6 两个完整例子</a></li>
-<li class="t3"><a href="#h162">15.4.7 PG 从第一天就上</a>
-<ul>
-<li class="t4"><a href="#h163">"两个数据源"到底指什么</a></li>
+<li class="t4"><a href="#h131">A. 三条硬规矩</a></li>
+<li class="t4"><a href="#h132">B. 为什么 NUL 必须早早处理</a></li>
+<li class="t4"><a href="#h133">C. 代理对：一个"字"可能是两个 char</a></li>
+<li class="t4"><a href="#h134">D. \u2028 / \u2029</a></li>
+<li class="t4"><a href="#h135">E. 一条断言兜住全部</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li class="t2"><a href="#h164">15.5 L5 Agent 层：矛盾调查</a>
+<li class="t2"><a href="#h136">15.2 L2 识别层：找到值，并且记住它在哪</a>
 <ul>
-<li class="t3"><a href="#h165">15.5.1 函数契约</a></li>
-<li class="t3"><a href="#h166">15.5.2 一次迭代，把入参出参写全</a></li>
-<li class="t3"><a href="#h167">15.5.3 五轮完整走查（含 state 演化）</a>
+<li class="t3"><a href="#h137">15.2.1 先分清四个词（这是最容易糊的地方）</a></li>
+<li class="t3"><a href="#h138">15.2.2 本层的五步（总览）</a></li>
+<li class="t3"><a href="#h139">15.2.3 第一步：判类型（整篇打分一次）</a>
 <ul>
-<li class="t4"><a href="#h168">第 1 轮</a></li>
-<li class="t4"><a href="#h169">第 2 轮</a></li>
-<li class="t4"><a href="#h170">第 3 轮</a></li>
-<li class="t4"><a href="#h171">第 4 轮</a></li>
-<li class="t4"><a href="#h172">第 5 轮</a></li>
-<li class="t4"><a href="#h173">汇总</a></li>
+<li class="t4"><a href="#h140">定清单：模板打底 + 模型增补（每份都跑）</a></li>
 </ul>
 </li>
-<li class="t3"><a href="#h174">15.5.4 动作空间、终止条件、失败模式</a></li>
-<li class="t3"><a href="#h175">15.5.5 为什么这一段必须是 agent</a></li>
-</ul>
-</li>
-<li class="t2"><a href="#h176">15.6 L6 歧义层：把"不确定"变成"可选的解释"</a>
+<li class="t3"><a href="#h141">15.2.4 第二步：定位（关键词 → 段落）</a></li>
+<li class="t3"><a href="#h142">15.2.5 第三步：抽取（先规则，后模型）</a>
 <ul>
-<li class="t3"><a href="#h177">15.6.1 为什么不给置信度数字</a></li>
-<li class="t3"><a href="#h178">15.6.2 函数契约</a></li>
-<li class="t3"><a href="#h179">15.6.3 五个信号（全部规则算，0 次模型）</a></li>
-<li class="t3"><a href="#h180">15.6.4 完整例子</a></li>
-<li class="t3"><a href="#h181">15.6.5 约束</a></li>
+<li class="t4"><a href="#h143">先分清：关键词只用在上一步，这一步不再用</a></li>
+<li class="t4"><a href="#h144">抽取的函数契约</a></li>
+<li class="t4"><a href="#h145">档 1：有 pattern（金额）—— 全程不调模型</a></li>
+<li class="t4"><a href="#h146">档 2：无 pattern（违约金）—— 调一次模型</a></li>
+<li class="t4"><a href="#h147">两档对比</a></li>
 </ul>
 </li>
-<li class="t2"><a href="#h182">15.7 L7 保障层：校验、落库、可追溯</a>
+<li class="t3"><a href="#h148">15.2.6 第四步：定位引文（三级尝试，两边都归一化）</a>
 <ul>
-<li class="t3"><a href="#h183">15.7.1 位置校验</a></li>
-<li class="t3"><a href="#h184">15.7.2 两套状态，别混</a></li>
-<li class="t3"><a href="#h185">15.7.3 checkpoint</a></li>
-<li class="t3"><a href="#h186">15.7.4 trace span</a></li>
+<li class="t4"><a href="#h149">这套逻辑不是 L2 独有的</a></li>
 </ul>
 </li>
-<li class="t2"><a href="#h187">15.8 L8 输出层：报告</a>
+<li class="t3"><a href="#h150">15.2.7 第五步：出状态（不用"置信度"）</a>
 <ul>
-<li class="t3"><a href="#h188">15.8.1 函数契约</a></li>
-<li class="t3"><a href="#h189">15.8.2 一个 issue 的渲染映射</a></li>
-<li class="t3"><a href="#h190">15.8.3 最终产物（minimal.pdf）</a></li>
+<li class="t4"><a href="#h151">本层最终产物（完整）</a></li>
 </ul>
 </li>
-<li class="t2"><a href="#h191">15.9 L9 评测层：证明它变好了</a>
+<li class="t3"><a href="#h152">15.2.8 走一遍完整例子（用 15.0 的 minimal.pdf）</a></li>
+<li class="t3"><a href="#h153">15.2.9 L2 的边界</a></li>
+<li class="t3"><a href="#h154">15.2.10 附录：一个完整的 schema 长什么样</a></li>
+</ul>
+</li>
+<li class="t2"><a href="#h155">15.3 L3 检测层：三类问题分别怎么判</a>
 <ul>
-<li class="t3"><a href="#h192">15.9.1 两个输入格式</a></li>
-<li class="t3"><a href="#h193">15.9.2 匹配规则（必须先定，否则指标没意义）</a></li>
-<li class="t3"><a href="#h194">15.9.3 指标计算（minimal.pdf 这一份）</a></li>
-<li class="t3"><a href="#h195">15.9.4 跑批输出</a></li>
+<li class="t3"><a href="#h156">15.3.1 这一层只做一件事：把"可疑"找出来</a></li>
+<li class="t3"><a href="#h157">15.3.2 缺失检测</a></li>
+<li class="t3"><a href="#h158">15.3.3 越界检测</a></li>
+<li class="t3"><a href="#h159">15.3.4 矛盾收集</a></li>
+<li class="t3"><a href="#h160">15.3.5 本层产物汇总</a></li>
 </ul>
 </li>
-<li class="t2"><a href="#h196">15.10 代码骨架与依赖方向</a></li>
-<li class="t2"><a href="#h197">15.11 一页速查</a></li>
-<li class="t2"><a href="#h198">15.12 本节里三处"预期值"（W3 前不要对外说）</a></li>
+<li class="t2"><a href="#h161">15.4 L4 检索层：找证据的服务</a>
+<ul>
+<li class="t3"><a href="#h162">15.4.1 它是服务：三个调用方，各要各的</a></li>
+<li class="t3"><a href="#h163">15.4.2 检索范围：当前任务的"文档包"</a></li>
+<li class="t3"><a href="#h164">15.4.3 函数契约：两个方法</a></li>
+<li class="t3"><a href="#h165">15.4.4 两路召回 + 合并</a></li>
+<li class="t3"><a href="#h166">15.4.5 chunk 表（做向量才需要）</a></li>
+<li class="t3"><a href="#h167">15.4.6 两个完整例子</a></li>
+<li class="t3"><a href="#h168">15.4.7 PG 从第一天就上</a>
+<ul>
+<li class="t4"><a href="#h169">"两个数据源"到底指什么</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="t2"><a href="#h170">15.5 L5 Agent 层：矛盾调查</a>
+<ul>
+<li class="t3"><a href="#h171">15.5.1 函数契约</a></li>
+<li class="t3"><a href="#h172">15.5.2 一次迭代，把入参出参写全</a></li>
+<li class="t3"><a href="#h173">15.5.3 五轮完整走查（含 state 演化）</a>
+<ul>
+<li class="t4"><a href="#h174">第 1 轮</a></li>
+<li class="t4"><a href="#h175">第 2 轮</a></li>
+<li class="t4"><a href="#h176">第 3 轮</a></li>
+<li class="t4"><a href="#h177">第 4 轮</a></li>
+<li class="t4"><a href="#h178">第 5 轮</a></li>
+<li class="t4"><a href="#h179">汇总</a></li>
+</ul>
+</li>
+<li class="t3"><a href="#h180">15.5.4 动作空间、终止条件、失败模式</a></li>
+<li class="t3"><a href="#h181">15.5.5 为什么这一段必须是 agent</a></li>
+</ul>
+</li>
+<li class="t2"><a href="#h182">15.6 L6 歧义层：把"不确定"变成"可选的解释"</a>
+<ul>
+<li class="t3"><a href="#h183">15.6.1 为什么不给置信度数字</a></li>
+<li class="t3"><a href="#h184">15.6.2 函数契约</a></li>
+<li class="t3"><a href="#h185">15.6.3 五个信号（全部规则算，0 次模型）</a></li>
+<li class="t3"><a href="#h186">15.6.4 完整例子</a></li>
+<li class="t3"><a href="#h187">15.6.5 约束</a></li>
+</ul>
+</li>
+<li class="t2"><a href="#h188">15.7 L7 保障层：校验、落库、可追溯</a>
+<ul>
+<li class="t3"><a href="#h189">15.7.1 位置校验</a></li>
+<li class="t3"><a href="#h190">15.7.2 两套状态，别混</a></li>
+<li class="t3"><a href="#h191">15.7.3 checkpoint</a></li>
+<li class="t3"><a href="#h192">15.7.4 trace span</a></li>
+</ul>
+</li>
+<li class="t2"><a href="#h193">15.8 L8 输出层：报告</a>
+<ul>
+<li class="t3"><a href="#h194">15.8.1 函数契约</a></li>
+<li class="t3"><a href="#h195">15.8.2 一个 issue 的渲染映射</a></li>
+<li class="t3"><a href="#h196">15.8.3 最终产物（minimal.pdf）</a></li>
+</ul>
+</li>
+<li class="t2"><a href="#h197">15.9 L9 评测层：证明它变好了</a>
+<ul>
+<li class="t3"><a href="#h198">15.9.1 两个输入格式</a></li>
+<li class="t3"><a href="#h199">15.9.2 匹配规则（必须先定，否则指标没意义）</a></li>
+<li class="t3"><a href="#h200">15.9.3 指标计算（minimal.pdf 这一份）</a></li>
+<li class="t3"><a href="#h201">15.9.4 跑批输出</a></li>
+</ul>
+</li>
+<li class="t2"><a href="#h202">15.10 代码骨架与依赖方向</a></li>
+<li class="t2"><a href="#h203">15.11 一页速查</a></li>
+<li class="t2"><a href="#h204">15.12 本节里三处"预期值"（W3 前不要对外说）</a></li>
 </ul>
 </li>
 </ul>
@@ -1964,10 +1973,58 @@ task_step(task_id, seq=3, name='missing', idem_key='&lt;sha256&gt;:missing')</co
 <p><strong>最近一次端到端</strong>：minimal-03，25 次模型调用 / 80 秒 / 证据 4/4 可回原文； 7 项检查中 1 项疑似缺失、6 项已约定；复核驳回后 <code>review_state=REJECTED</code>。</p>
 <p><strong>还没做</strong>：历史列表、L5/L6 标注集、Critic、公网部署与鉴权。</p>
 </details>
-<h1 id="h95">端到端走查</h1>
-<details class="sec sec2" open><summary><h2 id="h96">15. 端到端走查：一份最小 PDF 的完整旅程</h2></summary>
+<details class="sec sec2" open><summary><h2 id="h95">19. 变更审查的评测现状（如实记录）</h2></summary>
+<p><strong>结论先说：这项能力目前只有一个真实样本，不能给准确率。</strong></p>
+<details class="sec sec3" open><summary><h3 id="h96">19.1 样本情况</h3></summary>
+<div class="tablewrap"><table>
+<thead><tr><th>类型</th><th>数量</th><th>能否评测"变更审查"</th></tr></thead>
+<tbody>
+<tr><td>真实合同 + 补充协议</td><td><strong>1 对</strong>（pair-05）</td><td>✅</td></tr>
+<tr><td>上市公司公告对（主公告 + 补充公告）</td><td>21 对</td><td>❌</td></tr>
+</tbody></table></div>
+<p>公告的写法是"我们签了个合同，金额 8.9 亿"，两份公告之间<strong>不存在"改了什么"的对照关系</strong>。 在公告上标"变更/矛盾"，标出来的不是真值。</p>
+</details>
+<details class="sec sec3" open><summary><h3 id="h97">19.2 唯一真实样本的人工核验</h3></summary>
+<p><code>pair-05</code>（租赁 + 检测设备），4 个主题：</p>
+<div class="tablewrap"><table>
+<thead><tr><th>主题</th><th>系统判定</th><th>人工核验</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>租赁</td><td>MODIFIED</td><td>✅ 正确</td><td>补充协议确实以"修订/变更为"改写了租赁主体与标的</td></tr>
+<tr><td>金额</td><td>IRRELEVANT</td><td>✅ 正确</td><td>补充协议未涉及金额</td></tr>
+<tr><td>主体</td><td>NEW</td><td>🟡 倾向正确</td><td>"由子公司作为建设主体"是新增，但证据偏弱</td></tr>
+<tr><td>验收</td><td>NEW</td><td>✅ 正确</td><td>主合同原文里"验收"出现 0 次（已逐字核对）</td></tr>
+</tbody></table></div>
+<p><strong>3~4 条正确，样本 1 对，不能当准确率。</strong></p>
+</details>
+<details class="sec sec3" open><summary><h3 id="h98">19.3 过程中修掉的真实缺陷</h3></summary>
+<p><strong>证据锚点只存第一条</strong>：判官可能引用第 2 句，而存储只留第 1 条 → 用户点开核对会看到<strong>无关句子</strong>，直接破坏"可核对"这个核心承诺。 现在每侧存最多 2 条，带页码前缀。</p>
+<p><strong>"新增"判定的交叉校验</strong>：判 <code>NEW</code> 但主合同能检索到该主题时，追加提示 "判为新增可能不准确，需人工确认"。</p>
+</details>
+<details class="sec sec3" open><summary><h3 id="h99">19.4 两次"虚警"复盘（评测方法学）</h3></summary>
+<p>这两次都不是代码 bug，是<strong>读错了数据含义</strong>，值得记下来：</p>
+<div class="tablewrap"><table>
+<thead><tr><th>现象</th><th>我的错误推断</th><th>实际</th></tr></thead>
+<tbody>
+<tr><td>查询命中 0 条，词频 81 次</td><td>怀疑分段把"验收"切碎</td><td>词频统计<strong>全目录</strong>（44 份），不受文档过滤影响</td></tr>
+<tr><td>配对判 NEW，单文档判 PRESENT</td><td>认为两个模块结论冲突</td><td>比的是<strong>两份不同文档</strong>（pair-05 与 minimal-03）</td></tr>
+</tbody></table></div>
+<p><strong>教训</strong>：</p>
+<ol class="lvl0">
+<ol>
+<li><strong>两个数字不一致时，先确认它们各自的定义</strong>，再怀疑代码。</li>
+<li><strong>跨文档比对前先确认是不是同一份文档。</strong></li>
+<li>这类误判一旦写进报告，用户对整个系统的信任会立刻打折——所以要查到底，不能糊过去。</li>
+</ol>
+</ol>
+</details>
+<details class="sec sec3" open><summary><h3 id="h100">19.5 要补什么才能出数字</h3></summary>
+<p><strong>需要 3–5 对脱敏的真实合同 + 变更协议。</strong> 有了样本，<code>cli.eval.PairLabelMain</code> 能在零模型调用下生成标注表（只给两侧原文，不给系统判定，避免锚定）， 人工标完后即可算出准确率。</p>
+</details>
+</details>
+<h1 id="h101">端到端走查</h1>
+<details class="sec sec2" open><summary><h2 id="h102">15. 端到端走查：一份最小 PDF 的完整旅程</h2></summary>
 <blockquote><p>用途：<strong>W1–W6 的验收脚本</strong>。每层跑通后，对照本节看输出对不对。 也是面试时"我给你讲一遍流程"的底稿。</p></blockquote>
-<details class="sec sec3" open><summary><h3 id="h97">写作约定（三条，缺一条就算没写清）</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h103">写作约定（三条，缺一条就算没写清）</h3></summary>
 <p>本节所有例子必须写全下面三样。<strong>只给"配置 + 结果"的，视为没写。</strong></p>
 <div class="tablewrap"><table>
 <thead><tr><th>#</th><th>必须给出</th><th>✅ 合格</th><th>❌ 不合格</th></tr></thead>
@@ -1985,7 +2042,7 @@ task_step(task_id, seq=3, name='missing', idem_key='&lt;sha256&gt;:missing')</co
 </ul>
 <blockquote><p>这三条是踩出来的：L1 的偏移表、L2 的定位、L2 的抽取， 前三次都因为省掉"入参/出参"而讲不清。</p></blockquote>
 </details>
-<details class="sec sec3" open><summary><h3 id="h98">15.0 最小样本（一个文件埋三类问题）</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h104">15.0 最小样本（一个文件埋三类问题）</h3></summary>
 <p><code>minimal.pdf</code>，1 页、约 180 字：</p>
 <div class="codewrap"><span class="lang">text</span><pre><code>采购合同（节选）
 
@@ -2013,9 +2070,9 @@ task_step(task_id, seq=3, name='missing', idem_key='&lt;sha256&gt;:missing')</co
 <tr><td>越界</td><td>违约金上限 35% &gt; 阈值 30%</td></tr>
 </tbody></table></div>
 </details>
-<details class="sec sec3" open><summary><h3 id="h99">15.1 L1 解析层：PDF → 带偏移的文本</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h105">15.1 L1 解析层：PDF → 带偏移的文本</h3></summary>
 <blockquote><p>这一节写给第一次接触 PDF 解析的人。重点不是"用什么库"，是"为什么必须这么做"。</p></blockquote>
-<h4 id="h100">15.1.1 前提：PDF 里没有"文字"</h4>
+<h4 id="h106">15.1.1 前提：PDF 里没有"文字"</h4>
 <p>这是理解整个 L1 的起点。</p>
 <p><code>.txt</code> 里存的是字符。<strong>PDF 里不是。</strong> PDF 存的是一堆绘制指令：</p>
 <div class="codewrap"><span class="lang">text</span><pre><code>在坐标 (72, 741) 画字形 "采"
@@ -2024,7 +2081,7 @@ task_step(task_id, seq=3, name='missing', idem_key='&lt;sha256&gt;:missing')</co
 <p>所以"把 PDF 读成文本"不是读文件，是<strong>根据字形坐标反推它们该按什么顺序拼成句子</strong>—— 包括在哪里断行、哪里是空格、哪里是页眉。</p>
 <p><strong>换行、空格、阅读顺序，全是推断出来的，原文里根本不存在。</strong></p>
 <p>这就是 L1 会翻车的根源：推断错一次，我们拿到的"文本"就和你在 PDF 里看到的不一样了。</p>
-<h4 id="h101">15.1.2 这一层产出三样东西，用途完全不同</h4>
+<h4 id="h107">15.1.2 这一层产出三样东西，用途完全不同</h4>
 <div class="tablewrap"><table>
 <thead><tr><th>产物</th><th>是什么</th><th>给谁用</th></tr></thead>
 <tbody>
@@ -2048,7 +2105,7 @@ task_step(task_id, seq=3, name='missing', idem_key='&lt;sha256&gt;:missing')</co
 </ul>
 <p>只有一套都不够。</p>
 <blockquote><p>补充一个坑：PDFBox 给的是 <code>TextPosition</code>，<strong>是字形级别，不是严格的字符级别</strong>。 一个 <code>TextPosition</code> 可能含多个字符，一个字符也可能是多个字形（连字 <code>ﬁ</code>）。 所以"glyph → 字符下标"不是一一对应，映射要自己写。</p></blockquote>
-<h4 id="h102">15.1.3 <code>start / end</code> 到底是什么：逐字符走一遍</h4>
+<h4 id="h108">15.1.3 <code>start / end</code> 到底是什么：逐字符走一遍</h4>
 <p>假设 <code>text</code> 是这样（注意 <code>⏎</code> 也是一个字符）：</p>
 <div class="codewrap"><span class="lang">text</span><pre><code>第二条  付款方式⏎甲方按三期向乙方支付服务费用</code></pre></div>
 <p>下标：</p>
@@ -2070,8 +2127,8 @@ end   = 24      // 14 个字符，10 + 14 = 24</code></pre></div>
 <li><strong><code>end</code> 是开区间</strong>。写成 <code>substring(start, end + 1)</code> 会多一个字。</li>
 </ol>
 </ol>
-<h4 id="h103">15.1.4 归一化与偏移表</h4>
-<h5 id="h104">A. 为什么必须归一化</h5>
+<h4 id="h109">15.1.4 归一化与偏移表</h4>
+<h5 id="h110">A. 为什么必须归一化</h5>
 <p><code>text</code> 是从 PDF 抽的，直接拿去匹配会失败：</p>
 <div class="tablewrap"><table>
 <thead><tr><th>你在 PDF 里看到</th><th>抽出来可能变成</th></tr></thead>
@@ -2082,7 +2139,7 @@ end   = 24      // 14 个字符，10 + 14 = 24</code></pre></div>
 </tbody></table></div>
 <p>这时 <code>text.indexOf("甲方：上海")</code> 返回 <code>-1</code>——<strong>明明有，就是匹配不上。</strong></p>
 <p>所以造一个"规范化副本" <code>normText</code> 专门用来匹配，<strong>原文 <code>text</code> 一个字都不改</strong>。</p>
-<h5 id="h105">B. 怎么做：逐字符扫描，不是正则替换</h5>
+<h5 id="h111">B. 怎么做：逐字符扫描，不是正则替换</h5>
 <p><strong>不能用 <code>replaceAll</code></strong>，因为它会丢掉"哪个原字符变成了哪个新字符"的对应关系，偏移表就建不出来。</p>
 <p>规则分四类：</p>
 <div class="tablewrap"><table>
@@ -2112,7 +2169,7 @@ for (int i = 0; i &lt; text.length(); i++) {
     norm.append(c);
 }</code></pre></div>
 <p>正则可以用在<strong>检测</strong>上（如判断页眉：<code>^第 \d+ 页$</code>），但<strong>替换必须手工建映射</strong>。</p>
-<h5 id="h106">C. 偏移表是什么：数组，不是 Map</h5>
+<h5 id="h112">C. 偏移表是什么：数组，不是 Map</h5>
 <p>名字容易误导——它不是 <code>Map</code>，是 <code>int[]</code>（长度 = <code>normText</code> 长度）。</p>
 <blockquote><p><code>table[i] = j</code>：<code>normText</code> 第 <code>i</code> 个字符，来自 <code>text</code> 第 <code>j</code> 个字符</p></blockquote>
 <p><strong>方向很重要</strong>：key 是 <code>normText</code> 下标，value 是 <code>text</code> 下标。 因为<strong>检索永远发生在 <code>normText</code> 上</strong>，我们要的是"从 norm 位置回到原文位置"。</p>
@@ -2124,7 +2181,7 @@ idx   =  0    1    2    3
 
 table = [0, 1, 4, 5]
           ↑ norm[2]='公' 来自 text[4]</code></pre></div>
-<h5 id="h107">D. 只存"删除点"时的正确算法（重点，这里最容易写错）</h5>
+<h5 id="h113">D. 只存"删除点"时的正确算法（重点，这里最容易写错）</h5>
 <p>如果只记 <code>deleted = [2, 3]</code>，怎么算 <code>normIdx → textIdx</code>？</p>
 <p><strong>心智模型（一句话）</strong>：</p>
 <blockquote><p><strong><code>textIndex(i) = i + （i 之前一共删了几个）</code></strong></p></blockquote>
@@ -2150,7 +2207,7 @@ deleted = [0]
 }</code></pre></div>
 <p>用反例验证：<code>t=1</code> → <code>d=0 ≤ 1</code> → <code>t=2</code> → 返回 2 → <code>text[2]='B'</code> ✓</p>
 <p><strong>为什么是 <code>d &lt;= t</code> 而不是 <code>d &lt;= normIdx</code></strong>：每右移一次，可能又跨过下一个删除点。所以判断要用<strong>移动后的 t</strong>。</p>
-<h5 id="h108">E. 区间换算：内部统一用闭区间</h5>
+<h5 id="h114">E. 区间换算：内部统一用闭区间</h5>
 <p><code>textIndex()</code> 只做纯映射，<strong>不掺开闭区间语义</strong>。区间约定放在外面：</p>
 <div class="codewrap"><span class="lang">java</span><pre><code>int startIncl = textIndex(normStart);
 int endIncl   = textIndex(normEnd - 1);     // normEnd 是开区间，所以 -1
@@ -2166,7 +2223,7 @@ slice(4, 5) = text.substring(4, 6) = "公司"   ✓</code></pre></div>
 <div class="codewrap"><span class="lang">text</span><pre><code>startIncl = 0, endIncl = 5
 slice(0, 5) = text.substring(0, 6) = "甲方-⏎公司"</code></pre></div>
 <p>取回的是<strong>原文</strong>，把删掉的字符又带回来了——<strong>这正是我们要的</strong>，报告里给人看的必须是原文。</p>
-<h5 id="h109">F. 要不要再 <code>equals</code> 校验一次</h5>
+<h5 id="h115">F. 要不要再 <code>equals</code> 校验一次</h5>
 <div class="tablewrap"><table>
 <thead><tr><th>场景</th><th>要不要</th><th>原因</th></tr></thead>
 <tbody>
@@ -2180,7 +2237,7 @@ for (int i = 0; i &lt; norm.length(); i++)
     assertEquals(norm.charAt(i), toHalfWidth(text.charAt(textIndex(i))));</code></pre></div>
 <blockquote><p><strong>坑</strong>：写成 <code>norm.charAt(i) == text.charAt(textIndex(i))</code> 会大面积失败—— 因为全角冒号被替换成了半角，两边本来就该不同。 实测：第一版按错误写法跑，245 页里有 242 页"失败"，全是假警报。</p></blockquote>
 <p><strong>这是唯一能发现"规则做错事"的手段。</strong> 生产不加，测试必加。</p>
-<h5 id="h110">G. 三种存法，结论：不存</h5>
+<h5 id="h116">G. 三种存法，结论：不存</h5>
 <div class="tablewrap"><table>
 <thead><tr><th>方案</th><th>存什么</th><th>5000 字/页的代价</th></tr></thead>
 <tbody>
@@ -2197,7 +2254,7 @@ for (int i = 0; i &lt; norm.length(); i++)
 </ol>
 </ol>
 <blockquote><p><strong>准确说法：不持久化，但任务内缓存一次。</strong> 具体放哪见 15.1.6 的三层存放表。 不持久化的关键理由不是"省空间"，是<strong>规则会变</strong>：归一化规则是代码，明天加一条新规则， 库里存的旧偏移表就和新的 <code>normText</code> 对不上——要么给表加版本号，要么全库重建。 <strong>不存就永远自洽。</strong></p></blockquote>
-<h4 id="h111">15.1.5 四个必坏的坑</h4>
+<h4 id="h117">15.1.5 四个必坏的坑</h4>
 <div class="tablewrap"><table>
 <thead><tr><th>坑</th><th>表现</th><th>对策</th></tr></thead>
 <tbody>
@@ -2206,7 +2263,7 @@ for (int i = 0; i &lt; norm.length(); i++)
 <tr><td>页眉页脚</td><td>每页都有，混进正文造成假命中</td><td>按页重复率识别，<strong>分两档处理</strong>（见下）</td></tr>
 <tr><td>全角/半角</td><td><code>（¥</code> ≠ <code>(¥</code></td><td>归一化 + 保留 <code>map</code></td></tr>
 </tbody></table></div>
-<h5 id="h112">页眉页脚：为什么不能一把刀切</h5>
+<h5 id="h118">页眉页脚：为什么不能一把刀切</h5>
 <p><strong>先抹平数字再比对</strong>，否则带页码的页脚永远匹配不上：</p>
 <div class="codewrap"><span class="lang">text</span><pre><code>第 1 页 共 25 页  ┐
 第 2 页 共 25 页  ├─ 抹平后都是 "第 # 页 共 # 页"
@@ -2228,7 +2285,7 @@ for (int i = 0; i &lt; norm.length(); i++)
 <tr><td>≤ 33%</td><td>15</td><td>偶然重复</td></tr>
 </tbody></table></div>
 <p><strong>40%–70% 区间一份都没有</strong>——说明单阈值（如 0.6）在这批样本上"怎么定都对"， <strong>它其实没被考验过</strong>。分两档后，将来出现模棱两可的文档会留痕，而不是被悄悄删掉。</p>
-<h4 id="h113">15.1.6 存哪三层：磁盘 / DB / 内存</h4>
+<h4 id="h119">15.1.6 存哪三层：磁盘 / DB / 内存</h4>
 <blockquote><p>"存不存"是个含糊的问题。实际有三层，答案不一样。</p></blockquote>
 <div class="tablewrap"><table>
 <thead><tr><th>数据</th><th>生成代价</th><th>使用频率</th><th>放哪</th></tr></thead>
@@ -2258,7 +2315,7 @@ for (int i = 0; i &lt; norm.length(); i++)
 <p>36 份撑得住，但真要上规模就需要淘汰策略；而且<strong>缓存同样有"规则版本失配"的问题</strong>（见 15.1.4-G）。 等出现"同一份文档被反复处理"的真实信号，再上 Caffeine，key 用 <code>(docId, 归一化规则版本号)</code>、30 分钟过期。</p>
 <p><strong>高亮怎么办</strong>：渲染时重新解析一次 PDF（1 页几十毫秒），或只存<strong>行级矩形</strong>（每行一个框，字符位置按比例估算）。</p>
 <p><strong>首版建议：不存坐标，渲染时重解析。</strong> 简单，且不会因为偏移算错导致高亮错位。</p>
-<h4 id="h114">15.1.7 怎么验证做对了（三条断言）</h4>
+<h4 id="h120">15.1.7 怎么验证做对了（三条断言）</h4>
 <p>不靠肉眼，靠断言：</p>
 <div class="codewrap"><span class="lang">java</span><pre><code>// 1. 自洽性：任意抽一段，切出来必须和原文一致
 for (Quote q : allQuotes)
@@ -2270,7 +2327,7 @@ for (int i = 0; i &lt; norm.length(); i++)
 
 // 3. 覆盖率：36 份文档的"字符数/页数"均值正常，且无空白页</code></pre></div>
 <p><strong>这就是 W1 第一天的验收标准</strong>：不是"看起来对"，是三条断言全过。</p>
-<h4 id="h115">15.1.8 为什么说它最容易翻车</h4>
+<h4 id="h121">15.1.8 为什么说它最容易翻车</h4>
 <p>因为<strong>下游全建在它上面</strong>：</p>
 <div class="tablewrap"><table>
 <thead><tr><th>下游</th><th>依赖 L1 的什么</th><th>错了会怎样</th></tr></thead>
@@ -2281,9 +2338,9 @@ for (int i = 0; i &lt; norm.length(); i++)
 </tbody></table></div>
 <p><strong>L1 错一位，后面所有结论都是假的，而且很难发现</strong>——因为校验本身也依赖 L1。</p>
 <p>这就是为什么它放在第一天，而且要求"先跑通 36 份，记下哪些页解析失败"。</p>
-<h4 id="h116">15.1.9 L1 的产物清单</h4>
+<h4 id="h122">15.1.9 L1 的产物清单</h4>
 <blockquote><p><strong>L1 不产出"内容"，它产出的是"一个可信的坐标系"。</strong> 后面所有东西（字段、问题、引用）都是这个坐标系里的点。</p></blockquote>
-<h5 id="h117">A. 落库：两张表</h5>
+<h5 id="h123">A. 落库：两张表</h5>
 <p><strong><code>doc</code>（一份文件一行）</strong></p>
 <div class="tablewrap"><table>
 <thead><tr><th>字段</th><th>类型</th><th>必须</th><th>说明</th></tr></thead>
@@ -2322,7 +2379,7 @@ for (int i = 0; i &lt; norm.length(); i++)
 <tr><td><code>text</code></td><td>text</td><td><strong>未归一化的原文</strong>，后面所有 <code>substring</code> 都在它上面</td></tr>
 </tbody></table></div>
 <p><strong>只有三列。</strong> <code>char_count</code> / <code>line_count</code> 都砍掉——见下面 D 段。</p>
-<h5 id="h118">B. 内存：<code>DocContext</code></h5>
+<h5 id="h124">B. 内存：<code>DocContext</code></h5>
 <div class="codewrap"><span class="lang">java</span><pre><code>record PageContext(
     int no,
     String text,        // 原文（从 DB 来）
@@ -2333,7 +2390,7 @@ for (int i = 0; i &lt; norm.length(); i++)
 
 record DocContext(String docId, List&lt;PageContext&gt; pages) {}</code></pre></div>
 <p><strong>为什么把 <code>normText</code> 放这里</strong>：一次任务要用 15–20 次（见 15.1.6）。</p>
-<h5 id="h119">C. 一次性分析产物：<code>parse-report.csv</code></h5>
+<h5 id="h125">C. 一次性分析产物：<code>parse-report.csv</code></h5>
 <p><strong>这不是代码副产品，是 W1 的交付物。</strong></p>
 <div class="codewrap"><span class="lang">text</span><pre><code>doc, pages, avg_chars, empty_pages, headers_removed, parse_ms, status, note
 C01, 25,    655,       0,           12,              1840,     OK,     "p3-p5 表格被拆成单行"
@@ -2348,7 +2405,7 @@ C04,  8,    880,       1,           3,               420,      PARTIAL,"p6 为�
 </tbody></table></div>
 <blockquote><p><strong><code>empty_pages</code> 不算"剔除页眉后变空"的页。</strong> 有些页本来只有页码（如原文第 11 页内容就是 <code>"11"</code>），剔除后自然为空——那是正常现象， 单独用 <code>BLANK_AFTER_HEADER</code> 记，不进 <code>empty_pages</code>。 指标混在一起会把"正常空页"和"抽取失败"搞混，两个数都会失真。</p></blockquote>
 <p><strong>这张表就是 W1 周末要回答的问题的答案</strong>："36 份文档，解析质量到底怎么样？"</p>
-<h5 id="h120">D. 一条原则：冗余 vs 派生</h5>
+<h5 id="h126">D. 一条原则：冗余 vs 派生</h5>
 <p>这两个词我之前混用了，必须分清：</p>
 <div class="tablewrap"><table>
 <thead><tr><th>概念</th><th>定义</th><th>风险</th></tr></thead>
@@ -2373,7 +2430,7 @@ DocContext ctx = docLoader.load(docId);   // 里面算好 normText / deleted / l
 retriever.search(ctx, "付款方式");</code></pre></div>
 <p><strong>推论</strong>：<code>page.char_count</code> 应该砍掉——PG 支持 <code>length(text)</code> 和表达式索引，存一份反而有"和新规则不一致"的风险。<code>line_count</code> 同理，只用于诊断 → 放 <code>parse-report.csv</code>，不进主表。</p>
 <p><strong>表越窄，越不容易不一致。</strong></p>
-<h5 id="h121">E. 一条约定：引用必须 per-page</h5>
+<h5 id="h127">E. 一条约定：引用必须 per-page</h5>
 <div class="codewrap"><span class="lang">java</span><pre><code>// ✅ 正确
 record Anchor(String docId, int pageNo, int startIncl, int endIncl) {}
 
@@ -2387,7 +2444,7 @@ record Anchor(String docId, int globalOffset, int length) {}</code></pre></div>
 <tr><td>校验要先拼全文</td><td>直接 <code>page.text.substring()</code></td></tr>
 </tbody></table></div>
 <p><strong>这条约定决定了"位置校验"是一次简单 <code>substring</code>，还是一次跨表拼接。</strong></p>
-<h5 id="h122">F. L1 明确<strong>不</strong>产出什么</h5>
+<h5 id="h128">F. L1 明确<strong>不</strong>产出什么</h5>
 <div class="tablewrap"><table>
 <thead><tr><th>不产出</th><th>谁产</th></tr></thead>
 <tbody>
@@ -2398,15 +2455,15 @@ record Anchor(String docId, int globalOffset, int length) {}</code></pre></div>
 <tr><td>文档类型</td><td>L2</td></tr>
 </tbody></table></div>
 <p><strong>L2 之后没有任何一层再碰 PDF 文件</strong>（除高亮渲染）。所以 L1 做坏了，后面全错，且无处补救。</p>
-<h5 id="h123">G. W1 完成的标准</h5>
+<h5 id="h129">G. W1 完成的标准</h5>
 <p>跑完 36 份，能输出这三行：</p>
 <div class="codewrap"><span class="lang">text</span><pre><code>1. 自洽性：随机切 1000 段，substring 命中 1000/1000
 2. 覆盖率：全库平均字符/页 = 632，空白页 2 个（C04 p6、C09 p3）
 3. 异常清单：3 份 PARTIAL，原因分别为加密 / 扫描页 / 表格丢失</code></pre></div>
 <p><strong>这三行能过，L1 就算完成。</strong> 过不了别进 L2——因为 L2 的所有字段都会带着错误的下标。</p>
-<h4 id="h124">15.1.10 文本保真的三条硬规矩</h4>
+<h4 id="h130">15.1.10 文本保真的三条硬规矩</h4>
 <blockquote><p>文本从 PDF 出来 → 写进 PG → 再读回来，<strong>必须逐字节一致</strong>。 不一致的话，所有 <code>start / end</code> 全部作废，而且<strong>校验本身也依赖它，所以发现不了</strong>。</p></blockquote>
-<h5 id="h125">A. 三条硬规矩</h5>
+<h5 id="h131">A. 三条硬规矩</h5>
 <div class="tablewrap"><table>
 <thead><tr><th>#</th><th>规矩</th><th>违反的后果</th></tr></thead>
 <tbody>
@@ -2414,29 +2471,29 @@ record Anchor(String docId, int globalOffset, int length) {}</code></pre></div>
 <tr><td>2</td><td><code>\u0000</code> 在<strong>解析阶段</strong>清掉，<strong>不在入库阶段清</strong></td><td>入库阶段清会改变长度 → 偏移全错；不清则 PG 直接报错</td></tr>
 <tr><td>3</td><td>下标单位写死为 <strong>Java <code>char</code>（UTF-16 code unit）</strong></td><td>换成 code point 或字节数 → 全错位</td></tr>
 </tbody></table></div>
-<h5 id="h126">B. 为什么 NUL 必须早早处理</h5>
+<h5 id="h132">B. 为什么 NUL 必须早早处理</h5>
 <p>PG 的 UTF-8 不接受 <code>\u0000</code>：</p>
 <div class="codewrap"><span class="lang">text</span><pre><code>ERROR: unsupported Unicode escape sequence
 DETAIL: \u0000 cannot be converted to text.</code></pre></div>
 <p>PDFBox 偶尔会产出它。塞进 <code>chain_json</code> 里一样炸（<code>::jsonb</code> 转换失败）。</p>
 <p><strong>所以清洗必须发生在 L1</strong>（归一化那一步顺手做），这样"我们认定的原文"从一开始就是干净的， 后面所有偏移都基于它，不会出现"入库前能匹配、入库后不能"。</p>
-<h5 id="h127">C. 代理对：一个"字"可能是两个 char</h5>
+<h5 id="h133">C. 代理对：一个"字"可能是两个 char</h5>
 <p>扩展区汉字（如 <code>𠮷</code>、<code>𤋮</code>）在 Java <code>String</code> 里占 <strong>2 个 char</strong>。</p>
 <p>只要全线都用 <code>charAt</code> / <code>substring</code> / <code>indexOf</code>，索引是一致的。 <strong>但只要有一个人用 <code>codePointAt</code> 或"字符数"来算，就错位。</strong></p>
 <blockquote><p>写死一句：<strong>anchor 的下标是 Java char 下标，不是 code point，不是字节。</strong></p></blockquote>
-<h5 id="h128">D. <code>\u2028</code> / <code>\u2029</code></h5>
+<h5 id="h134">D. <code>\u2028</code> / <code>\u2029</code></h5>
 <p>行分隔符 / 段分隔符。在 JSON 里合法，但<strong>直接嵌进 JavaScript 字符串会断行</strong>。</p>
 <p>处理：存库前转义成字面量，或前端统一走 <code>JSON.parse</code>（不做字符串拼接）。</p>
-<h5 id="h129">E. 一条断言兜住全部</h5>
+<h5 id="h135">E. 一条断言兜住全部</h5>
 <div class="codewrap"><span class="lang">java</span><pre><code>for (Anchor a : allAnchors) {
     String text = loadPageText(a.docId, a.pageNo);      // 从 DB 读回来
     assertEquals(a.quote, text.substring(a.startIncl, a.endIncl + 1));
 }</code></pre></div>
 <p><strong>这条过了 = 序列化链路没问题。</strong> W4 部署后必须跑一次—— 因为本地跑内存版本永远发现不了这类问题。</p>
 </details>
-<details class="sec sec3" open><summary><h3 id="h130">15.2 L2 识别层：找到值，并且记住它在哪</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h136">15.2 L2 识别层：找到值，并且记住它在哪</h3></summary>
 <blockquote><p><strong>本层输入</strong>：L1 的产物 —— <code>DocContext{ pages:[{no, text, normText, deleted}] }</code> <strong>本层输出</strong>：<code>Recognition{ docType, checklist[], fields{} }</code> 一句话：<strong>定类型和清单 → 去文本里找位置（关键词）→ 取一段给模型 → 拿回值和引文 → 算出精确坐标。</strong></p></blockquote>
-<h4 id="h131">15.2.1 先分清四个词（这是最容易糊的地方）</h4>
+<h4 id="h137">15.2.1 先分清四个词（这是最容易糊的地方）</h4>
 <div class="tablewrap"><table>
 <thead><tr><th>词</th><th>是什么</th><th>举例</th></tr></thead>
 <tbody>
@@ -2485,7 +2542,7 @@ Recognition.checklist[]              ← 运行时实例，这份文档要查的
 <li><strong>关键词两者都用，都是"去哪找"</strong></li>
 </ul>
 </ul>
-<h4 id="h132">15.2.2 本层的五步（总览）</h4>
+<h4 id="h138">15.2.2 本层的五步（总览）</h4>
 <div class="codewrap"><span class="lang">text</span><pre><code>① 判类型+定清单  整篇扫一遍定类型；模板打底，模型可增补 ≤2 项（agent 步骤）
 ② 定位          用关键词在 normText 上找命中点，开窗取段落
 ③ 抽取          先试正则，不行才把段落给模型
@@ -2523,7 +2580,7 @@ Recognition.checklist[]              ← 运行时实例，这份文档要查的
 <blockquote><p>所以准确说法是：<strong>走不走模型由配置决定，配置由"值有没有形状"决定，最终由实测命中率校正。</strong> 改这个划分只改 yaml，不改代码。</p></blockquote>
 <p>另外注意：清单项（<code>missingCheck</code>，见 15.2.1）里那几项（争议解决、验收、知识产权…）<strong>不是字段</strong>， 它们不抽值，只跑关键词检索，<strong>0 次模型调用</strong>。</p>
 <p>下面逐步展开，每一步都标<strong>输入 → 输出</strong>。</p>
-<h4 id="h133">15.2.3 第一步：判类型（整篇打分一次）</h4>
+<h4 id="h139">15.2.3 第一步：判类型（整篇打分一次）</h4>
 <p><strong>输入</strong>：<code>DocContext</code> 的全部 <code>text</code>（或前 2 页） <strong>输出</strong>：<code>docType</code> + <code>type_confidence</code> + <code>type_evidence</code></p>
 <p><strong>规则是人工配的表</strong>：</p>
 <div class="tablewrap"><table>
@@ -2542,7 +2599,7 @@ confidence(type) = score / 该类型满分</code></pre></div>
 doc.type_confidence   = 0.75          -- 9/12
 doc.type_evidence     = {"采购合同":1,"甲方":2,"乙方":1}   -- 命中了哪些词、几次</code></pre></div>
 <blockquote><p><code>typeEvidence</code> 很重要：面试问"你怎么判的"，你能指出来"甲方出现 2 次、乙方 1 次"。</p></blockquote>
-<h5 id="h134">定清单：模板打底 + 模型增补（每份都跑）</h5>
+<h5 id="h140">定清单：模板打底 + 模型增补（每份都跑）</h5>
 <blockquote><p>这是本项目里<strong>唯一每次都执行的 agent 步骤</strong>。 没有它，没有冲突的文档就退化成纯管道，agent 含量为 0。</p></blockquote>
 <p><strong>先分清：<code>checklist</code> 不是 <code>fields</code></strong></p>
 <div class="tablewrap"><table>
@@ -2601,7 +2658,7 @@ item / label / keywords（判断该项是否存在时用的词）/ reason
   "source":"ADDED","reason":"正文出现'定制开发''交付源代码'"}]</code></pre></div>
 <p><strong>调模型次数：1（每份文档都有）。</strong></p>
 <blockquote><p>第三道校验很关键：如果模型编了个"数据合规审查"，但正文里根本没有这几个词， 它的 keywords 命中不了 → 丢弃 → <strong>不会凭空制造一条"缺失"</strong>。</p></blockquote>
-<h4 id="h135">15.2.4 第二步：定位（关键词 → 段落）</h4>
+<h4 id="h141">15.2.4 第二步：定位（关键词 → 段落）</h4>
 <p><strong>输入</strong>：<code>DocContext</code> + 该类型 schema 里所有字段的关键词 <strong>输出</strong>：<code>List&lt;Segment&gt;</code>，每个 Segment 是 <code>{page, startIncl, endIncl, text}</code></p>
 <p><strong>五步</strong>：</p>
 <div class="codewrap"><span class="lang">text</span><pre><code>1. 对每一页，在该页的 normText 上找每个关键词（不是 contains，见下）
@@ -2621,9 +2678,9 @@ item / label / keywords（判断该项是否存在时用的词）/ reason
   {"page":1,"start":150,"end":320,"text":"第二条 付款方式 甲方按三期向乙方支付服务费用…"},
   {"page":1,"start":88, "end":140,"text":"第一条 合同金额 本合同总金额为人民币壹佰万元整…"}
 ]</code></pre></div>
-<h4 id="h136">15.2.5 第三步：抽取（先规则，后模型）</h4>
+<h4 id="h142">15.2.5 第三步：抽取（先规则，后模型）</h4>
 <p><strong>输入</strong>：<code>Segment</code> 列表 + 该字段的定义 <strong>输出</strong>：<code>value</code> + <code>quote</code> + <code>method</code></p>
-<h5 id="h137">先分清：关键词只用在上一步，这一步不再用</h5>
+<h5 id="h143">先分清：关键词只用在上一步，这一步不再用</h5>
 <div class="tablewrap"><table>
 <thead><tr><th></th><th>用什么配置</th><th>产出</th></tr></thead>
 <tbody>
@@ -2646,7 +2703,7 @@ item / label / keywords（判断该项是否存在时用的词）/ reason
 </tbody></table></div>
 <p>注意正则里<strong>没有"合同金额"四个字</strong>——它认的是形状，不是关键词。</p>
 <blockquote><p><strong>一句话：关键词找「哪里」，pattern / semantics 找「多少」。</strong> 关键词是路标，把你带到房间门口；pattern 是读数，进房间把数字抄下来。</p></blockquote>
-<h5 id="h138">抽取的函数契约</h5>
+<h5 id="h144">抽取的函数契约</h5>
 <div class="codewrap"><span class="lang">java</span><pre><code>record Segment(int page, int startIncl, int endIncl, String text) {}
 record FieldDef(String name, String semantics, String type,
                 String pattern, List&lt;String&gt; keywords) {}
@@ -2654,7 +2711,7 @@ record ExtractResult(String value, String quote, String method) {}  // method: R
 
 ExtractResult extract(Segment seg, FieldDef def)</code></pre></div>
 <p><strong>输入两个对象，输出一个对象。</strong> 下面两个例子把这三次都写全。</p>
-<h5 id="h139">档 1：有 pattern（金额）—— 全程不调模型</h5>
+<h5 id="h145">档 1：有 pattern（金额）—— 全程不调模型</h5>
 <p><strong>输入①</strong> <code>Segment</code>（定位那一步的产物）</p>
 <div class="codewrap"><span class="lang">json</span><pre><code>{"page": 1, "startIncl": 88, "endIncl": 140,
  "text": "第一条  合同金额\n本合同总金额为人民币壹佰万元整（¥1,000,000.00），含税。"}</code></pre></div>
@@ -2673,7 +2730,7 @@ ExtractResult extract(Segment seg, FieldDef def)</code></pre></div>
 <div class="codewrap"><span class="lang">json</span><pre><code>{"value": "1000000.00", "quote": "¥1,000,000.00", "method": "RULE"}</code></pre></div>
 <p><strong>调模型次数：0。</strong></p>
 <blockquote><p>档 1 的 <code>quote</code> 是正则从原文里切出来的，<strong>天然就在原文中</strong>， 所以下一步（15.2.6）的定位必然通过，状态直接是 <code>OK</code>。</p></blockquote>
-<h5 id="h140">档 2：无 pattern（违约金）—— 调一次模型</h5>
+<h5 id="h146">档 2：无 pattern（违约金）—— 调一次模型</h5>
 <p><strong>输入①</strong> <code>Segment</code></p>
 <div class="codewrap"><span class="lang">json</span><pre><code>{"page": 1, "startIncl": 210, "endIncl": 290,
  "text": "第三条  违约责任\n乙方逾期交付的，每日按合同总额的万分之五支付违约金；\n违约金累计不超过合同总额的 35%。"}</code></pre></div>
@@ -2706,7 +2763,7 @@ semantics: 违约金比例上限（百分数）；只写日万分之几、不写
 <p><strong>输出</strong></p>
 <div class="codewrap"><span class="lang">json</span><pre><code>{"value": "0.35", "quote": "违约金累计不超过合同总额的 35%", "method": "MODEL"}</code></pre></div>
 <p><strong>调模型次数：1。</strong></p>
-<h5 id="h141">两档对比</h5>
+<h5 id="h147">两档对比</h5>
 <div class="tablewrap"><table>
 <thead><tr><th></th><th>档 1（RULE）</th><th>档 2（MODEL）</th></tr></thead>
 <tbody>
@@ -2717,7 +2774,7 @@ semantics: 违约金比例上限（百分数）；只写日万分之几、不写
 <tr><td>主要风险</td><td>正则写错会漏（靠回归测试兜）</td><td>模型编引文（靠 15.2.6 校验兜）</td></tr>
 </tbody></table></div>
 <p><strong>注意模型只拿到一段（400 字左右），不是整篇</strong>——这就是漏斗的意义。</p>
-<h4 id="h142">15.2.6 第四步：定位引文（三级尝试，两边都归一化）</h4>
+<h4 id="h148">15.2.6 第四步：定位引文（三级尝试，两边都归一化）</h4>
 <p><strong>输入</strong>：模型给的 <code>quote</code> <strong>输出</strong>：<code>anchor{page, startIncl, endIncl}</code> 或失败</p>
 <div class="tablewrap"><table>
 <thead><tr><th>级</th><th>在什么上找</th><th>找什么</th><th>解决什么</th></tr></thead>
@@ -2750,7 +2807,7 @@ semantics: 违约金比例上限（百分数）；只写日万分之几、不写
 </tbody></table></div>
 <p>只归一化原文、不归一化 quote，就永远匹配不上。</p>
 <p>第 2 级命中后，用偏移表把 norm 坐标换回 text 坐标。</p>
-<h5 id="h143">这套逻辑不是 L2 独有的</h5>
+<h5 id="h149">这套逻辑不是 L2 独有的</h5>
 <p><strong>它就是 15.7.1 的 <code>verifyQuote()</code></strong>——同一个函数，两处调用：</p>
 <div class="tablewrap"><table>
 <thead><tr><th>调用方</th><th>为什么调</th><th>拿到什么</th></tr></thead>
@@ -2761,7 +2818,7 @@ semantics: 违约金比例上限（百分数）；只写日万分之几、不写
 <div class="codewrap"><span class="lang">text</span><pre><code>Verified verifyQuote(String quote, Segment seg, DocContext ctx)</code></pre></div>
 <p><strong>代码一份，两处使用。</strong> 不要在 L2 和 L7 各写一套——否则两套逻辑迟早对不上 （比如 L2 加了新规则，L7 忘了改，就会出现"L2 定位成功、L7 判定失败"）。</p>
 <blockquote><p>面试可以这么说：<strong>"引用校验是一个函数，抽取时用它拿坐标，入库前用它做终检。"</strong></p></blockquote>
-<h4 id="h144">15.2.7 第五步：出状态（不用"置信度"）</h4>
+<h4 id="h150">15.2.7 第五步：出状态（不用"置信度"）</h4>
 <p><strong>输入</strong>：<code>value</code> + <code>quote</code> + 定位结果 <strong>输出</strong>：每个候选值一个状态</p>
 <div class="tablewrap"><table>
 <thead><tr><th>状态</th><th>含义</th><th>进主结论？</th><th>去哪</th></tr></thead>
@@ -2775,7 +2832,7 @@ semantics: 违约金比例上限（百分数）；只写日万分之几、不写
 <p>模型自报的 confidence <strong>不可校准</strong>——它说 0.9 和 0.3，这两个数之间没有可比性，也没法验证。 用它还不如不用。</p>
 <p><strong>替代方案：用 <code>method</code> 做可信度代理</strong>（<code>RULE</code> &gt; <code>KEYWORD</code> &gt; <code>MODEL</code>）， 它是<strong>可核对的事实</strong>，不是模型的主观打分。</p>
 <blockquote><p>面试被问"你有没有置信度"，标准答法： <strong>"不用模型自报的，因为不可校准；我用状态枚举 + 抽取方法做代理。"</strong></p></blockquote>
-<h5 id="h145">本层最终产物（完整）</h5>
+<h5 id="h151">本层最终产物（完整）</h5>
 <div class="codewrap"><span class="lang">json</span><pre><code>{
   "docId": "d1",
   "docType": "CONTRACT",
@@ -2811,7 +2868,7 @@ semantics: 违约金比例上限（百分数）；只写日万分之几、不写
 <tr><td><code>status</code> / <code>method</code></td><td>可信度代理</td><td>报告 / 评测</td></tr>
 </tbody></table></div>
 <blockquote><p><strong>注意 <code>fields</code> 里没有 <code>dispute</code></strong>——争议解决不是字段，它只出现在 <code>checklist</code> 里（<code>field: null</code>）。 它的"缺失"是在 L3 用关键词搜出来的，不是在 L2 抽出来的。</p></blockquote>
-<h4 id="h146">15.2.8 走一遍完整例子（用 15.0 的 minimal.pdf）</h4>
+<h4 id="h152">15.2.8 走一遍完整例子（用 15.0 的 minimal.pdf）</h4>
 <p><strong>目标字段</strong>：<code>amount</code>（合同总金额）</p>
 <div class="tablewrap"><table>
 <thead><tr><th>步</th><th>做什么</th><th>结果</th></tr></thead>
@@ -2840,7 +2897,7 @@ semantics: 违约金比例上限（百分数）；只写日万分之几、不写
 <tr><td>④ 级3</td><td>相邻段落再试，仍失败</td></tr>
 <tr><td>⑤</td><td><code>UNVERIFIED</code> → 值保留、不进主结论、进人工队列、拉低引文命中率</td></tr>
 </tbody></table></div>
-<h4 id="h147">15.2.9 L2 的边界</h4>
+<h4 id="h153">15.2.9 L2 的边界</h4>
 <div class="tablewrap"><table>
 <thead><tr><th>不做</th><th>谁做</th></tr></thead>
 <tbody>
@@ -2850,7 +2907,7 @@ semantics: 违约金比例上限（百分数）；只写日万分之几、不写
 <tr><td>判断条款有没有风险</td><td>不做（v0.3 明确排除）</td></tr>
 </tbody></table></div>
 <blockquote><p><strong>L2 只做翻译：文字 → 字段 + 坐标。</strong> 这条边界守住了，L2 才能单独测、单独换模型。</p></blockquote>
-<h4 id="h148">15.2.10 附录：一个完整的 schema 长什么样</h4>
+<h4 id="h154">15.2.10 附录：一个完整的 schema 长什么样</h4>
 <blockquote><p>「schema / 字段定义 / 关键词」三个词最容易糊。<strong>下面这一整个文件，就叫一个 schema。</strong></p></blockquote>
 <div class="codewrap"><span class="lang">yaml</span><pre><code># 文件名：contract.yaml
 # 这个文件 = 合同这类文档的「字段定义集合」
@@ -3003,9 +3060,9 @@ fields:
     keywords: ["交易对方", "受让方", "转让方"]</code></pre></div>
 <p><strong>两份 yaml = 两个 schema。</strong> 判类型决定用哪一份。</p>
 </details>
-<details class="sec sec3" open><summary><h3 id="h149">15.3 L3 检测层：三类问题分别怎么判</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h155">15.3 L3 检测层：三类问题分别怎么判</h3></summary>
 <blockquote><p><strong>输入</strong>：<code>Recognition</code>（L2 产物）→ <strong>输出</strong>：<code>List&lt;Issue&gt;</code>（三类候选，<strong>不下结论</strong>）</p></blockquote>
-<h4 id="h150">15.3.1 这一层只做一件事：把"可疑"找出来</h4>
+<h4 id="h156">15.3.1 这一层只做一件事：把"可疑"找出来</h4>
 <p>三个检测器，各自独立，<strong>全部是确定性代码，0 次模型调用</strong>：</p>
 <div class="tablewrap"><table>
 <thead><tr><th>检测器</th><th>产出</th><th>去向</th></tr></thead>
@@ -3035,7 +3092,7 @@ fields:
 <tr><td>越界</td><td><code>fields</code> 的<strong>值</strong></td><td>和阈值表比较</td></tr>
 <tr><td>矛盾</td><td><code>fields</code> 的<strong>候选列表</strong></td><td>同字段 ≥2 个不同值 → 成组</td></tr>
 </tbody></table></div>
-<h4 id="h151">15.3.2 缺失检测</h4>
+<h4 id="h157">15.3.2 缺失检测</h4>
 <p><strong>函数契约</strong></p>
 <div class="codewrap"><span class="lang">java</span><pre><code>record MissingIssue(String type, String item, String label,
                     List&lt;String&gt; searchedKeywords, int hitCount) {}
@@ -3060,7 +3117,7 @@ List&lt;MissingIssue&gt; detectMissing(String docType, DocContext ctx)</code></p
   "searchedKeywords":["仲裁","法院","诉讼","争议解决","管辖","纠纷"],
   "hitCount":0}]</code></pre></div>
 <blockquote><p>注意出参里带了 <code>searchedKeywords</code>——<strong>它让"缺失"这个结论可复核</strong>。 面试官问"你怎么知道没有"，你能说"我搜了这 6 个词，0 命中"。</p></blockquote>
-<h4 id="h152">15.3.3 越界检测</h4>
+<h4 id="h158">15.3.3 越界检测</h4>
 <p><strong>函数契约</strong></p>
 <div class="codewrap"><span class="lang">java</span><pre><code>record ThresholdRule(String id, String field, String op, BigDecimal limit, String basis) {}
 record ThresholdIssue(String type, String ruleId, String field,
@@ -3087,7 +3144,7 @@ payment : 0.30+0.40+0.30 = 1.00 → 满足 r2，不产出</code></pre></div>
   "actual":"0.35","limit":"0.30","basis":"司法实践常见上限",
   "anchor":{"page":1,"startIncl":248,"endIncl":270}}]</code></pre></div>
 <p><strong>注意 <code>basis</code> 会原样出现在报告里</strong>——所以报告能写"≥30% 才算越界，依据：司法实践常见上限"。</p>
-<h4 id="h153">15.3.4 矛盾收集</h4>
+<h4 id="h159">15.3.4 矛盾收集</h4>
 <p><strong>函数契约</strong></p>
 <div class="codewrap"><span class="lang">java</span><pre><code>record Candidate(String value, Anchor anchor, String method, String status) {}
 record ConflictGroup(String field, List&lt;Candidate&gt; candidates) {}
@@ -3104,7 +3161,7 @@ List&lt;ConflictGroup&gt; collectConflicts(Recognition rec)</code></pre></div>
 <p><strong>只做归并，不判断是不是真矛盾</strong>——比如"30%"和"0.3"归一后相同，就不该成组。真正的判定交给 L5。</p>
 <p><strong>出参</strong></p>
 <div class="codewrap"><span class="lang">json</span><pre><code>[{"field":"payment","candidates":[A, B]}]</code></pre></div>
-<h4 id="h154">15.3.5 本层产物汇总</h4>
+<h4 id="h160">15.3.5 本层产物汇总</h4>
 <div class="codewrap"><span class="lang">json</span><pre><code>{
   "missing":   [{"item":"dispute","hitCount":0,"searchedKeywords":[...]}],
   "threshold": [{"ruleId":"r1","actual":"0.35","limit":"0.30","basis":"..."}],
@@ -3113,9 +3170,9 @@ List&lt;ConflictGroup&gt; collectConflicts(Recognition rec)</code></pre></div>
 <p><strong>三条去向</strong>：missing / threshold 直接进报告；conflicts 进 L5。</p>
 <hr>
 </details>
-<details class="sec sec3" open><summary><h3 id="h155">15.4 L4 检索层：找证据的服务</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h161">15.4 L4 检索层：找证据的服务</h3></summary>
 <blockquote><p><strong>输入</strong>：<code>(DocContext ctx, query, topK)</code> → <strong>输出</strong>：<code>List&lt;Hit&gt;</code> 或命中计数</p></blockquote>
-<h4 id="h156">15.4.1 它是服务：三个调用方，各要各的</h4>
+<h4 id="h162">15.4.1 它是服务：三个调用方，各要各的</h4>
 <div class="tablewrap"><table>
 <thead><tr><th>调用方</th><th>传什么 query</th><th>要什么结果</th><th>拿到后干什么</th></tr></thead>
 <tbody>
@@ -3124,7 +3181,7 @@ List&lt;ConflictGroup&gt; collectConflicts(Recognition rec)</code></pre></div>
 <tr><td><strong>L5 工具</strong> <code>search_in_doc</code></td><td>模型给的模式（<code>以本协议为准|如有冲突</code>）</td><td><strong>top3 片段</strong></td><td>给模型看，它据此决定下一步</td></tr>
 </tbody></table></div>
 <p>三者的需求不一样，所以接口不能只有一个（见 15.4.3）。</p>
-<h4 id="h157">15.4.2 检索范围：当前任务的"文档包"</h4>
+<h4 id="h163">15.4.2 检索范围：当前任务的"文档包"</h4>
 <p><strong>不是全库，是这个任务上传的那几份。</strong></p>
 <div class="tablewrap"><table>
 <thead><tr><th>场景</th><th>检索范围</th></tr></thead>
@@ -3142,7 +3199,7 @@ List&lt;ConflictGroup&gt; collectConflicts(Recognition rec)</code></pre></div>
 出报告（L8）</code></pre></div>
 <p><strong>这意味着不需要"全库索引"</strong>：每个任务独立，几百个 chunk，检索是毫秒级。</p>
 <blockquote><p>36 份样本是<strong>评测集</strong>，不是运行时的库。上线后系统不依赖它们。</p></blockquote>
-<h4 id="h158">15.4.3 函数契约：两个方法</h4>
+<h4 id="h164">15.4.3 函数契约：两个方法</h4>
 <div class="codewrap"><span class="lang">java</span><pre><code>record Hit(int page, int startIncl, int endIncl, double score, String source) {}
 
 // L2 定位 / L5 工具：要片段
@@ -3152,7 +3209,7 @@ List&lt;Hit&gt; search(DocContext ctx, String query, int topK);
 int count(DocContext ctx, List&lt;String&gt; keywords);</code></pre></div>
 <p><code>source</code> ∈ <code>KEYWORD</code> / <code>VECTOR</code></p>
 <p><strong>为什么分两个</strong>：L3 只要"有没有、几次"，用 <code>search</code> 会白白排序、建对象、截断； 而且 <code>count</code> 的语义更清楚——它不关心 top1 是谁。</p>
-<h4 id="h159">15.4.4 两路召回 + 合并</h4>
+<h4 id="h165">15.4.4 两路召回 + 合并</h4>
 <div class="tablewrap"><table>
 <thead><tr><th>路</th><th>实现</th><th>抓什么</th><th>漏什么</th></tr></thead>
 <tbody>
@@ -3160,7 +3217,7 @@ int count(DocContext ctx, List&lt;String&gt; keywords);</code></pre></div>
 <tr><td>向量</td><td><code>pgvector</code>（段落级 chunk）</td><td>语义相近（"结算安排" ≈ "付款方式"）</td><td>精确数字</td></tr>
 </tbody></table></div>
 <p><strong>合并</strong>：两路各取 topK → 去重（按 page + 区间重叠）→ 按 score 排序 → 取 topK。</p>
-<h4 id="h160">15.4.5 chunk 表（做向量才需要）</h4>
+<h4 id="h166">15.4.5 chunk 表（做向量才需要）</h4>
 <p>启用向量检索后，新增第四张表：</p>
 <div class="codewrap"><span class="lang">sql</span><pre><code>CREATE TABLE chunk (
   doc_id     uuid     NOT NULL,
@@ -3179,7 +3236,7 @@ int count(DocContext ctx, List&lt;String&gt; keywords);</code></pre></div>
 <tr><td>3</td><td>chunk 是<strong>派生表</strong></td><td>从 <code>page.text</code> 可完全重建；切分策略改了直接重建，不用迁移</td></tr>
 </tbody></table></div>
 <p><strong>切分粒度</strong>：按段落（200–500 字），不按页（一页可能 5000 字，语义太散）。</p>
-<h4 id="h161">15.4.6 两个完整例子</h4>
+<h4 id="h167">15.4.6 两个完整例子</h4>
 <p><strong>例 1：命中</strong></p>
 <p>入参 <code>query = "付款"</code>，<code>topK = 5</code></p>
 <div class="codewrap"><span class="lang">text</span><pre><code>关键词路：每页 normText 上找"付款"
@@ -3197,7 +3254,7 @@ int count(DocContext ctx, List&lt;String&gt; keywords);</code></pre></div>
 <p>出参</p>
 <div class="codewrap"><span class="lang">json</span><pre><code>[]</code></pre></div>
 <blockquote><p>这个空结果直接喂给 15.5 的第 2 步（<code>CHECK_PRECEDENCE</code>）， 得到"无优先级条款"这个观察——<strong>空结果也是一种有效信息</strong>。</p></blockquote>
-<h4 id="h162">15.4.7 PG 从第一天就上</h4>
+<h4 id="h168">15.4.7 PG 从第一天就上</h4>
 <p><strong>为什么不用内存实现</strong>：</p>
 <div class="tablewrap"><table>
 <thead><tr><th>理由</th><th>说明</th></tr></thead>
@@ -3227,7 +3284,7 @@ int count(DocContext ctx, List&lt;String&gt; keywords);</code></pre></div>
 <tr><td>Java 支持</td><td>JDBC 天然</td><td><a href="https://github.com/alibaba/zvec" target="_blank" rel="noopener">zvec</a> 有 Java SDK，生态较新</td></tr>
 </tbody></table></div>
 <blockquote><p><strong>结论：这个规模，一致性 &gt; 性能。</strong> 等文档量到万级以上、或检索成为瓶颈，再考虑拆出去。</p></blockquote>
-<h5 id="h163">"两个数据源"到底指什么</h5>
+<h5 id="h169">"两个数据源"到底指什么</h5>
 <p>不是"MySQL vs PG"，是<strong>业务数据一个库、向量数据另一个库</strong>。</p>
 <div class="codewrap"><span class="lang">text</span><pre><code>方案 A（本项目采用）：一个 PG
    doc / page / chunk / task / issue / review  → 全在同一个库
@@ -3260,9 +3317,9 @@ int count(DocContext ctx, List&lt;String&gt; keywords);</code></pre></div>
 <tr><td>一条 SQL 连查</td><td>同库直接 <code>join</code>，不用应用层拼</td></tr>
 </tbody></table></div>
 </details>
-<details class="sec sec3" open><summary><h3 id="h164">15.5 L5 Agent 层：矛盾调查</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h170">15.5 L5 Agent 层：矛盾调查</h3></summary>
 <blockquote><p><strong>输入</strong>：<code>ConflictGroup</code>（L3 产物）→ <strong>输出</strong>：<code>Verdict</code> + <code>Step[]</code>（依据链）</p></blockquote>
-<h4 id="h165">15.5.1 函数契约</h4>
+<h4 id="h171">15.5.1 函数契约</h4>
 <div class="codewrap"><span class="lang">java</span><pre><code>record Candidate(String value, Anchor anchor) {}
 record Fact(String key, String value) {}
 record Step(int no, String action, String input, String observed, String conclusion) {}
@@ -3272,7 +3329,7 @@ record Decision(String action, Map&lt;String, String&gt; params) {}
 record ToolResult(boolean ok, List&lt;Fact&gt; facts, String raw) {}
 
 Verdict investigate(ConflictGroup group, ToolRegistry tools)</code></pre></div>
-<h4 id="h166">15.5.2 一次迭代，把入参出参写全</h4>
+<h4 id="h172">15.5.2 一次迭代，把入参出参写全</h4>
 <p><strong>① 当前 state</strong></p>
 <div class="codewrap"><span class="lang">json</span><pre><code>{"cands":[{"value":"三期 30/40/30"},{"value":"一次性"}],
  "facts":[], "steps":[], "used":0, "budget":6}</code></pre></div>
@@ -3293,7 +3350,7 @@ Verdict investigate(ConflictGroup group, ToolRegistry tools)</code></pre></div>
   "input":"pattern=…","observed":"0 hits","conclusion":"无优先级条款"}],
  "used":1, "budget":6}</code></pre></div>
 <p>继续循环，直到 <code>CONCLUDE</code> / 步数用尽 / 连续两步无新事实。</p>
-<h4 id="h167">15.5.3 五轮完整走查（含 state 演化）</h4>
+<h4 id="h173">15.5.3 五轮完整走查（含 state 演化）</h4>
 <p><strong>起始 state</strong> —— 这是 L3 交给 L5 的东西</p>
 <div class="codewrap"><span class="lang">json</span><pre><code>{
   "cands": [
@@ -3304,7 +3361,7 @@ Verdict investigate(ConflictGroup group, ToolRegistry tools)</code></pre></div>
 }</code></pre></div>
 <p><strong>每一轮都是同一个循环</strong>：</p>
 <div class="codewrap"><span class="lang">text</span><pre><code>拼 prompt → 模型选动作 → 代码执行 → 更新 state → 判断是否终止</code></pre></div>
-<h5 id="h168">第 1 轮</h5>
+<h5 id="h174">第 1 轮</h5>
 <p><strong>发给模型</strong></p>
 <div class="codewrap"><span class="lang">text</span><pre><code>【候选】
 A: 三期 30/40/30  (p1 §二 付款方式)
@@ -3317,7 +3374,7 @@ B: 一次性         (p1 §四 8.1)
 <div class="codewrap"><span class="lang">json</span><pre><code>{"action":"NORMALIZE_COMPARE"}</code></pre></div>
 <p><strong>代码执行</strong>：归一化比较两个值 → <code>"三期 30/40/30"</code> ≠ <code>"一次性"</code>，且不是单位差异</p>
 <p><strong>state 更新</strong>：<code>facts += {真矛盾:true}</code>，<code>used = 1</code></p>
-<h5 id="h169">第 2 轮</h5>
+<h5 id="h175">第 2 轮</h5>
 <p><strong>发给模型</strong></p>
 <div class="codewrap"><span class="lang">text</span><pre><code>【已获事实】真矛盾（不是格式差异）
 【已用步数】1 / 6
@@ -3326,17 +3383,17 @@ B: 一次性         (p1 §四 8.1)
 <div class="codewrap"><span class="lang">json</span><pre><code>{"action":"CHECK_PRECEDENCE","params":{"pattern":"以本协议为准|如有冲突|不一致"}}</code></pre></div>
 <p><strong>代码执行</strong>：<code>tools.searchInDoc("以本协议为准|如有冲突|不一致", null)</code> → <strong>0 命中</strong></p>
 <p><strong>state 更新</strong>：<code>facts</code> <strong>没有增加</strong>，<code>used = 2</code>，<strong>无进展计数 = 1</strong></p>
-<h5 id="h170">第 3 轮</h5>
+<h5 id="h176">第 3 轮</h5>
 <p><strong>模型返回</strong></p>
 <div class="codewrap"><span class="lang">json</span><pre><code>{"action":"COMPARE_TIME"}</code></pre></div>
 <p><strong>代码执行</strong>：查两份文档的签署日 → 同一份文档，无签署日期</p>
 <p><strong>state 更新</strong>：<code>facts += {时间可比:false}</code>，<code>used = 3</code></p>
-<h5 id="h171">第 4 轮</h5>
+<h5 id="h177">第 4 轮</h5>
 <p><strong>模型返回</strong></p>
 <div class="codewrap"><span class="lang">json</span><pre><code>{"action":"CHECK_SCOPE"}</code></pre></div>
 <p><strong>代码执行</strong>：<code>tools.getPage(1)</code> 读 §四 上文 → 8.1 在"其他"章节，不在付款章节</p>
 <p><strong>state 更新</strong>：<code>facts += {8.1位置:"§四 其他"}</code>，<code>used = 4</code></p>
-<h5 id="h172">第 5 轮</h5>
+<h5 id="h178">第 5 轮</h5>
 <p><strong>模型返回</strong></p>
 <div class="codewrap"><span class="lang">json</span><pre><code>{"action":"CONCLUDE"}</code></pre></div>
 <p><strong>代码执行</strong>：组装 <code>Verdict</code></p>
@@ -3346,7 +3403,7 @@ B: 一次性         (p1 §四 8.1)
           {"no":2,"action":"CHECK_PRECEDENCE","observed":"0 hits","conclusion":"无优先级条款"},
           {"no":3,"action":"COMPARE_TIME","observed":"单文档","conclusion":"不可比"},
           {"no":4,"action":"CHECK_SCOPE","observed":"8.1 位于其他章","conclusion":"疑似笔误"}]}</code></pre></div>
-<h5 id="h173">汇总</h5>
+<h5 id="h179">汇总</h5>
 <div class="tablewrap"><table>
 <thead><tr><th>轮</th><th>模型动作</th><th>代码执行</th><th>新增事实</th><th>used</th></tr></thead>
 <tbody>
@@ -3358,9 +3415,9 @@ B: 一次性         (p1 §四 8.1)
 </tbody></table></div>
 <p><strong>调模型次数：5</strong>（每轮 1 次"选动作"，工具执行不调模型）。</p>
 <blockquote><p><strong>注意第 2 轮</strong>：<code>facts</code> 没增加 → 无进展计数 = 1。 如果连续两轮都无进展，循环会在下一轮之前熔断，返回 <code>Unresolved("无进展")</code>—— 这就是防"反复搜同一个词"的兜底。</p></blockquote>
-<h4 id="h174">15.5.4 动作空间、终止条件、失败模式</h4>
+<h4 id="h180">15.5.4 动作空间、终止条件、失败模式</h4>
 <p>详见 <strong>§4.2–4.5</strong>（6 个封闭动作、三个终止条件、四种失败模式）。</p>
-<h4 id="h175">15.5.5 为什么这一段必须是 agent</h4>
+<h4 id="h181">15.5.5 为什么这一段必须是 agent</h4>
 <p>同一类矛盾，<strong>三份文档走的路不一样</strong>（⚠️ 数值待 W3 实测）：</p>
 <div class="tablewrap"><table>
 <thead><tr><th>文档情形</th><th>走到第几步</th><th>结论</th></tr></thead>
@@ -3373,10 +3430,10 @@ B: 一次性         (p1 §四 8.1)
 <blockquote><p><strong>agent 把"走几步"从编译期挪到了运行时。</strong></p></blockquote>
 <hr>
 </details>
-<details class="sec sec3" open><summary><h3 id="h176">15.6 L6 歧义层：把"不确定"变成"可选的解释"</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h182">15.6 L6 歧义层：把"不确定"变成"可选的解释"</h3></summary>
 <blockquote><p><strong>输入</strong>：<code>ConflictGroup</code> + <code>Verdict=UNRESOLVED</code> → <strong>输出</strong>：<code>Ambiguity</code>（排序后的解释 + 支持/反对信号）</p></blockquote>
 <p><strong>这一层只做两件事：模型列解释，规则算排序。不给任何置信度数字。</strong></p>
-<h4 id="h177">15.6.1 为什么不给置信度数字</h4>
+<h4 id="h183">15.6.1 为什么不给置信度数字</h4>
 <div class="tablewrap"><table>
 <thead><tr><th>数字从哪来</th><th>例子</th><th>能不能解释</th></tr></thead>
 <tbody>
@@ -3385,7 +3442,7 @@ B: 一次性         (p1 §四 8.1)
 </tbody></table></div>
 <p>本项目在 §15.2.7 已经定了规矩：<strong>模型自报的置信度不用</strong>。L6 也必须守同一条。</p>
 <p>所以改成：<strong>模型只列"可能的解释"，排序由可解释的信号算。</strong></p>
-<h4 id="h178">15.6.2 函数契约</h4>
+<h4 id="h184">15.6.2 函数契约</h4>
 <div class="codewrap"><span class="lang">java</span><pre><code>record Signal(String name, String value, boolean supports, String evidence) {}
 record RankedInterp(String id, String reading, String impact,
                     List&lt;Signal&gt; supports, List&lt;Signal&gt; against) {}
@@ -3393,7 +3450,7 @@ record Ambiguity(String field, List&lt;RankedInterp&gt; ranked, String suggest) 
 
 Ambiguity explain(ConflictGroup group, Verdict verdict)</code></pre></div>
 <p><strong><code>Signal</code> 是这一层的核心</strong>：每个信号都必须能指回原文位置或元数据。</p>
-<h4 id="h179">15.6.3 五个信号（全部规则算，0 次模型）</h4>
+<h4 id="h185">15.6.3 五个信号（全部规则算，0 次模型）</h4>
 <div class="tablewrap"><table>
 <thead><tr><th>信号</th><th>怎么算</th><th>作用</th></tr></thead>
 <tbody>
@@ -3404,7 +3461,7 @@ Ambiguity explain(ConflictGroup group, Verdict verdict)</code></pre></div>
 <tr><td><code>POSITION_ANOMALY</code></td><td>条款出现在与该主题无关的章节</td><td>支持"这处是笔误/残留"</td></tr>
 </tbody></table></div>
 <p>排序规则：<strong>按 supports 数量降序，同分按 against 数量升序</strong>。</p>
-<h4 id="h180">15.6.4 完整例子</h4>
+<h4 id="h186">15.6.4 完整例子</h4>
 <p><strong>入参</strong></p>
 <div class="codewrap"><span class="lang">json</span><pre><code>{"field":"payment",
  "candidates":[
@@ -3452,7 +3509,7 @@ B §四 8.1：全部费用由甲方在终验通过后一次性支付
       {"name":"COMPLETENESS","value":"只有一句话，无比例","supports":false,"evidence":"p1 §四 8.1"}]}],
  "suggest":"人工确认，优先问『是否分期』"}</code></pre></div>
 <p><strong>调模型次数：1（只列解释）；排序 0 次。</strong></p>
-<h4 id="h181">15.6.5 约束</h4>
+<h4 id="h187">15.6.5 约束</h4>
 <div class="tablewrap"><table>
 <thead><tr><th>#</th><th>约束</th><th>理由</th></tr></thead>
 <tbody>
@@ -3463,9 +3520,9 @@ B §四 8.1：全部费用由甲方在终验通过后一次性支付
 </tbody></table></div>
 <blockquote><p>第 4 条是关键：如果排序交给模型，同一份文档跑两次可能排出两个顺序，评测就没法比。 规则排序虽然粗，但<strong>每次一样</strong>。</p></blockquote>
 </details>
-<details class="sec sec3" open><summary><h3 id="h182">15.7 L7 保障层：校验、落库、可追溯</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h188">15.7 L7 保障层：校验、落库、可追溯</h3></summary>
 <blockquote><p><strong>输入</strong>：L2–L6 的全部产物 → <strong>输出</strong>：通过校验的 issue（带状态）+ trace span + checkpoint</p></blockquote>
-<h4 id="h183">15.7.1 位置校验</h4>
+<h4 id="h189">15.7.1 位置校验</h4>
 <p><strong>函数契约</strong></p>
 <div class="codewrap"><span class="lang">java</span><pre><code>record Verified(boolean ok, String status, Anchor anchor, int level) {}
 Verified verifyQuote(String quote, Segment seg, DocContext ctx)</code></pre></div>
@@ -3485,7 +3542,7 @@ Verified verifyQuote(String quote, Segment seg, DocContext ctx)</code></pre></di
 <blockquote><p><strong>第 3 级只扩到相邻段，不扩到整页</strong>——整页会误救短句幻觉，理由见 15.2.6。</p></blockquote>
 <p><strong>出参</strong></p>
 <div class="codewrap"><span class="lang">json</span><pre><code>{"ok":true,"status":"OK","anchor":{"page":1,"startIncl":248,"endIncl":270},"level":1}</code></pre></div>
-<h4 id="h184">15.7.2 两套状态，别混</h4>
+<h4 id="h190">15.7.2 两套状态，别混</h4>
 <div class="tablewrap"><table>
 <thead><tr><th>状态集</th><th>取值</th><th>用在哪</th></tr></thead>
 <tbody>
@@ -3493,26 +3550,26 @@ Verified verifyQuote(String quote, Segment seg, DocContext ctx)</code></pre></di
 <tr><td><strong>复核态</strong></td><td><code>PENDING</code> / <code>CONFIRMED</code> / <code>REJECTED</code></td><td>一条问题在人审之后</td></tr>
 </tbody></table></div>
 <p><code>UNVERIFIED</code> = 机器自己都不确定；<code>PENDING</code> = 机器给了结论、等人拍板。</p>
-<h4 id="h185">15.7.3 checkpoint</h4>
+<h4 id="h191">15.7.3 checkpoint</h4>
 <p>每步写一行，挂了下一次从最后一行恢复：</p>
 <div class="codewrap"><span class="lang">json</span><pre><code>{"taskId":"t1","step":"INVESTIGATING:3","state":{"group":"payment","used":3},
  "idemKey":"t1:payment:3","cost":0.0121,"ts":"2026-11-06T17:02:11Z"}</code></pre></div>
 <p><code>idemKey</code> 的作用：续跑时先查这个 key，存在就跳过——<strong>保证不重复计费</strong>。</p>
-<h4 id="h186">15.7.4 trace span</h4>
+<h4 id="h192">15.7.4 trace span</h4>
 <div class="codewrap"><span class="lang">json</span><pre><code>{"spanId":"s7","parent":"s1","name":"investigate.step2","action":"CHECK_PRECEDENCE",
  "tokensIn":812,"tokensOut":96,"cost":0.0009,"ms":420}</code></pre></div>
 <p>一条任务约 9–20 个 span，全部落 PG，报告页按任务查。</p>
 <hr>
 </details>
-<details class="sec sec3" open><summary><h3 id="h187">15.8 L8 输出层：报告</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h193">15.8 L8 输出层：报告</h3></summary>
 <blockquote><p><strong>输入</strong>：<code>fields{}</code> + <code>issues[]</code>（已过 L7 校验）→ <strong>输出</strong>：<code>Report{ markdown, json }</code></p></blockquote>
-<h4 id="h188">15.8.1 函数契约</h4>
+<h4 id="h194">15.8.1 函数契约</h4>
 <div class="codewrap"><span class="lang">java</span><pre><code>record IssueView(String id, String type, String field, String title,
                  String detail, List&lt;Anchor&gt; anchors, String status,
                  List&lt;Step&gt; chain, List&lt;Interpretation&gt; interps) {}
 record Report(String taskId, String docType, List&lt;IssueView&gt; issues, Stats stats) {}
 Report build(String taskId, Recognition rec, List&lt;Issue&gt; issues)</code></pre></div>
-<h4 id="h189">15.8.2 一个 issue 的渲染映射</h4>
+<h4 id="h195">15.8.2 一个 issue 的渲染映射</h4>
 <div class="tablewrap"><table>
 <thead><tr><th>报告里的行</th><th>来自哪个字段</th></tr></thead>
 <tbody>
@@ -3522,7 +3579,7 @@ Report build(String taskId, Recognition rec, List&lt;Issue&gt; issues)</code></p
 <tr><td><code>解释 A（更可能）… 支持：条款在付款章</code></td><td><code>ranked[]</code> + 每条的 <code>supports/against</code></td></tr>
 </tbody></table></div>
 <p><strong>报告里的每一行都能追溯到某个字段</strong>——这是"可审计"的具体含义。</p>
-<h4 id="h190">15.8.3 最终产物（minimal.pdf）</h4>
+<h4 id="h196">15.8.3 最终产物（minimal.pdf）</h4>
 <div class="codewrap"><span class="lang">markdown</span><pre><code>【问题清单】共 3 处
 
 #1 [缺失] 未约定争议解决方式
@@ -3543,9 +3600,9 @@ Report build(String taskId, Recognition rec, List&lt;Issue&gt; issues)</code></p
 <p><strong>同一个对象同时输出 JSON</strong>（前端用），两者由 <code>Report</code> 渲染而来，数据同源。</p>
 <hr>
 </details>
-<details class="sec sec3" open><summary><h3 id="h191">15.9 L9 评测层：证明它变好了</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h197">15.9 L9 评测层：证明它变好了</h3></summary>
 <blockquote><p><strong>输入</strong>：<code>Report</code> + 人工 <code>gold</code> → <strong>输出</strong>：<code>Metrics{ 召回, 误报, 位置命中, 手段分布 }</code></p></blockquote>
-<h4 id="h192">15.9.1 两个输入格式</h4>
+<h4 id="h198">15.9.1 两个输入格式</h4>
 <p><strong>gold</strong>（人工标，20 份）</p>
 <div class="codewrap"><span class="lang">json</span><pre><code>{"docId":"d1","issues":[
   {"type":"MISSING",  "field":"dispute"},
@@ -3556,13 +3613,13 @@ Report build(String taskId, Recognition rec, List&lt;Issue&gt; issues)</code></p
   {"type":"MISSING",  "field":"dispute","status":"OK"},
   {"type":"CONFLICT", "field":"payment","status":"PENDING"},
   {"type":"THRESHOLD","ruleId":"r1","status":"OK"}]}</code></pre></div>
-<h4 id="h193">15.9.2 匹配规则（必须先定，否则指标没意义）</h4>
+<h4 id="h199">15.9.2 匹配规则（必须先定，否则指标没意义）</h4>
 <p>一条预测与一条 gold <strong>算匹配</strong>，当且仅当：</p>
 <div class="codewrap"><span class="lang">text</span><pre><code>type 相同
 且 (field 相同 或 ruleId 相同)
 且 anchor 有重叠（同一页且区间相交）</code></pre></div>
 <p><code>status=UNVERIFIED</code> 的预测<strong>不参与匹配</strong>（它本来就是"机器也不确定"）。</p>
-<h4 id="h194">15.9.3 指标计算（minimal.pdf 这一份）</h4>
+<h4 id="h200">15.9.3 指标计算（minimal.pdf 这一份）</h4>
 <div class="tablewrap"><table>
 <thead><tr><th>指标</th><th>公式</th><th>本例</th></tr></thead>
 <tbody>
@@ -3571,14 +3628,14 @@ Report build(String taskId, Recognition rec, List&lt;Issue&gt; issues)</code></p
 <tr><td>位置命中率</td><td>校验通过数 / 预测数</td><td>3/3 = 100%</td></tr>
 <tr><td>手段分布</td><td>各 method 占比</td><td>RULE 5 / MODEL 3</td></tr>
 </tbody></table></div>
-<h4 id="h195">15.9.4 跑批输出</h4>
+<h4 id="h201">15.9.4 跑批输出</h4>
 <div class="codewrap"><span class="lang">json</span><pre><code>{"docs":20,
  "recall":0.86,"falsePositive":2,"anchorHit":0.99,
  "byMethod":{"RULE":0.62,"KEYWORD":0.15,"MODEL":0.23},
  "unverifiedRate":0.04}</code></pre></div>
 <p><strong><code>byMethod</code> 是新增指标</strong>：它回答"这个项目到底有多依赖模型"，也是判断"是 LLM 工程还是传统工程"的证据。</p>
 </details>
-<details class="sec sec3" open><summary><h3 id="h196">15.10 代码骨架与依赖方向</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h202">15.10 代码骨架与依赖方向</h3></summary>
 <div class="codewrap"><span class="lang">text</span><pre><code>parse/        PdfParser · TextNormalizer · OffsetMap
 recognize/    DocTypeClassifier · FieldExtractor · JsonSchemaValidator
 detect/       MissingDetector · ThresholdDetector · ConflictCollector
@@ -3589,7 +3646,7 @@ report/       ReportBuilder
 eval/         GoldSet · Runner · Metrics</code></pre></div>
 <p><strong>依赖单向</strong>：<code>report → guard → agent → detect → recognize → parse</code> <code>agent</code> 只依赖 <code>retrieve</code> 与 <code>detect</code> 的产出，<strong>不反向依赖</strong>。 → 好处：70% 的 pipeline 部分能单独测、单独跑，不被 agent 拖累。</p>
 </details>
-<details class="sec sec3" open><summary><h3 id="h197">15.11 一页速查</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h203">15.11 一页速查</h3></summary>
 <div class="tablewrap"><table>
 <thead><tr><th>层</th><th>输入 → 输出</th><th>模型调用（估算）</th><th>失败了会怎样</th></tr></thead>
 <tbody>
@@ -3605,7 +3662,7 @@ eval/         GoldSet · Runner · Metrics</code></pre></div>
 </tbody></table></div>
 <blockquote><p><strong>估算</strong>：一轮任务模型调用 4–10 次，成本约 ¥0.03–0.08。 ⚠️ 未实测，W2 跑通后用它替换。</p></blockquote>
 </details>
-<details class="sec sec3" open><summary><h3 id="h198">15.12 本节里三处"预期值"（W3 前不要对外说）</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h204">15.12 本节里三处"预期值"（W3 前不要对外说）</h3></summary>
 <div class="tablewrap"><table>
 <thead><tr><th>值</th><th>位置</th><th>从哪来</th></tr></thead>
 <tbody>
