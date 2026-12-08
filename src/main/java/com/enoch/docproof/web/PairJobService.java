@@ -166,11 +166,23 @@ public class PairJobService {
             for (PairReportBuilder.TopicResult r : results) {
                 var me = r.main().isEmpty() ? null : r.main().get(0);
                 var se = r.supp().isEmpty() ? null : r.supp().get(0);
+                // 存每侧最多 2 条：判官可能引用了第二句，只存第一条会让"核对"对不上锚点
+                String mainQuote = joinQuotes(r.main());
+                String suppQuote = joinQuotes(r.supp());
+                String caveat = r.caveat();
+                // 交叉校验：判"新增"但主合同其实提到过该主题 → 结论可疑，标注出来
+                if ("NEW".equals(String.valueOf(r.verdict()))) {
+                    int hits = mainMentions(searcher, mainName, r.topic());
+                    if (hits > 0) {
+                        String note = "主合同对该主题有 " + hits + " 处表述，判为「新增」可能不准确，需人工确认";
+                        caveat = (caveat == null || caveat.isBlank()) ? note : caveat + "；" + note;
+                    }
+                }
                 rows.add(new PairTopicStore.Row(r.topic(), String.valueOf(r.verdict()),
-                        r.reason(), r.risk(), r.caveat(), r.votes(), r.unanimous(),
+                        r.reason(), r.risk(), caveat, r.votes(), r.unanimous(),
                         r.main().size(), r.supp().size(),
-                        me == null ? null : me.page(), me == null ? null : me.quote(),
-                        se == null ? null : se.page(), se == null ? null : se.quote(),
+                        me == null ? null : me.page(), mainQuote,
+                        se == null ? null : se.page(), suppQuote,
                         r.agentAnswer(), r.agentTrigger(),
                         r.agentSteps() == null ? 0 : r.agentSteps().size()));
             }
@@ -205,6 +217,32 @@ public class PairJobService {
             }
             log.error("配对任务失败 jobId={} taskId={}", jobId, taskId, e);
             update(jobId, taskId, RunStore.Status.FAILED, 1, "失败", String.valueOf(e.getMessage()));
+        }
+    }
+
+    /** 每侧最多 2 条，带页码前缀；页面按 "‖" 拆分显示 */
+    private static String joinQuotes(List<com.enoch.docproof.retrieve.DocSearcher.Hit> hits) {
+        if (hits == null || hits.isEmpty()) {
+            return null;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < hits.size() && i < 2; i++) {
+            var h = hits.get(i);
+            if (i > 0) {
+                sb.append(" ‖ ");
+            }
+            sb.append("p").append(h.page()).append(": ")
+              .append(h.quote().replace("\n", " ").strip());
+        }
+        return sb.toString();
+    }
+
+    /** 主题在主合同里出现几次（用于交叉校验"新增"判定） */
+    private static int mainMentions(DocSearcher searcher, String mainName, String topic) {
+        try {
+            return searcher.search(topic, mainName, 3).size();
+        } catch (Exception e) {
+            return 0;
         }
     }
 

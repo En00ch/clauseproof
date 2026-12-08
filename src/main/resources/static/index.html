@@ -365,6 +365,7 @@ async function showPair(taskId) {
         <span class="tag ${v[1]}">${v[0]}</span>
         <span class="note">三票 ${esc(t.votes || "")}${t.unanimous === false ? "（不稳定）" : ""}</span></div>
       ${t.risk ? `<div class="note" style="color:#b45309">⚠ 有残留风险</div>` : ""}
+      ${t.caveat ? `<div class="note">提示：结论待确认</div>` : ""}
     </div>`);
   });
   const same = d.topics.length - changed.length;
@@ -393,6 +394,8 @@ async function showPair(taskId) {
     if (t.reason) parts.push(`<div class="note" style="margin-bottom:8px">${esc(t.reason)}</div>`);
     if (t.risk) parts.push(`<div class="note" style="color:#b45309;margin-bottom:10px">
       ⚠ 残留风险：${esc(t.risk)}</div>`);
+    if (t.caveat) parts.push(`<div class="note" style="color:#6b7280;margin-bottom:10px">
+      提示：${esc(t.caveat)}</div>`);
     const block = (title, list) => {
       if (!list || !list.length) return "";
       return `<div class="note" style="font-weight:600;margin:8px 0 2px">${title}</div>`

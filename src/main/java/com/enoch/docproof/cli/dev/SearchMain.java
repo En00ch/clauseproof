@@ -42,7 +42,10 @@ public final class SearchMain {
         System.out.printf("%n查询【%s】命中 %d 条（最多显示 %d）%n", query, hits.size(), limit);
         printHits(hits);
 
-        System.out.printf("%n词频【%s】= %d 次%n", query, searcher.count(query));
+        // 词频统计的是"已索引的全部文档"，不受上面的文档过滤影响——
+        // 不写清楚会让人以为"命中 0 条但词频 81 次"是 bug（我自己就误判过一次）
+        System.out.printf("%n词频【%s】= %d 次（全目录统计，不受文档过滤影响）%n",
+                query, searcher.count(query));
 
         verifyOffsets(dir, hits);
     }
