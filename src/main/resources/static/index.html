@@ -195,7 +195,8 @@ async function show(taskId) {
   const labels = { amount: ["金额", "元"], payment: ["付款分期", ""], term: ["期限", ""],
                    signDate: ["签署日期", ""], penalty: ["违约金", ""] };
   const present = d.findings.filter(f => f.verdict === "PRESENT").length;
-  const problems = d.findings.filter(f => f.verdict !== "PRESENT");
+  const conflicts = d.findings.filter(f => f.type === "CONFLICT");
+  const problems = d.findings.filter(f => f.verdict !== "PRESENT" && f.type !== "CONFLICT");
 
   html.push(`<h2>这份合同在说什么</h2><ul class="guide">`);
   for (const k of ["amount", "payment", "term", "signDate", "penalty"]) {
@@ -226,7 +227,19 @@ async function show(taskId) {
   }
 
   html.push(`<h2>需要你确认</h2>`);
-  if (!problems.length) {
+  if (conflicts.length) {
+    html.push(`<div class="finding" style="border-color:#fca5a5">
+      <div class="head"><b>发现 ${conflicts.length} 处矛盾</b>
+        <span class="tag miss">矛盾</span>
+        <span class="note">同一事实在文档里出现了两种说法</span></div>`);
+    for (const c of conflicts) {
+      html.push(`<div class="q" style="border-left-color:#b91c1c">
+        ${esc(c.reason || "")}
+        <div class="note">p${c.page}：${esc((c.quote || "").slice(0, 110))}</div></div>`);
+    }
+    html.push(`</div>`);
+  }
+  if (!problems.length && !conflicts.length) {
     html.push(`<div class="note">没有发现问题：${d.findings.length} 项检查项均已约定。</div>`);
   }
   for (const f of problems) {

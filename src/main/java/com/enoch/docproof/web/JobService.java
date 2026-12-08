@@ -173,6 +173,19 @@ public class JobService {
                         root.path("run").path("evidenceVerified").asBoolean(true),
                         f.path("reason").asString()));
             }
+            // 矛盾单独落成 type=CONFLICT 的 issue：它和"缺失"是两类问题，
+            // 但共用同一张表——页面按 type 分区展示即可，不必再建表
+            int ci = 0;
+            for (JsonNode c : root.path("conflicts")) {
+                JsonNode a = c.path("a");
+                ci++;
+                IssueStore.insert(conn, taskId, doc.id(), new IssueStore.NewIssue(
+                        "CONFLICT", "conflict-" + c.path("ruleId").asString() + "-" + ci,
+                        "矛盾", "core", null, null, null,
+                        a.path("page").asInt(), a.path("startIncl").asInt(), a.path("endIncl").asInt(),
+                        a.path("text").asString(), null, true, c.path("note").asString()));
+            }
+
             RunStore.step(conn, taskId, 1, "parse", doc.id() + ":parse", "{}", 0);
             RunStore.step(conn, taskId, 2, "extract", doc.id() + ":extract", "{}", 0);
             RunStore.step(conn, taskId, 3, "missing", doc.id() + ":missing", "{}", 0);

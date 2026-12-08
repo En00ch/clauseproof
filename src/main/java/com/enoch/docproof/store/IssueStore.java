@@ -41,7 +41,7 @@ public final class IssueStore {
                 INSERT INTO issue (issue_id, task_id, doc_id, type, field, item, label, tier,
                                    page, start_incl, end_incl, quote, votes, evidence_state,
                                    evidence_verified, review_state, verdict)
-                VALUES (gen_random_uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?)
+                VALUES (gen_random_uuid(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?)
                 ON CONFLICT (task_id, item) DO NOTHING
                 """;
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -76,6 +76,7 @@ public final class IssueStore {
                     : i.evidenceState());
             ps.setBoolean(14, i.evidenceVerified());
             ps.setString(15, i.verdict());
+            ps.setString(16, i.reason());
             return ps.executeUpdate();
         }
     }
@@ -105,7 +106,7 @@ public final class IssueStore {
     public static List<Map<String, Object>> listByTask(Connection conn, UUID taskId) throws SQLException {
         List<Map<String, Object>> out = new ArrayList<>();
         try (PreparedStatement ps = conn.prepareStatement(
-                "SELECT item, label, tier, type, verdict, page, start_incl, end_incl, quote, votes, "
+                "SELECT item, label, tier, type, verdict, page, start_incl, end_incl, quote, votes, reason, "
                         + "evidence_state, evidence_verified, review_state "
                         + "FROM issue WHERE task_id = ? ORDER BY tier, item")) {
             ps.setObject(1, taskId);
@@ -122,6 +123,7 @@ public final class IssueStore {
                     m.put("endIncl", rs.getObject("end_incl"));
                     m.put("quote", rs.getString("quote"));
                     m.put("votes", rs.getString("votes"));
+                    m.put("reason", rs.getString("reason"));
                     m.put("evidenceState", rs.getString("evidence_state"));
                     m.put("evidenceVerified", rs.getBoolean("evidence_verified"));
                     m.put("reviewState", rs.getString("review_state"));

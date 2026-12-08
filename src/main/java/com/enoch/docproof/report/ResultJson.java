@@ -53,12 +53,14 @@ public final class ResultJson {
      */
     public static String build(Path pdf, ParseResult parsed, DocExtractor.Result result,
                                List<MissingInvestigator.Finding> findings,
+                               List<com.enoch.docproof.detect.ConflictDetector.Conflict> conflicts,
                                ReportVerifier.Result verify, String version, long elapsedMs) {
         Map<String, Object> root = new LinkedHashMap<>();
         root.put("doc", doc(pdf, parsed, result));
         root.put("run", run(result, verify, version, elapsedMs));
         root.put("values", values(result.values()));
         root.put("findings", findings(findings));
+        root.put("conflicts", conflicts(conflicts));
         root.put("violations", violations(result.violations()));
         root.put("cost", cost());
         return MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(root) + "\n";
@@ -126,6 +128,32 @@ public final class ResultJson {
                 ev.add(e);
             }
             m.put("evidence", ev);
+            out.add(m);
+        }
+        return out;
+    }
+
+    /** 矛盾：同一事实的两种说法，各带一处锚点 */
+    private static List<Map<String, Object>> conflicts(
+            List<com.enoch.docproof.detect.ConflictDetector.Conflict> list) {
+        List<Map<String, Object>> out = new ArrayList<>(list.size());
+        for (var c : list) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("ruleId", c.ruleId());
+            m.put("field", c.field());
+            m.put("note", c.note());
+            Map<String, Object> a = new LinkedHashMap<>();
+            a.put("page", c.pageA());
+            a.put("startIncl", c.startA());
+            a.put("endIncl", c.endA());
+            a.put("text", c.aText());
+            Map<String, Object> b = new LinkedHashMap<>();
+            b.put("page", c.pageB());
+            b.put("startIncl", c.startB());
+            b.put("endIncl", c.endB());
+            b.put("text", c.bText());
+            m.put("a", a);
+            m.put("b", b);
             out.add(m);
         }
         return out;

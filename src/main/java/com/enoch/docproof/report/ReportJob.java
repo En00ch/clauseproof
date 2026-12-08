@@ -8,6 +8,7 @@ import com.enoch.docproof.parse.PdfParser;
 import com.enoch.docproof.pipeline.DocExtractor;
 import com.enoch.docproof.retrieve.DocSearcher;
 import com.enoch.docproof.config.Version;
+import com.enoch.docproof.detect.ConflictDetector;
 import com.enoch.docproof.schema.DocSchema;
 import com.enoch.docproof.schema.SchemaLoader;
 
@@ -70,6 +71,9 @@ public final class ReportJob {
         }
 
         long elapsedMs = (System.nanoTime() - t0) / 1_000_000L;
+        // 矛盾检测：纯规则、不花模型调用。19 份真实样本里 0 条，
+        // 但不代表规则没用——只是这些合同确实没有金额/付款合计冲突。
+        List<ConflictDetector.Conflict> conflicts = ConflictDetector.detect(parsed);
         String html = ReportBuilder.build(parsed, result, findings, elapsedMs);
         Files.createDirectories(out.toAbsolutePath().getParent());
         Files.write(out, html.getBytes(StandardCharsets.UTF_8));
@@ -80,7 +84,7 @@ public final class ReportJob {
         // 同时落一份结构化结果：HTML 给人看，JSON 才是事实层（进库、出接口都靠它）
         String version = Version.pipeline();
         Path json = ResultJson.jsonPathFor(out);
-        Files.write(json, ResultJson.build(pdf, parsed, result, findings, verify, version, elapsedMs)
+        Files.write(json, ResultJson.build(pdf, parsed, result, findings, conflicts, verify, version, elapsedMs)
                 .getBytes(StandardCharsets.UTF_8));
         if (!verify.passed()) {
             System.err.printf("[证据校验失败] %s → %s%n", pdf.getFileName(), verify.summary());
