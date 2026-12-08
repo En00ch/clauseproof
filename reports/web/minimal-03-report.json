@@ -7,14 +7,44 @@
     "warnings" : 1
   },
   "run" : {
-    "pipelineVersion" : "fe0099b4",
-    "elapsedMs" : 94114,
-    "calls" : 25,
-    "tokens" : 25344,
-    "llmMs" : 7087,
+    "pipelineVersion" : "783511b3",
+    "elapsedMs" : 118692,
+    "calls" : 26,
+    "tokens" : 27861,
+    "llmMs" : 6909,
     "evidenceVerified" : true
   },
   "values" : [ {
+    "field" : "contractName",
+    "value" : "安徽省政府采购网上超市合同",
+    "kind" : "WRITTEN",
+    "status" : "OK",
+    "source" : "MODEL",
+    "page" : 1,
+    "startIncl" : 0,
+    "endIncl" : 12,
+    "quote" : "安徽省政府采购网上超市合同"
+  }, {
+    "field" : "partyA",
+    "value" : "桐城市同远资源开发有限公司",
+    "kind" : "WRITTEN",
+    "status" : "OK",
+    "source" : "RULE",
+    "page" : 1,
+    "startIncl" : 26,
+    "endIncl" : 49,
+    "quote" : "采购单位（甲方）：  桐城市同远资源开发有限公司"
+  }, {
+    "field" : "partyB",
+    "value" : "桐城市豪门家具销售有限公司",
+    "kind" : "WRITTEN",
+    "status" : "OK",
+    "source" : "RULE",
+    "page" : 1,
+    "startIncl" : 53,
+    "endIncl" : 76,
+    "quote" : "供货商（乙方）：   桐城市豪门家具销售有限公司"
+  }, {
     "field" : "amount",
     "value" : "8570.00",
     "kind" : "WRITTEN",
@@ -30,9 +60,9 @@
     "label" : "合同标的",
     "tier" : "core",
     "verdict" : "SUSPECT",
-    "votes" : "2/3",
-    "stable" : false,
-    "reason" : "第2条仅是\"采购标的\"标题，第3条只是商品名称、品牌、型号等表格表头，未填具体货物信息，均未实质约定标的；第1条讲的是质保期届满后的终身维修及收费方式，属质保事项而非对合同标的本身的约定。",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "第2句仅为“采购标的”标题，第3句只列出商品名称、品牌、型号等栏目名，未填入任何具体标的、数量或价格，第1句则仅顺带提及“本合同项下货物”以约定维修义务，并未界定标的本身；因此三处均无对合同标的的实质约定。",
     "evidence" : [ {
       "page" : 2,
       "startIncl" : 399,
@@ -53,10 +83,10 @@
     "item" : "payment",
     "label" : "付款条件",
     "tier" : "core",
-    "verdict" : "SUSPECT",
-    "votes" : "2/3",
-    "stable" : false,
-    "reason" : "仅零散提及发票前置、履约保证金及空白违约金比例，未约定合同价款的具体付款节点、比例、期限或支付方式，无法据此执行付款条件。",
+    "verdict" : "PRESENT",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "已明确发票作为付款前置条件、履约保证金比例及期限、验收合格后开票等可执行内容，付款条件有实质约定。",
     "evidence" : [ {
       "page" : 2,
       "startIncl" : 269,
@@ -85,7 +115,7 @@
     "verdict" : "PRESENT",
     "votes" : "3/3",
     "stable" : true,
-    "reason" : "第2句明确约定合同经甲乙双方加盖公章后生效，属于可执行的生效条件；第1句仅为标题及组成部分说明，未单独构成实质约定。",
+    "reason" : "第2句明确约定合同经甲乙双方加盖公章后生效，并说明份数与效力，具备可执行的生效条件；第1句仅为组成部分及未尽事宜条款，但整体已对合同生效作出实质约定。",
     "evidence" : [ {
       "page" : 2,
       "startIncl" : 822,
@@ -102,9 +132,9 @@
     "label" : "质保",
     "tier" : "core",
     "verdict" : "PRESENT",
-    "votes" : "3/3",
-    "stable" : true,
-    "reason" : "第4句明确约定了乙方违反质量保证及售后服务时，甲方可委托第三方保修且费用由乙方承担，属于质保责任承担方式，具有可执行后果。",
+    "votes" : "2/3",
+    "stable" : false,
+    "reason" : "已约定质保期起算及确认条件、质保期届满后的终身维修收费方式，以及乙方违反质量保证时甲方可委托第三方保修并由乙方承担费用，具备可执行的实质内容。",
     "evidence" : [ {
       "page" : 2,
       "startIncl" : 300,
@@ -133,7 +163,7 @@
     "verdict" : "PRESENT",
     "votes" : "3/3",
     "stable" : true,
-    "reason" : "明确乙方不履行义务需承担违约金、赔偿金，并约定甲方可从履约保证金或货款中直接扣除，触发情形与支付主体可据以判断。",
+    "reason" : "已明确约定违约金触发情形（逾期付款、逾期供货/未按期安装调试）、承担主体及从履约保证金/货款中扣除等后果，虽比例空白但具备实质约定。",
     "evidence" : [ {
       "page" : 1,
       "startIncl" : 827,
@@ -155,9 +185,9 @@
     "label" : "验收",
     "tier" : "core",
     "verdict" : "PRESENT",
-    "votes" : "3/3",
-    "stable" : true,
-    "reason" : "第3句明确约定了验收主体（甲方）、验收程序（收到验收申请后5个工作日内）、验收标准依据（“徽采云”电子卖场供应商承诺书及项目协议书约定的验收标准），并另行结合“验收合格后返还履约保证金、方可开票结算”的后果约定，执行时可据此判断是否完成验收。",
+    "votes" : "2/3",
+    "stable" : false,
+    "reason" : "第3句明确约定了验收主体（甲方）、验收时限（收到验收申请后5个工作日内）、验收标准依据（《供应商承诺书》《项目协议书》约定），第1、4句还约定了验收合格后的后果（履约保证金返还、开票结算），这些约定具有可执行性。",
     "evidence" : [ {
       "page" : 1,
       "startIncl" : 905,
@@ -186,7 +216,7 @@
     "verdict" : "PRESENT",
     "votes" : "3/3",
     "stable" : true,
-    "reason" : "明确约定了争议解决方式为诉讼，并指明管辖法院为甲方所在地人民法院，执行时可直接据此确定管辖。",
+    "reason" : "明确约定了争议解决方式（起诉）及管辖法院（甲方所在地人民法院），可直接据此确定管辖。",
     "evidence" : [ {
       "page" : 2,
       "startIncl" : 1089,
@@ -198,43 +228,43 @@
   "violations" : [ ],
   "cost" : [ {
     "stage" : "other",
-    "calls" : 4,
-    "tokens" : 3328,
-    "ms" : 7031
+    "calls" : 5,
+    "tokens" : 4042,
+    "ms" : 6858
   }, {
     "stage" : "missing:subject",
     "calls" : 3,
-    "tokens" : 2947,
-    "ms" : 10178
+    "tokens" : 4295,
+    "ms" : 20732
   }, {
     "stage" : "missing:payment",
     "calls" : 3,
-    "tokens" : 4601,
-    "ms" : 24368
+    "tokens" : 3718,
+    "ms" : 17403
   }, {
     "stage" : "missing:effect",
     "calls" : 3,
-    "tokens" : 2015,
-    "ms" : 4986
+    "tokens" : 1977,
+    "ms" : 5562
   }, {
     "stage" : "missing:warranty",
     "calls" : 3,
-    "tokens" : 3580,
-    "ms" : 14906
+    "tokens" : 4156,
+    "ms" : 19977
   }, {
     "stage" : "missing:penalty",
     "calls" : 3,
-    "tokens" : 4902,
-    "ms" : 20334
+    "tokens" : 5566,
+    "ms" : 32329
   }, {
     "stage" : "missing:acceptance",
     "calls" : 3,
-    "tokens" : 2725,
-    "ms" : 9284
+    "tokens" : 2887,
+    "ms" : 12214
   }, {
     "stage" : "missing:dispute",
     "calls" : 3,
-    "tokens" : 1246,
-    "ms" : 2660
+    "tokens" : 1220,
+    "ms" : 2796
   } ]
 }

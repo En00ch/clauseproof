@@ -1,0 +1,255 @@
+{
+  "doc" : {
+    "name" : "6d5c16521a0015a8a8f4516d65bf1e667cc28644d3f79284fa0472a7c3d97e80.pdf",
+    "sha256" : "6d5c16521a0015a8a8f4516d65bf1e667cc28644d3f79284fa0472a7c3d97e80",
+    "pages" : 9,
+    "docType" : "CONTRACT",
+    "warnings" : 1
+  },
+  "run" : {
+    "pipelineVersion" : "ffd47f8e",
+    "elapsedMs" : 57700,
+    "calls" : 23,
+    "tokens" : 19475,
+    "llmMs" : 9279,
+    "evidenceVerified" : true
+  },
+  "values" : [ {
+    "field" : "amount",
+    "value" : "36000.00",
+    "kind" : "WRITTEN",
+    "status" : "OK",
+    "source" : "MODEL",
+    "page" : 4,
+    "startIncl" : 286,
+    "endIncl" : 301,
+    "quote" : "合同总价（元） 36000.00"
+  }, {
+    "field" : "payment",
+    "value" : "0.25",
+    "kind" : "WRITTEN",
+    "status" : "OK",
+    "source" : "MODEL",
+    "page" : 4,
+    "startIncl" : 393,
+    "endIncl" : 404,
+    "quote" : "3.支付比例： 25%。"
+  }, {
+    "field" : "term",
+    "value" : "2026-01-01至2026-12-31",
+    "kind" : "DERIVED",
+    "status" : "OK",
+    "source" : "MODEL",
+    "page" : 3,
+    "startIncl" : 67,
+    "endIncl" : 103,
+    "quote" : "自20 26 年 01 月 01 日至20 26 年 12 月 31 日。"
+  } ],
+  "findings" : [ {
+    "item" : "subject",
+    "label" : "合同标的",
+    "tier" : "core",
+    "verdict" : "SUSPECT",
+    "votes" : "2/3",
+    "stable" : false,
+    "reason" : "仅出现条款标题和采购标的表格框架，服务面积、配置要求、单价/小计等关键内容空白或仅为服务类别罗列，未形成可执行的实质约定。",
+    "evidence" : [ {
+      "page" : 3,
+      "startIncl" : 229,
+      "endIncl" : 247,
+      "quote" : "\n第七条  物业管理收费及采购标的\n1"
+    }, {
+      "page" : 3,
+      "startIncl" : 572,
+      "endIncl" : 750,
+      "quote" : "采购标的：\n金额单位：元\n  \n         \n        \n采\n序 购 单 成交\n采购计划文号 商品名称 采购需求 配置要求 小计\n号 数 位 单价\n量\n物业经理服务:,保洁\n服务事项:,绿化服务\n4530700JH202 ,保安服务事\n600011-1 保安服务 - 事项:\n项:, 1 月 -\n其他服务响应:安\n保、保洁服务,服务\n物业面积:/"
+    } ]
+  }, {
+    "item" : "payment",
+    "label" : "付款条件",
+    "tier" : "core",
+    "verdict" : "PRESENT",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "已明确约定按季度支付、每季度9000元（25%）、次月30日内支付上季度服务费并分四次付清，具备付款节点、比例、期限和方式等实质内容。",
+    "evidence" : [ {
+      "page" : 4,
+      "startIncl" : 338,
+      "endIncl" : 363,
+      "quote" : "支付时间：先服务后付款，次月30日内支付上季度服务费"
+    }, {
+      "page" : 2,
+      "startIncl" : 435,
+      "endIncl" : 477,
+      "quote" : " “合同价格”系指根据合同规定，在乙方全面正确地履行合同义务时，甲方应支付给乙方的款项"
+    }, {
+      "page" : 4,
+      "startIncl" : 0,
+      "endIncl" : 336,
+      "quote" : "明细\n采购需求:安保服务\n物业地点:丽江市经\n1 济作物工作站 36000.00\n物业面积:1400平米\n服务开始时间:2026-\n01-01\n服务结束时间:2026-\n12-31\n/ 所需物业经理要\n求:null - - - -\n所需保洁服务要求:\n安保，卫生服务\n所需绿化服务要\n求:null\n所需保安服务要\n求:null\n其他详细要求:安\n保，卫生服务\n上传附件:\n明细\n物业经理服务:null\n保洁服务事项:null\n绿化服务事项:null 3000.0\n/ - 保安服务事项:null 12 - 0\n其他服务响应:安\n保、保洁服务\n服务物业面积:/\n响应附件:\n合同总价（元） 36000.00\n合同总价（大写） 叁万陆仟元整\n       \n第八条 款项支付\n1"
+    }, {
+      "page" : 4,
+      "startIncl" : 368,
+      "endIncl" : 390,
+      "quote" : "支付方式（一次性付清/分多次支付）：按季度支付"
+    }, {
+      "page" : 4,
+      "startIncl" : 395,
+      "endIncl" : 403,
+      "quote" : "支付比例： 25%"
+    }, {
+      "page" : 4,
+      "startIncl" : 409,
+      "endIncl" : 430,
+      "quote" : "支付金额： 每季度支付9000.00元 \n5"
+    }, {
+      "page" : 4,
+      "startIncl" : 432,
+      "endIncl" : 438,
+      "quote" : "分四次支付完毕"
+    }, {
+      "page" : 5,
+      "startIncl" : 1589,
+      "endIncl" : 1632,
+      "quote" : " 禁止事项\n12.1 乙方不得以任何理由向甲方工作人员支付费用或赠送实物，违者将终止合同"
+    }, {
+      "page" : 6,
+      "startIncl" : 779,
+      "endIncl" : 859,
+      "quote" : " 终止\n2.1 提前终止\n2.1.1 如果甲方在服务期内无理由终止合同，甲方须提前一个月向乙方发出书面通知终止承包，甲方支付给乙方月度承包服\n务款二倍金额的赔偿金"
+    }, {
+      "page" : 6,
+      "startIncl" : 861,
+      "endIncl" : 928,
+      "quote" : "\n2.1.2 因乙方在服务期内超过两次物业服务综合考评未达标，甲方可以单方面终止承包，且乙方须支付给甲方月度承包服务\n款二倍金额的赔偿金"
+    } ]
+  }, {
+    "item" : "effect",
+    "label" : "合同生效",
+    "tier" : "core",
+    "verdict" : "PRESENT",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "第2句明确了生效条件（双方签字盖章，且乙方缴纳5%履约保证金）；第3句明确了以双方签字盖章为生效程序；这些均可据此判断是否生效。第1句仅为标题，不构成约定。",
+    "evidence" : [ {
+      "page" : 6,
+      "startIncl" : 716,
+      "endIncl" : 731,
+      "quote" : "\n第十四条  合同生效和终止\n1"
+    }, {
+      "page" : 6,
+      "startIncl" : 733,
+      "endIncl" : 774,
+      "quote" : " 本合同经甲乙双方法定代表人或其委托人签字盖章，由乙方向甲方缴纳5%履约保证金后生效"
+    }, {
+      "page" : 9,
+      "startIncl" : 2,
+      "endIncl" : 18,
+      "quote" : "本合同经甲、乙双方签字、盖章后生效"
+    } ]
+  }, {
+    "item" : "warranty",
+    "label" : "质保",
+    "tier" : "core",
+    "verdict" : "MISSING",
+    "votes" : "",
+    "stable" : true,
+    "reason" : "关键词 0 命中",
+    "evidence" : [ ]
+  }, {
+    "item" : "penalty",
+    "label" : "违约金",
+    "tier" : "core",
+    "verdict" : "PRESENT",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "第3条明确约定在特定终止情形下，乙方将履约保证金作为违约金支付给甲方，具备触发情形、支付主体和计算标准（保证金金额），可据此执行判断。",
+    "evidence" : [ {
+      "page" : 4,
+      "startIncl" : 534,
+      "endIncl" : 627,
+      "quote" : " 甲方有权从履约保证金中扣除用于修复乙方损坏甲方的设备、设施、场地或因乙方违约而导致损失的金额和违约金，且\n乙方应在接到扣除履约保证金通知后一周内补足扣除差额，保证承包期间履约保证金的完整"
+    }, {
+      "page" : 4,
+      "startIncl" : 632,
+      "endIncl" : 721,
+      "quote" : " 甲方认为乙方在服务期内没有涉及甲方的应付而未付金额或违约行为，甲方在服务期满后或提前终止承包后一个月内全\n额退还履约保证金，否则，甲方将在扣除乙方应付金额或违约金后退还保证金余额"
+    }, {
+      "page" : 7,
+      "startIncl" : 364,
+      "endIncl" : 405,
+      "quote" : "\n3.2 上述2.1.6、2.1.7二条的终止，乙方的履约保证金作为违约金支付给甲方"
+    } ]
+  }, {
+    "item" : "acceptance",
+    "label" : "验收",
+    "tier" : "core",
+    "verdict" : "SUSPECT",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "这只是对“验收”的释义，验收依据仅有“国家有关规定”这类空泛指引，没有约定验收标准、程序、期限或不合格处理等实质内容。",
+    "evidence" : [ {
+      "page" : 2,
+      "startIncl" : 626,
+      "endIncl" : 656,
+      "quote" : " “验收”系指采购人依据国家有关规定接受合同所依据的程序和条件"
+    } ]
+  }, {
+    "item" : "dispute",
+    "label" : "争议解决",
+    "tier" : "core",
+    "verdict" : "SUSPECT",
+    "votes" : "3/3",
+    "stable" : true,
+    "reason" : "仅为空白勾选项，未勾选，也未写明仲裁机构或管辖法院，无实质争议解决约定。",
+    "evidence" : [ {
+      "page" : 8,
+      "startIncl" : 876,
+      "endIncl" : 888,
+      "quote" : "提请仲裁（     ）\n6"
+    }, {
+      "page" : 8,
+      "startIncl" : 890,
+      "endIncl" : 905,
+      "quote" : "向人民法院提起诉讼（     ）"
+    } ]
+  } ],
+  "conflicts" : [ ],
+  "violations" : [ ],
+  "cost" : [ {
+    "stage" : "other",
+    "calls" : 5,
+    "tokens" : 4147,
+    "ms" : 9204
+  }, {
+    "stage" : "missing:subject",
+    "calls" : 3,
+    "tokens" : 4316,
+    "ms" : 17890
+  }, {
+    "stage" : "missing:payment",
+    "calls" : 3,
+    "tokens" : 3183,
+    "ms" : 5905
+  }, {
+    "stage" : "missing:effect",
+    "calls" : 3,
+    "tokens" : 1937,
+    "ms" : 6279
+  }, {
+    "stage" : "missing:penalty",
+    "calls" : 3,
+    "tokens" : 2982,
+    "ms" : 9346
+  }, {
+    "stage" : "missing:acceptance",
+    "calls" : 3,
+    "tokens" : 1675,
+    "ms" : 5449
+  }, {
+    "stage" : "missing:dispute",
+    "calls" : 3,
+    "tokens" : 1235,
+    "ms" : 3120
+  } ]
+}

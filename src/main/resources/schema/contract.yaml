@@ -34,19 +34,19 @@ fields:
   - name: contractName
     semantics: 合同标题，通常是第一行
     type: string
-    pattern: null
+    pattern: '^\s*([^\s]{4,40}?(?:合同书?|协议书?))\s*$'
     keywords: ["合同", "协议", "协议书"]
 
   - name: partyA
     semantics: 甲方 / 委托方 / 采购方的完整名称
     type: string
-    pattern: null
+    pattern: '(?:采购单位|采购人|招标人|委托方|甲方)\s*(?:[（(]\s*甲方\s*[）)])?\s*[:：]\s*([^\s（(，,。；;]{2,40})'
     keywords: ["甲方", "委托方", "采购方", "买方", "发包方"]
 
   - name: partyB
     semantics: 乙方 / 受托方 / 供货方的完整名称
     type: string
-    pattern: null
+    pattern: '(?:供货商|供应商|中标人|投标人|受托方|乙方)\s*(?:[（(]\s*乙方\s*[）)])?\s*[:：]\s*([^\s（(，,。；;]{2,40})'
     keywords: ["乙方", "受托方", "供货方", "卖方", "承包方"]
 
   - name: amount

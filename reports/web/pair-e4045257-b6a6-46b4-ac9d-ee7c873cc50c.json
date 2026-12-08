@@ -1,0 +1,71 @@
+{
+  "taskId" : "e4045257-b6a6-46b4-ac9d-ee7c873cc50c",
+  "mainDoc" : "pair-18-main.pdf",
+  "suppDoc" : "pair-18-supp.pdf",
+  "topics" : [ {
+    "topic" : "金额",
+    "verdict" : "IRRELEVANT",
+    "reason" : "补充协议没有任何关于用水用电金额的表述，未对该主题作出约定或修改，不构成与主合同的同一事项比对。",
+    "risk" : "",
+    "votes" : "3/3",
+    "unanimous" : true,
+    "mainEvidence" : [ {
+      "quote" : " \n荆门分布式项目施工及运营过程中用水用电按实际发生量及实际发生单价\n结算，预计发生交易金额每年不高于 0.5 万元，26年累计不高于 13 万元",
+      "page" : 2
+    } ],
+    "suppEvidence" : [ ],
+    "agentAnswer" : "1）主合同p2约定水电费预计每年不高于0.5万元、26年累计不高于13万元，补充协议未说明该金额调整后是否仍计入p2/p3整体关联交易额度（首年不高于150万元、年均不高于139万元、25年累计不高于3,480万元），存在额度口径不一致风险；2）主合同p3约定水电费按实际发生量及实际单价结算，补充协议未明确金额上限变化后的结算控制及超额处理是否沿用；3）主合同p4约定电费按季度核算并在每年1月15日/4月15日前支付，补充协议未说明金额调整后开票与付款安排是否同步调整。",
+    "agentTrigger" : "判为无关，但两侧都有命中，可能判错",
+    "agentSteps" : 5
+  }, {
+    "topic" : "期限",
+    "verdict" : "IRRELEVANT",
+    "reason" : "补充协议在期限主题上没有任何表述，未对主合同的使用期限、续用期限作出新增、修订或冲突性约定",
+    "risk" : "",
+    "votes" : "3/3",
+    "unanimous" : true,
+    "mainEvidence" : [ {
+      "quote" : "使用期限为 20年,自起始日起计算（起始日以荆门水\n务公司和湖北公司书面确认的开工之日起计算，终止日按前述 20 年相应调整）",
+      "page" : 1
+    }, {
+      "quote" : "续用期限即从起始日届\n满 20 年之日至起始日届满 26 年之日（前述 20年期限租赁合同到期后，双方另",
+      "page" : 1
+    }, {
+      "quote" : "签订续用期限的续用补充协议），租金待使用面积确定、双方协商一致后，另行\n签署协议进行约定，并另行履行必要的决策程序",
+      "page" : 2
+    } ],
+    "suppEvidence" : [ ],
+    "agentAnswer" : null,
+    "agentTrigger" : null,
+    "agentSteps" : 0
+  }, {
+    "topic" : "主体",
+    "verdict" : "IRRELEVANT",
+    "reason" : "两侧都没有命中",
+    "risk" : "",
+    "votes" : "3/3",
+    "unanimous" : true,
+    "mainEvidence" : [ ],
+    "suppEvidence" : [ ],
+    "agentAnswer" : "主合同p2约定租金待使用面积确定、双方协商一致后另行签署协议，补充协议仅变更主体，未明确变更后由谁协商签署及租金计算方式是否沿用；主合同p2还约定续用期限需签订续用补充协议，补充协议未说明续用补充协议的签署主体和程序如何承接。",
+    "agentTrigger" : "判为无关，但两侧都有命中，可能判错",
+    "agentSteps" : 5
+  }, {
+    "topic" : "租赁",
+    "verdict" : "IRRELEVANT",
+    "reason" : "补充协议无任何条款表述，未就租赁续期期限作出约定，与主合同该条不构成新增、修订或冲突关系",
+    "risk" : "",
+    "votes" : "3/3",
+    "unanimous" : true,
+    "mainEvidence" : [ {
+      "quote" : "续用期限即从起始日届\n满 20 年之日至起始日届满 26 年之日（前述 20年期限租赁合同到期后，双方另",
+      "page" : 1
+    } ],
+    "suppEvidence" : [ ],
+    "agentAnswer" : null,
+    "agentTrigger" : null,
+    "agentSteps" : 0
+  } ],
+  "calls" : 25,
+  "tokens" : 21838
+}

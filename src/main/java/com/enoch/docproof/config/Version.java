@@ -62,12 +62,16 @@ public final class Version {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             if (Files.isDirectory(root)) {
                 // 按路径排序后逐个喂内容：顺序稳定，结果才可复现
-                List<Path> classes = new ArrayList<>();
+                List<Path> files = new ArrayList<>();
                 try (Stream<Path> st = Files.walk(root)) {
-                    st.filter(p -> p.toString().endsWith(".class")).forEach(classes::add);
+                    st.filter(p -> p.toString().endsWith(".class")
+                                    // schema/*.yaml 定义字段与提示词，改了同样改变行为，
+                                    // 必须进指纹——否则改 schema 会静默复用旧结果（实测踩过）
+                                    || isSchemaResource(root, p))
+                            .forEach(files::add);
                 }
-                classes.sort(Path::compareTo);
-                for (Path p : classes) {
+                files.sort(Path::compareTo);
+                for (Path p : files) {
                     md.update(root.relativize(p).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
                     md.update(Files.readAllBytes(p));
                 }
@@ -87,5 +91,11 @@ public final class Version {
             return null;
         }
         return Path.of(src.getLocation().toURI());
+    }
+
+    /** 是否是要计入指纹的 schema 资源 */
+    private static boolean isSchemaResource(Path root, Path p) {
+        String rel = root.relativize(p).toString().replace('\\', '/');
+        return rel.startsWith("schema/") && !Files.isDirectory(p);
     }
 }
