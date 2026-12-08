@@ -33,6 +33,12 @@
      border-left:3px solid var(--line);padding:8px 10px;border-radius:0 6px 6px 0}
   mark{background:#fef08a;padding:0 2px;border-radius:3px}
   .note{color:var(--muted);font-size:12.5px}
+  .rv{margin-top:8px;display:flex;gap:8px;align-items:center}
+  .rv button{padding:2px 12px;border-radius:6px;border:1px solid var(--line);
+             background:#fff;cursor:pointer;font-size:12.5px}
+  .rv button.ok{border-color:#15803d;color:#15803d}
+  .rv button.no{border-color:#b91c1c;color:#b91c1c}
+  .rv button:disabled{opacity:.45;cursor:default}
   .pick{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
   details summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin-top:14px}
   table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
@@ -166,6 +172,28 @@ async function showPair(taskId) {
   $("pair").hidden = true;
 }
 
+// 复核：接受 / 驳回（驳回必须写理由，理由会回流成标注）
+async function review(btn, decision) {
+  const box = btn.closest(".rv");
+  const issueId = box.dataset.issue;
+  if (!issueId) return;
+  let reason = "";
+  if (decision === "REJECT") {
+    reason = prompt("驳回理由（会回流成标注）") || "";
+    if (!reason.trim()) return;
+  }
+  const r = await fetch(`/api/issues/${issueId}/review`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ decision, reason })
+  });
+  const j = await r.json();
+  if (!r.ok) { box.querySelector(".note").textContent = "失败：" + (j.error || r.status); return; }
+  box.querySelectorAll("button").forEach(b => b.disabled = true);
+  box.dataset.state = j.reviewState;
+  box.querySelector(".note").textContent = "已复核：" + j.reviewState;
+}
+
 async function upload(file) {
   $("status").textContent = "上传中…";
   const fd = new FormData();
@@ -261,6 +289,11 @@ async function show(taskId) {
     if (f.votes) {
       html.push(`<div class="note">三票 ${esc(f.votes)}${f.stable === false ? "（不稳定）" : ""}</div>`);
     }
+    html.push(`<div class="rv" data-issue="${esc(f.issueId || "")}" data-state="${esc(f.reviewState || "")}">
+      <button class="ok" onclick="review(this,'ACCEPT')">接受</button>
+      <button class="no" onclick="review(this,'REJECT')">驳回</button>
+      <span class="note">${f.reviewState === "PENDING" ? "" : "已复核：" + esc(f.reviewState)}</span>
+    </div>`);
     html.push(`</div>`);
   }
   html.push(`<details><summary>技术细节（证据状态 / 复核状态）</summary>

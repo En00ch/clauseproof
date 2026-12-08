@@ -107,13 +107,14 @@ public final class IssueStore {
     public static List<Map<String, Object>> listByTask(Connection conn, UUID taskId) throws SQLException {
         List<Map<String, Object>> out = new ArrayList<>();
         try (PreparedStatement ps = conn.prepareStatement(
-                "SELECT item, label, tier, type, verdict, page, start_incl, end_incl, quote, votes, reason, "
+                "SELECT issue_id, item, label, tier, type, verdict, page, start_incl, end_incl, quote, votes, reason, "
                         + "evidence_state, evidence_verified, review_state "
                         + "FROM issue WHERE task_id = ? ORDER BY tier, item")) {
             ps.setObject(1, taskId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("issueId", rs.getString("issue_id"));
                     m.put("item", rs.getString("item"));
                     m.put("label", rs.getString("label"));
                     m.put("tier", rs.getString("tier"));
