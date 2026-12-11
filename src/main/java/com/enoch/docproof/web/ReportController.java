@@ -67,6 +67,13 @@ public class ReportController {
         return ResponseEntity.ok(body);
     }
 
+    /** 最近的检查记录（首屏历史列表） */
+    @GetMapping("/reports")
+    public java.util.List<Map<String, Object>> recent(
+            @RequestParam(value = "limit", defaultValue = "20") int limit) throws Exception {
+        return jobs.recent(limit);
+    }
+
     @GetMapping("/reports/{taskId}")
     public Map<String, Object> report(@PathVariable String taskId) throws Exception {
         return jobs.result(UUID.fromString(taskId));

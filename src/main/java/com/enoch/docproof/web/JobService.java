@@ -373,6 +373,51 @@ public class JobService {
         }
     }
 
+    /**
+     * 最近的检查记录（历史列表用）。
+     *
+     * <p>只列 DONE 的任务：失败的任务对用户没有价值，点进去也只有一行错误。
+     * 计数用子查询而不是 JOIN——issue 与 pair_topic 会形成笛卡尔积，数字会翻倍。
+     */
+    public java.util.List<Map<String, Object>> recent(int limit) throws Exception {
+        try (Connection conn = Db.open()) {
+            String sql = """
+                    select t.task_id, t.kind, t.calls, t.elapsed_ms, t.created_at,
+                           (select file_name from doc where doc_id = t.doc_ids[1]) as name,
+                           (select count(*) from issue i
+                             where i.task_id = t.task_id and i.verdict = 'MISSING') as missing,
+                           (select count(*) from issue i
+                             where i.task_id = t.task_id and i.verdict = 'SUSPECT') as suspect,
+                           (select count(*) from pair_topic p
+                             where p.task_id = t.task_id and p.verdict <> 'IRRELEVANT') as changed
+                      from task t
+                     where t.status = 'DONE'
+                     order by t.created_at desc
+                     limit ?
+                    """;
+            java.util.List<Map<String, Object>> out = new java.util.ArrayList<>();
+            try (var ps = conn.prepareStatement(sql)) {
+                ps.setInt(1, Math.max(1, Math.min(limit, 100)));
+                try (var rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        Map<String, Object> m = new java.util.LinkedHashMap<>();
+                        m.put("taskId", rs.getString("task_id"));
+                        m.put("kind", rs.getString("kind"));
+                        m.put("name", rs.getString("name"));
+                        m.put("calls", rs.getInt("calls"));
+                        m.put("elapsedMs", rs.getInt("elapsed_ms"));
+                        m.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
+                        m.put("missing", rs.getInt("missing"));
+                        m.put("suspect", rs.getInt("suspect"));
+                        m.put("changed", rs.getInt("changed"));
+                        out.add(m);
+                    }
+                }
+            }
+            return out;
+        }
+    }
+
     private static String pageText(Connection conn, UUID docId, int pageNo) throws Exception {
         try (var ps = conn.prepareStatement(
                 "SELECT text FROM page WHERE doc_id = ? AND page_no = ?")) {

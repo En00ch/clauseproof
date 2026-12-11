@@ -58,6 +58,18 @@
   <h1>ClauseProof · 合同问题检查</h1>
   <div class="meta">上传 PDF，检查缺失 / 矛盾 / 越界；每条结论都能回原文核对。</div>
 
+  <div id="intro">
+    <h2>它能查什么</h2>
+    <ul class="guide">
+      <li><b>缺失</b>：该写的条款没写（7 个核心项 + 4 个观察项）</li>
+      <li><b>矛盾</b>：同一事实在文档里出现两种说法</li>
+      <li><b>越界</b>：比例超过红线（如违约金上限）</li>
+    </ul>
+    <div class="note">每条结论都带页码和原文片段，点开右侧就能核对；生成后还会自动回验一遍证据。</div>
+  </div>
+
+  <div id="history"></div>
+
   <div id="upload">
     <div class="drop" id="drop" style="margin-top:18px">把 PDF 拖到这里，或点击选择文件</div>
     <input type="file" id="file" accept="application/pdf" hidden>
@@ -95,11 +107,43 @@ let CURRENT_PAGE = 1;
 let CURRENT_HL = [null, null];
 
 const params = new URLSearchParams(location.search);
+if (!params.get("taskId") && !params.get("pairTaskId")) {
+  loadHistory();
+}
 if (params.get("taskId")) {
   $("upload").hidden = true; $("pair").hidden = true; show(params.get("taskId"));
 }
 if (params.get("pairTaskId")) {
   $("upload").hidden = true; $("pair").hidden = true; showPair(params.get("pairTaskId"));
+}
+
+// ── 首屏历史 ───────────────────────────────────────────
+async function loadHistory() {
+  const box = $("history");
+  try {
+    const r = await fetch("/api/reports?limit=8");
+    const rows = await r.json();
+    if (!r.ok || !rows.length) { box.innerHTML = ""; return; }
+    const items = rows.map(x => {
+      const link = x.kind === "PAIR"
+        ? `?pairTaskId=${x.taskId}` : `?taskId=${x.taskId}`;
+      const tag = x.kind === "PAIR"
+        ? `<span class="tag suspect">配对</span>`
+        : `<span class="tag ok">单份</span>`;
+      const summary = x.kind === "PAIR"
+        ? `${x.changed} 个主题有变化`
+        : `${x.missing} 缺失 / ${x.suspect} 疑似`;
+      const when = (x.createdAt || "").slice(5, 16).replace("T", " ");
+      return `<tr class="row" onclick="location.href='${link}'">
+        <td>${tag}</td><td>${esc(x.name || "-")}</td>
+        <td>${summary}</td><td class="note">${x.calls} 次调用</td>
+        <td class="note">${when}</td></tr>`;
+    }).join("");
+    box.innerHTML = `<h2>最近的检查</h2>
+      <table><tr><th>类型</th><th>文档</th><th>结果</th><th>成本</th><th>时间</th></tr>${items}</table>`;
+  } catch (e) {
+    box.innerHTML = "";
+  }
 }
 
 // ── 单文档上传 ─────────────────────────────────────────
