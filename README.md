@@ -106,6 +106,14 @@ java -cp "$CP" com.enoch.docproof.cli.dev.PageDumpMain <pdf> <页码> [行数] [
 java -cp "$CP" com.enoch.docproof.cli.dev.LlmSmokeMain
 ```
 
+## 文档
+
+| 文件 | 内容 |
+|---|---|
+| [docs/PROJECT.html](docs/PROJECT.html) | 完整设计文档（单文件 HTML，带目录） |
+| [docs/READING-MAP.md](docs/READING-MAP.md) | **代码阅读地图**：包的角色、三条主线、建议阅读顺序 |
+| [docs/src/](docs/src/) | 文档分层源文件（PROJECT.md 由它们拼装） |
+
 ## 目录结构
 
 ```
