@@ -125,7 +125,7 @@ font-size:18px;cursor:pointer;z-index:70}
 </li>
 <li class="t1"><a href="#h28">4. 两种形态：谁决定下一步</a>
 <ul>
-<li class="t2"><a href="#h29">源码带读：两阶段 Code Review（待办，尚未改代码）</a></li>
+<li class="t2"><a href="#h29">源码带读：分阶段 Code Review（待办，尚未改代码）</a></li>
 <li class="t2"><a href="#h30">4.1 原设计目标：四个受控的自由度（非已实现清单）</a></li>
 <li class="t2"><a href="#h31">4.2 自由度①：定清单（每份都跑，≤2 项增补，必须写理由）</a></li>
 <li class="t2"><a href="#h32">4.3 自由度②：矛盾调查</a></li>
@@ -661,7 +661,7 @@ font-size:18px;cursor:pointer;z-index:70}
 </tbody></table></div>
 <p><strong>投票口径。</strong> 缺失检查的 <code>votes</code> 是支持最终结论的有效票数 / 有效票总数，不是充分票占比。充分与不充分为 2:1 时输出 PRESENT 2/3，为 1:2 时输出 SUSPECT 2/3。有效票平局判 SUSPECT；无有效票时返回 SUSPECT 0/0，表示无法判断。关键词零命中不投票，输出 MISSING 和空票串，不能据此证明原文没有约定。</p>
 <p><strong>解释与改进。</strong> 一致率不等于正确概率。当前 <code>stable()</code> 比较分子与分母，连 0/0 也会返回 true；1/1 也不能说明三轮一致。建议分别保存充分、不充分、无效票数，严格校验模型枚举，再计算一致率。目前尚未通过同样本对照证明 Agent 比固定检索更好；评测需同时比较漏报、误报、证据、调用成本和延迟。</p>
-<details class="sec sec3" open><summary><h3 id="h29">源码带读：两阶段 Code Review（待办，尚未改代码）</h3></summary>
+<details class="sec sec3" open><summary><h3 id="h29">源码带读：分阶段 Code Review（待办，尚未改代码）</h3></summary>
 <p>优先避免把技术失败写成业务结论，再考虑节省调用。下表的验收预期属于待办；“已复现”仅指确认了当前行为，不表示已修复。</p>
 <p><strong>第一阶段 · MissingInvestigator：区分没找到、没约定、没能判断。</strong></p>
 <div class="tablewrap"><table>
@@ -707,6 +707,24 @@ font-size:18px;cursor:pointer;z-index:70}
 <tr><td>三期明确写 30%、30%、40%；候选与原文一致</td><td>拆值时三项都在，<code>collapseAdjacent</code> 按数值合并前两项，误报合计 70%</td><td>只合并同一位置、同一事项的重复命中。相邻两期有不同依据时，保留三项且不触发 <code>r2</code>。</td></tr>
 <tr><td>原文分别为 <code>0.30%</code>、<code>百分之十五</code>、<code>1300元</code>；候选分别为 <code>0.30</code>、<code>0.10</code>、<code>300</code></td><td>直接调用 <code>split</code>，三例都误入 written</td><td>按完整数值和单位解析后比较，不用前缀或子串。三例均不应命中；<code>30.0％</code> 和 <code>百分之三十</code> 仍应支持 <code>0.30</code>。</td></tr>
 <tr><td>同一窗口写保证金 5%、违约金上限 10%；返回 <code>0.05</code> 却引述后者</td><td><code>Resolved</code> 为 OK，字段仍被标为 WRITTEN</td><td>对应 2.2 的 P0：只接受能由该字段引文支持的值，不能借用同窗其他条款中的比例。</td></tr>
+</tbody></table></div>
+<p><strong>第二阶段 2.4 · LlmClient：字段调用、HTTP 尝试和模型用量是三种不同的统计。</strong></p>
+<p>已复现（基线 <code>78c4c5b</code>）：用本机 HTTP 服务固定响应，运行真实的 <code>DocExtractor → AmbiguityResolver → LlmClient → Trace</code>。双窗口持续截断时，一个字段触发 6 次请求（原窗口 3 次、缩窗 3 次）。每次模拟响应均报告 900 Token，合计 5400；<code>Trace</code> 记 6 次、0 Token、0 ms。用量来自模拟响应，不是实际账单。下表列出建议的回归条件。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>优先级</th><th>位置与风险</th><th>建议与验收用例</th></tr></thead>
+<tbody>
+<tr><td>P0</td><td><code>chat0</code> 返回非空内容不等于业务响应合规</td><td>在业务层校验字段及类型。HTTP 200、内容为 <code>{}</code> 时实测变成 NOT_FOUND；应报告协议错误，不能当作原文无约定。</td></tr>
+<tr><td>P0</td><td><code>resolveInner</code> 缩窗后仍能借用旧证据</td><td>已复现：连续 3 次 503 后只发 W1，仍带 W2 的数值提示，返回 W2 引文竟通过校验。每次请求绑定实际窗口、提示与响应，禁止用未发送的窗口验证。</td></tr>
+<tr><td>P1</td><td><code>chat</code> 重试与 <code>resolveInner</code> 降级叠加</td><td>两层共用一次字段处理的请求上限和截止时间。设上限为 3 时，双窗持续失败不得发出第 4 次请求，中断后立即停止。</td></tr>
+<tr><td>P1</td><td>用异常消息包含 <code>HTTP 4</code> 决定是否重试</td><td>传递结构化状态码、错误类别与是否可重试。响应正文出现 <code>HTTP 4</code> 不得改变对实际 503 的分类。</td></tr>
+<tr><td>P1</td><td>鉴权失败和限流走相同分支；双窗口的 401、429 实测各发了两次</td><td>401 立即停止；429 区分短时限流与额度耗尽，可恢复时按服务端建议和剩余时间退避，不因限流缩窗。</td></tr>
+<tr><td>P1</td><td><code>finish_reason=length</code> 后原样重发</td><td>将截断与网络故障分开处理：在预算内调整生成上限、简化输出或拆分任务。残缺 JSON 不进入业务解析。</td></tr>
+<tr><td>P1</td><td>截断先抛异常，失败统一记为零用量、零耗时</td><td>先采集服务端已报告的用量，每次独立记录耗时，另计退避和总耗时。截断 900 后成功 100 应累计 1000；无用量信息标为未知。</td></tr>
+<tr><td>P1</td><td><code>Json</code> 按首次出现的字段名取值，不区分嵌套层级</td><td>用 Jackson 3 按协议路径解析响应。加入同名干扰字段、空 <code>choices</code>、缺失 <code>usage</code> 和错误类型，分别验证内容与用量。</td></tr>
+<tr><td>P1</td><td><code>InvestigationAgent</code> 步数上限不等于调用、时间或费用上限</td><td>为一次调查共享请求、时间和用量预算，预留收尾预算。验证重试也扣减额度，预算耗尽时明确返回未完成及原因。</td></tr>
+<tr><td>P2</td><td><code>Trace</code> 用线程本地变量保存阶段与统计</td><td>并行执行时显式传递任务上下文并汇总，任务结束清理。用两个任务共用线程池验证不串账、不遗漏子任务。</td></tr>
+<tr><td>P2</td><td><code>LlmClient</code> 类注释仍说不重试、不记轨迹，配置说明也已过时</td><td>以 <code>fromConfig</code>、<code>chat</code>、<code>chat0</code> 为准更新注释，清理未使用方法；区分基础配置默认值与 Java 兜底值。</td></tr>
+<tr><td>P2</td><td><code>ReportJob.run</code> 的多个阶段分别创建客户端</td><td>在配置和凭证隔离的前提下复用 HTTP 客户端。验证同配置复用连接、不同配置不串凭证，统计仍可按阶段拆分。</td></tr>
 </tbody></table></div>
 </details>
 <details class="sec sec3" open><summary><h3 id="h30">4.1 原设计目标：四个受控的自由度（非已实现清单）</h3></summary>
