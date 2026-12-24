@@ -920,6 +920,15 @@ font-size:18px;cursor:pointer;z-index:70}
 <tr><td>分母与状态</td><td>两条 ABSENT 分别为 ERROR、无预测，均通过；INFERRED 期望 0.3，仅有同值 DERIVED，仍计入分母并失败。PENDING、holdout 不进入 dev，额外未标注预测不计入</td><td>区分已确认缺失、未执行、运行错误与推导值；公布标注范围、跳过数、执行覆盖和失败数，未标注预测先复核，不直接当错。</td></tr>
 <tr><td>证据集合</td><td>单题要求 M、S、E 三条独立依据，X、Y 无关。MXY、MSX、MSE 的 Hit@3 和首个相关项倒数均为 1，Recall@3 依次为 1/3、2/3、1；只有 MSE 齐备</td><td>黄金集按必要证据角色及允许替代组标注，另测无答案任务。按粗召回、融合、精排、实际入模上下文追踪首次丢失；同题同预算对照，不以命中一条代替全部覆盖。</td></tr>
 </tbody></table></div>
+<p><strong>第五阶段 5.1 · 条款分类：区分非约定、未判出与检索无命中。</strong></p>
+<p>基线 <code>3548eab</code>，Java 17。用固定响应或 IOException 替代 LlmClient，向 DocSearcher 注入两份合成页，运行 ClauseType、PairReportBuilder.collect（无 Agent、三轮）及 ChangeJudge。未测 PDF、真实模型准确率、网络重试或 Agent 恢复能力。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>环节</th><th>实测对照</th><th>建议与验收（未实施）</th></tr></thead>
+<tbody>
+<tr><td>批量分类</td><td>两条响应倒序且使用中英文冒号仍按编号对齐；漏掉第 1 行、小写 clause 均留下 NON_CLAUSE / 未返回；同一编号先 CLAUSE 后 NON_CLAUSE，后者覆盖前者</td><td>分开记录执行状态与语义标签；逐项检查编号范围、唯一性和完整性。只补判异常项，保留原 Hit 与失败原因。</td></tr>
+<tr><td>条款筛选</td><td>主补双方分别召回预付款 30%、20%。两侧明确返回 NON_CLAUSE 或两次调用均抛异常，筛选后都为空，最终同为 IRRELEVANT、理由“两侧都没有命中”</td><td>区分未召回、已判非约定、分类失败。未知项不得当成反证；转述、附件线索可另行保留，不能直接认定为现行义务。</td></tr>
+<tr><td>票数与调用</td><td>两组均为 3/3、unanimous=true，collect 的 calls 计 5；桩仅收到 2 次分类请求，判官模型请求为 0，三轮均走双空短路</td><td>分列逻辑轮次、模型实际请求与有效票；无有效判官票不展示为模型一致。按分类完成率和有效样本混淆矩阵分别验收。</td></tr>
+</tbody></table></div>
 </details>
 <details class="sec sec3" open><summary><h3 id="h30">4.1 原设计目标：四个受控的自由度（非已实现清单）</h3></summary>
 <div class="codewrap"><span class="lang">text</span><pre><code>1. 分类（确定）
