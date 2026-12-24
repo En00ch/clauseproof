@@ -929,6 +929,15 @@ font-size:18px;cursor:pointer;z-index:70}
 <tr><td>条款筛选</td><td>主补双方分别召回预付款 30%、20%。两侧明确返回 NON_CLAUSE 或两次调用均抛异常，筛选后都为空，最终同为 IRRELEVANT、理由“两侧都没有命中”</td><td>区分未召回、已判非约定、分类失败。未知项不得当成反证；转述、附件线索可另行保留，不能直接认定为现行义务。</td></tr>
 <tr><td>票数与调用</td><td>两组均为 3/3、unanimous=true，collect 的 calls 计 5；桩仅收到 2 次分类请求，判官模型请求为 0，三轮均走双空短路</td><td>分列逻辑轮次、模型实际请求与有效票；无有效判官票不展示为模型一致。按分类完成率和有效样本混淆矩阵分别验收。</td></tr>
 </tbody></table></div>
+<p><strong>第五阶段 5.2 · 缺失项判断：未检出、约定不充分与判断失败。</strong></p>
+<p>基线 <code>6587adc</code>，Java 17。按合同配置手工构造验收必查项（验收、检验、交付标准），注入合成页，运行 DocSearcher、MissingInvestigator 和 ReportBuilder；以固定响应或 IOException 代替模型，默认三轮。未跑 PDF、真实模型或网络重试，结果仅验证控制流。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>环节</th><th>实测对照</th><th>建议与验收（未实施）</th></tr></thead>
+<tbody>
+<tr><td>召回与选样</td><td>“甲方于到货后三日内按附件技术指标逐台测试，不合格由乙方换货”零命中，直接 MISSING，零次模型调用。十页“验收通过后支付40%”排在实质验收规则前时，入模十条均无“逐台测试”；逆序后该句入模</td><td>零命中先报未检出；保留页码与重复位置，记录截断，检查同义表达和附件。提示词不得把候选样本称为全部原文。</td></tr>
+<tr><td>投票与展示</td><td>一票充分、两轮异常得到 PRESENT、1/1、stable=true；两票充分一票不足得到 PRESENT、2/3、stable=false，二者均折叠为通过。一正一反一异常为 SUSPECT、1/2</td><td>分开记录计划轮次、有效票和分歧；有效票不足或平票应暴露未决原因，不用单票代替三轮确认。</td></tr>
+<tr><td>协议与失败</td><td>三轮异常或三轮理由虚构“99天”均为 SUSPECT、0/0、stable=true；三轮空对象或未知标签 UNKNOWN 则被当作三张不足票，SUSPECT、3/3</td><td>严格校验枚举与必要字段；分别记录调用失败、输出无效、理由校验失败。零有效票不得视为稳定，执行失败不证明条款不充分。</td></tr>
+</tbody></table></div>
 </details>
 <details class="sec sec3" open><summary><h3 id="h30">4.1 原设计目标：四个受控的自由度（非已实现清单）</h3></summary>
 <div class="codewrap"><span class="lang">text</span><pre><code>1. 分类（确定）
