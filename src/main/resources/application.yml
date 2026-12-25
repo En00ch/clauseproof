@@ -11,7 +11,8 @@ spring:
       max-file-size: 20MB
       max-request-size: 40MB
   datasource:
-    url: ${DB_URL:jdbc:postgresql://127.0.0.1:5432/clauseproof}
+    # 本机 Docker 映射：-p 127.0.0.1:15432:5432，避开 Windows 保留端口。
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:15432/clauseproof}
     username: ${DB_USER:postgres}
     # 密码只放在 application-local.yml（已 gitignore），这里留空
     password: ${DB_PASSWORD:}

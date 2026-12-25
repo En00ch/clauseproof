@@ -19,7 +19,7 @@ public final class DbPingMain {
 
     public static void main(String[] args) throws Exception {
         AppConfig cfg = AppConfig.get();
-        String url = cfg.get("spring.datasource.url", "jdbc:postgresql://127.0.0.1:5432/clauseproof");
+        String url = cfg.get("spring.datasource.url", "jdbc:postgresql://127.0.0.1:15432/clauseproof");
         String user = cfg.get("spring.datasource.username", "postgres");
         String pass = cfg.get("spring.datasource.password", "");
 

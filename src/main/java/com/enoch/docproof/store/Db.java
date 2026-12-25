@@ -44,7 +44,7 @@ public final class Db {
         AppConfig cfg = AppConfig.get();
         HikariConfig hc = new HikariConfig();
         hc.setJdbcUrl(cfg.get("spring.datasource.url",
-                "jdbc:postgresql://127.0.0.1:5432/clauseproof"));
+                "jdbc:postgresql://127.0.0.1:15432/clauseproof"));
         hc.setUsername(cfg.get("spring.datasource.username", "postgres"));
         hc.setPassword(cfg.get("spring.datasource.password", ""));
         hc.setMaximumPoolSize(4);
